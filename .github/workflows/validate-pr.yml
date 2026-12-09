@@ -52,11 +52,11 @@ jobs:
             echo "::notice::This PR modifies files outside demos/ and README.md: $(echo "$CHANGED_ROOT" | tr '\n' ' ')"
           fi
 
-      - name: Install Playwright Chromium and Pillow
+      - name: Install Playwright Chromium
         if: steps.targets.outputs.run_browser == 'true'
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install playwright pillow
+          python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
 
       - name: Run headless Chromium smoke test (external network blocked)

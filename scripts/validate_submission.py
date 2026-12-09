@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import http.server
-import io
 import json
 import os
 import re
@@ -261,11 +260,44 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
 
     launch_kwargs: dict[str, Any] = {
         "headless": True,
-        "args": ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+        "args": [
+            "--use-gl=angle",
+            "--use-angle=swiftshader",
+            "--enable-unsafe-swiftshader",
+            "--disable-dev-shm-usage",
+            "--no-sandbox",
+        ],
     }
     mac_chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     if sys.platform == "darwin" and mac_chrome.is_file() and not os.environ.get("PLAYWRIGHT_FORCE_BUNDLED"):
         launch_kwargs["executable_path"] = str(mac_chrome)
+
+    init_script = """
+    (() => {
+      window.__smoke = { frames: 0, glContexts: [], maxFrames: 3 };
+      const origGetContext = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+        if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
+          attrs = Object.assign({}, attrs || {}, { preserveDrawingBuffer: true });
+        }
+        const ctx = origGetContext.call(this, type, attrs);
+        if (ctx && (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl')) {
+          window.__smoke.glContexts.push({ canvas: this, gl: ctx });
+        }
+        return ctx;
+      };
+      const origRAF = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = function(cb) {
+        if (window.__smoke.frames >= window.__smoke.maxFrames) {
+          return 0;
+        }
+        return origRAF((ts) => {
+          window.__smoke.frames += 1;
+          cb(ts);
+        });
+      };
+    })();
+    """
 
     try:
         with sync_playwright() as p:
@@ -274,8 +306,9 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                 meta = json.loads((DEMOS_DIR / slug / "meta.json").read_text(encoding="utf-8"))
                 entry = meta["entry"]
                 url = f"http://127.0.0.1:{port}/demos/{slug}/{entry}"
-                # Use 640x360 (16:9) so heavy raymarched WebGL2 shaders render smoothly on CPU-only CI runners.
+                # Use 640x360 (16:9) so heavy raymarched WebGL2 shaders render fast on CPU-only CI runners.
                 ctx = browser.new_context(viewport={"width": 640, "height": 360}, device_scale_factor=1)
+                ctx.add_init_script(init_script)
                 page = ctx.new_page()
 
                 demo_errs: list[str] = []
@@ -299,35 +332,87 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                 page.on("response", lambda r: demo_errs.append(f"HTTP {r.status}: {r.url}") if r.status >= 400 else None)
 
                 page.goto(url, wait_until="networkidle", timeout=45000)
-                page.evaluate(
-                    """() => new Promise((resolve) => {
-                        let frames = 0;
-                        const origRAF = window.requestAnimationFrame.bind(window);
-                        function tick() {
-                            frames += 1;
-                            if (frames >= 2) {
-                                window.requestAnimationFrame = () => 0;
-                                setTimeout(resolve, 150);
-                                return;
+                try:
+                    page.wait_for_function("() => window.__smoke.frames >= 2", timeout=45000)
+                except Exception:
+                    page.wait_for_timeout(800)
+
+                render_check = page.evaluate(
+                    """() => {
+                        const res = { kind: 'none', maxStd: 0, nonZeroAlpha: 0, width: 0, height: 0, frames: window.__smoke.frames };
+                        const calcStd = (pixels) => {
+                            let n = 0;
+                            let sr = 0, sg = 0, sb = 0;
+                            let sr2 = 0, sg2 = 0, sb2 = 0;
+                            let nz = 0;
+                            const step = Math.max(1, Math.floor((pixels.length / 4) / 4096));
+                            for (let i = 0; i < pixels.length; i += 4 * step) {
+                                const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+                                sr += r; sg += g; sb += b;
+                                sr2 += r * r; sg2 += g * g; sb2 += b * b;
+                                if (a > 0) nz += 1;
+                                n += 1;
                             }
-                            origRAF(tick);
+                            if (!n) return { maxStd: 0, nz: 0 };
+                            const vr = Math.max(0, sr2 / n - (sr / n) ** 2);
+                            const vg = Math.max(0, sg2 / n - (sg / n) ** 2);
+                            const vb = Math.max(0, sb2 / n - (sb / n) ** 2);
+                            return { maxStd: Math.max(Math.sqrt(vr), Math.sqrt(vg), Math.sqrt(vb)), nz };
+                        };
+
+                        for (const item of window.__smoke.glContexts) {
+                            const gl = item.gl;
+                            const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+                            if (w > 0 && h > 0) {
+                                const buf = new Uint8Array(w * h * 4);
+                                gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, buf);
+                                const st = calcStd(buf);
+                                if (st.maxStd >= res.maxStd) {
+                                    res.kind = 'webgl';
+                                    res.maxStd = st.maxStd;
+                                    res.nonZeroAlpha = st.nz;
+                                    res.width = w;
+                                    res.height = h;
+                                }
+                            }
                         }
-                        origRAF(tick);
-                    })"""
+                        if (res.kind !== 'none') return res;
+
+                        const canvases = Array.from(document.querySelectorAll('canvas'));
+                        for (const c of canvases) {
+                            if (c.width > 0 && c.height > 0) {
+                                const c2d = c.getContext('2d');
+                                if (c2d) {
+                                    const img = c2d.getImageData(0, 0, c.width, c.height);
+                                    const st = calcStd(img.data);
+                                    if (st.maxStd >= res.maxStd) {
+                                        res.kind = 'canvas2d';
+                                        res.maxStd = st.maxStd;
+                                        res.nonZeroAlpha = st.nz;
+                                        res.width = c.width;
+                                        res.height = c.height;
+                                    }
+                                }
+                            }
+                        }
+                        if (res.kind !== 'none') return res;
+
+                        const textLen = (document.body?.innerText || '').trim().length;
+                        const svgCount = document.querySelectorAll('svg').length;
+                        if (textLen > 0 || svgCount > 0) {
+                            res.kind = 'dom';
+                            res.maxStd = 10;
+                            res.nonZeroAlpha = textLen + svgCount;
+                        }
+                        return res;
+                    }"""
                 )
 
-                shot_bytes = page.screenshot(type="png", timeout=60000)
                 blank_msg = None
-                try:
-                    from PIL import Image, ImageStat
-
-                    im = Image.open(io.BytesIO(shot_bytes)).convert("RGB")
-                    std = ImageStat.Stat(im).stddev
-                    if max(std) < 1.5:
-                        blank_msg = f"rendered frame appears blank/uniform (rgb stddev={tuple(round(x, 2) for x in std)})"
-                except ImportError:
-                    if len(shot_bytes) < 2048:
-                        blank_msg = f"rendered PNG unexpectedly small ({len(shot_bytes)} bytes)"
+                if render_check["kind"] == "none":
+                    blank_msg = "page rendered no visible canvas, SVG, or DOM content"
+                elif render_check["kind"] in ("webgl", "canvas2d") and render_check["maxStd"] < 1.5:
+                    blank_msg = f"rendered {render_check['kind']} frame appears blank/uniform (rgb max_stddev={render_check['maxStd']:.2f})"
 
                 if ext_reqs:
                     errors.append(f"[{slug}] blocked external network request(s): {', '.join(ext_reqs[:5])}")
@@ -337,7 +422,12 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                     errors.append(f"[{slug}] {blank_msg}")
 
                 status = "PASS" if not (ext_reqs or demo_errs or blank_msg) else "FAIL"
-                print(f"Browser smoke [{slug}]: {status}", flush=True)
+                print(
+                    f"Browser smoke [{slug}]: {status} "
+                    f"({render_check['kind']} {render_check['width']}x{render_check['height']}, "
+                    f"frames={render_check['frames']}, stddev={render_check['maxStd']:.1f})",
+                    flush=True,
+                )
                 ctx.close()
             browser.close()
     finally:
