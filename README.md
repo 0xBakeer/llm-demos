@@ -2,7 +2,7 @@
 
 Five interactive WebGL2 simulations live in this repository today, built by `Qwen4-35B-A3B` (`NVFP4`) on one NVIDIA DGX Spark, with the layout ready for future local and cloud LLM runs. Every demo opens directly in a browser with zero external libraries or build tools. Each folder keeps the runnable HTML app next to its prompt, token counts, generation speed, and hardware or host details.
 
-Live gallery: [0xbakeer.github.io/llm-demos](https://0xbakeer.github.io/llm-demos/) · Updates on X: [@0xBakeer](https://x.com/0xBakeer)
+Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X: [@0xBakeer](https://x.com/0xBakeer)
 
 ## Catalog
 
