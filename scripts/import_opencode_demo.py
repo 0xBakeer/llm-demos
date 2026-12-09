@@ -240,7 +240,7 @@ def main() -> None:
     ap.add_argument("--prompt", type=Path, required=True)
     ap.add_argument("--logs", type=Path, nargs="+", required=True)
     ap.add_argument("--model-name", required=True)
-    ap.add_argument("--quant", required=True)
+    ap.add_argument("--quant", default="Cloud API")
     ap.add_argument("--hardware", required=True)
     ap.add_argument("--category", default="WebGL2 Simulation")
     ap.add_argument("--tags", nargs="*", default=["WebGL2", "Zero Dependencies"])

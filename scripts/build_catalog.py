@@ -153,7 +153,8 @@ def render_demo_readme(meta: dict[str, Any]) -> str:
     if model.get("checkpoint"):
         rev = f" (`{model['revision'][:10]}`)" if model.get("revision") else ""
         lines.append(f"| Checkpoint | `{model['checkpoint']}`{rev} |")
-    quant_str = f"`{model['quantization']}`"
+    quant_val = model.get("quantization") or "Cloud API"
+    quant_str = f"`{quant_val}`"
     if model.get("quantization_detail"):
         quant_str += f" ({model['quantization_detail']})"
     lines.append(f"| Quantization | {quant_str} |")
@@ -299,7 +300,7 @@ def render_root_catalog_block(demos: list[dict[str, Any]], stats: dict[str, Any]
         )
         spd_str = f"{g.get('avg_speed_pure_tok_s', g.get('avg_speed_all_turns_tok_s', 0)):.1f} tok/s"
         lines.append(
-            f"| {title_link} | `{d['model']['name']}` | `{d['model']['quantization']}` | "
+            f"| {title_link} | `{d['model']['name']}` | `{d['model'].get('quantization') or 'Cloud API'}` | "
             f"{d['hardware']['name']} | {g['passes_count']} | {fmt_duration(g['wall_time_s'])} | "
             f"{tok_str} | {spd_str} | {fmt_int(c['total_lines'])} LOC | {run_link} |"
         )
@@ -356,7 +357,7 @@ def build(sync_code: bool = False) -> None:
 
     facets = {
         "models": sorted({d["model"]["name"] for d in demos}),
-        "quantizations": sorted({d["model"]["quantization"] for d in demos}),
+        "quantizations": sorted({d["model"].get("quantization") or "Cloud API" for d in demos}),
         "hardware": sorted({d["hardware"]["name"] for d in demos}),
         "categories": sorted({d.get("category", "General") for d in demos}),
         "tags": sorted({t for d in demos for t in d.get("tags", [])}),

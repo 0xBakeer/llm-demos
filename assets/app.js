@@ -1,4 +1,4 @@
-const REPO_SLUG = "0xBakeer/local-llm-demos";
+const REPO_SLUG = "0xBakeer/llm-demos";
 
 const state = {
   manifest: null,
@@ -106,13 +106,13 @@ function speedValue(demo) {
 
 /* Theme */
 function initTheme() {
-  const saved = localStorage.getItem("local-llm-demos-theme");
+  const saved = localStorage.getItem("llm-demos-theme");
   const theme = saved === "light" ? "light" : "dark";
   applyTheme(theme);
   els.themeToggle.addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(next);
-    localStorage.setItem("local-llm-demos-theme", next);
+    localStorage.setItem("llm-demos-theme", next);
   });
 }
 
@@ -189,7 +189,7 @@ function renderFeatured(demos) {
           </div>
           <div class="spec-tile">
             <span>Quant</span>
-            <strong>${esc(m.quantization)}</strong>
+            <strong>${esc(m.quantization || "Cloud API")}</strong>
           </div>
           <div class="spec-tile">
             <span>Hardware</span>
@@ -252,7 +252,7 @@ function getFilteredDemos() {
   const q = state.search.trim().toLowerCase();
   const list = state.demos.filter((d) => {
     if (state.model !== "all" && d.model.name !== state.model) return false;
-    if (state.quant !== "all" && d.model.quantization !== state.quant) return false;
+    if (state.quant !== "all" && (d.model.quantization || "Cloud API") !== state.quant) return false;
     if (state.hardware !== "all" && d.hardware.name !== state.hardware) return false;
     if (state.tag !== "all") {
       const matchCat = d.category === state.tag;
@@ -367,7 +367,7 @@ function renderCardHtml(d) {
 
         <div class="meta-pills">
           <span class="meta-pill">${esc(d.model.name)}</span>
-          <span class="meta-pill">${esc(d.model.quantization)}</span>
+          <span class="meta-pill">${esc(d.model.quantization || "Cloud API")}</span>
           <span class="meta-pill">${esc(d.hardware.name.replace("NVIDIA ", ""))}</span>
         </div>
 
@@ -399,7 +399,7 @@ function renderTableHtml(demos) {
           </td>
           <td>
             <div class="mono" style="font-size:0.8rem">${esc(d.model.name)}</div>
-            <div style="font-size:0.71rem; color:var(--text-dim)">${esc(d.model.quantization)} &middot; ${esc(d.hardware.name.replace("NVIDIA ", ""))}</div>
+            <div style="font-size:0.71rem; color:var(--text-dim)">${esc(d.model.quantization || "Cloud API")} &middot; ${esc(d.hardware.name.replace("NVIDIA ", ""))}</div>
           </td>
           <td class="num">${g.passes_count}</td>
           <td class="num">${fmtDuration(g.wall_time_s)}</td>
@@ -573,7 +573,7 @@ async function openDrawer(slug, pushHash = true) {
         <tr><th>Model</th><td>${esc(m.name)}</td></tr>
         ${m.architecture ? `<tr><th>Architecture</th><td>${esc(m.architecture)}</td></tr>` : ""}
         ${m.checkpoint ? `<tr><th>Checkpoint</th><td>${esc(m.checkpoint)}${m.revision ? ` (${esc(m.revision.slice(0, 10))})` : ""}</td></tr>` : ""}
-        <tr><th>Quantization</th><td>${esc(m.quantization)}${m.quantization_detail ? ` (${esc(m.quantization_detail)})` : ""}</td></tr>
+        <tr><th>Quantization</th><td>${esc(m.quantization || "Cloud API")}${m.quantization_detail ? ` (${esc(m.quantization_detail)})` : ""}</td></tr>
         ${m.kv_cache ? `<tr><th>KV cache</th><td>${esc(m.kv_cache)}</td></tr>` : ""}
         <tr><th>Hardware</th><td>${esc(h.name)}${h.chip || h.memory ? ` (${esc([h.chip, h.memory].filter(Boolean).join(", "))})` : ""}</td></tr>
         ${r.engine ? `<tr><th>Inference engine</th><td>${esc(r.engine)}${r.engine_version ? ` ${esc(r.engine_version)}` : ""}</td></tr>` : ""}
@@ -669,7 +669,7 @@ function openStage(slug, pushHash = true) {
   state.activeStageSlug = slug;
   const entry = demoEntryUrl(d);
   els.stageTitle.textContent = d.title;
-  els.stageSpecs.textContent = `${d.model.name} · ${d.model.quantization} · ${speedValue(d).toFixed(1)} tok/s · ${fmtCompact(d.generation.tokens_generated)} tok`;
+  els.stageSpecs.textContent = `${d.model.name} · ${d.model.quantization || "Cloud API"} · ${speedValue(d).toFixed(1)} tok/s · ${fmtCompact(d.generation.tokens_generated)} tok`;
   els.stageOpenDirect.href = entry;
   els.stageFrame.src = entry;
   els.stageOverlay.hidden = false;
