@@ -67,6 +67,14 @@
         "type": "string"
       }
     },
+    "author": {
+      "type": "object",
+      "description": "Optional contributor handles displayed in the gallery and README.",
+      "properties": {
+        "github": { "type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$" },
+        "x": { "type": "string", "pattern": "^[A-Za-z0-9_]{1,15}$" }
+      }
+    },
     "model": {
       "type": "object",
       "required": ["name"],
@@ -108,32 +116,26 @@
     },
     "generation": {
       "type": "object",
-      "required": [
-        "passes_count",
-        "wall_time_s",
-        "tokens_output",
-        "tokens_reasoning",
-        "tokens_generated"
-      ],
+      "required": ["passes_count"],
       "properties": {
-        "passes_count": { "type": "integer" },
-        "steps": { "type": "integer" },
-        "tool_calls": { "type": "integer" },
-        "wall_time_s": { "type": "number" },
-        "active_turn_time_s": { "type": "number" },
-        "pure_gen_time_s": { "type": "number" },
-        "tokens_output": { "type": "integer" },
-        "tokens_reasoning": { "type": "integer" },
-        "tokens_generated": { "type": "integer" },
-        "tokens_input_uncached": { "type": "integer" },
-        "tokens_cache_read": { "type": "integer" },
-        "tokens_prompt_total": { "type": "integer" },
-        "kv_cache_hit_pct": { "type": "number" },
-        "peak_context_tokens": { "type": "integer" },
-        "avg_speed_pure_tok_s": { "type": "number" },
-        "avg_speed_all_turns_tok_s": { "type": "number" },
-        "peak_turn_speed_tok_s": { "type": "number" },
-        "speed_methodology": { "type": "string" },
+        "passes_count": { "type": "integer", "minimum": 1 },
+        "steps": { "type": ["integer", "null"], "minimum": 0 },
+        "tool_calls": { "type": ["integer", "null"], "minimum": 0 },
+        "wall_time_s": { "type": ["number", "null"], "minimum": 0 },
+        "active_turn_time_s": { "type": ["number", "null"], "minimum": 0 },
+        "pure_gen_time_s": { "type": ["number", "null"], "minimum": 0 },
+        "tokens_output": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_reasoning": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_generated": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_input_uncached": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_cache_read": { "type": ["integer", "null"], "minimum": 0 },
+        "tokens_prompt_total": { "type": ["integer", "null"], "minimum": 0 },
+        "kv_cache_hit_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "peak_context_tokens": { "type": ["integer", "null"], "minimum": 0 },
+        "avg_speed_pure_tok_s": { "type": ["number", "null"], "minimum": 0 },
+        "avg_speed_all_turns_tok_s": { "type": ["number", "null"], "minimum": 0 },
+        "peak_turn_speed_tok_s": { "type": ["number", "null"], "minimum": 0 },
+        "speed_methodology": { "type": ["string", "null"] },
         "passes": {
           "type": "array",
           "items": {

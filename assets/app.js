@@ -60,18 +60,21 @@ function esc(str) {
 }
 
 function fmtInt(n) {
-  return Math.round(Number(n || 0)).toLocaleString("en-US");
+  if (n == null || Number.isNaN(Number(n))) return "–";
+  return Math.round(Number(n)).toLocaleString("en-US");
 }
 
 function fmtCompact(n) {
-  const v = Number(n || 0);
+  if (n == null || Number.isNaN(Number(n))) return "–";
+  const v = Number(n);
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
   if (v >= 1_000) return `${(v / 1_000).toFixed(1)}k`;
   return String(Math.round(v));
 }
 
 function fmtDuration(seconds) {
-  const s = Math.round(Number(seconds || 0));
+  if (seconds == null || Number.isNaN(Number(seconds))) return "–";
+  const s = Math.round(Number(seconds));
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
   const rem = s % 60;
@@ -101,7 +104,13 @@ function demoPromptUrl(demo) {
 
 function speedValue(demo) {
   const g = demo.generation || {};
-  return Number(g.avg_speed_pure_tok_s || g.avg_speed_all_turns_tok_s || 0);
+  const v = g.avg_speed_pure_tok_s ?? g.avg_speed_all_turns_tok_s;
+  return v != null ? Number(v) : null;
+}
+
+function fmtSpeed(demo) {
+  const v = speedValue(demo);
+  return v != null ? `${v.toFixed(1)} tok/s` : "–";
 }
 
 /* Theme */
@@ -197,11 +206,11 @@ function renderFeatured(demos) {
           </div>
           <div class="spec-tile">
             <span>Avg speed</span>
-            <strong style="color: var(--cyan)">${speedValue(featured).toFixed(1)} tok/s</strong>
+            <strong style="color: var(--cyan)">${fmtSpeed(featured)}</strong>
           </div>
           <div class="spec-tile">
             <span>Tokens</span>
-            <strong>${fmtCompact(g.tokens_generated)}</strong>
+            <strong>${fmtCompact(g.tokens_generated ?? g.tokens_output)}</strong>
           </div>
           <div class="spec-tile">
             <span>Wall time</span>
@@ -280,13 +289,21 @@ function getFilteredDemos() {
   const sorted = [...list];
   switch (state.sort) {
     case "speed-desc":
-      sorted.sort((a, b) => speedValue(b) - speedValue(a));
+      sorted.sort((a, b) => (speedValue(b) ?? -1) - (speedValue(a) ?? -1));
       break;
     case "time-asc":
-      sorted.sort((a, b) => a.generation.wall_time_s - b.generation.wall_time_s);
+      sorted.sort(
+        (a, b) =>
+          (a.generation.wall_time_s ?? Number.POSITIVE_INFINITY) -
+          (b.generation.wall_time_s ?? Number.POSITIVE_INFINITY)
+      );
       break;
     case "tokens-desc":
-      sorted.sort((a, b) => b.generation.tokens_generated - a.generation.tokens_generated);
+      sorted.sort(
+        (a, b) =>
+          (b.generation.tokens_generated ?? b.generation.tokens_output ?? -1) -
+          (a.generation.tokens_generated ?? a.generation.tokens_output ?? -1)
+      );
       break;
     case "loc-desc":
       sorted.sort((a, b) => b.code.total_lines - a.code.total_lines);
@@ -323,7 +340,22 @@ function renderCardHtml(d) {
   const c = d.code;
   const passBadgeClass = g.passes_count === 1 ? "badge badge-single" : "badge";
   const passLabel = g.passes_count === 1 ? "1 pass" : `${g.passes_count} passes`;
-  const outPct = Math.round((g.tokens_output / Math.max(1, g.tokens_generated)) * 100);
+  const hasOutReas =
+    g.tokens_generated != null && g.tokens_output != null && g.tokens_generated > 0;
+  const outPct = hasOutReas
+    ? Math.round((g.tokens_output / g.tokens_generated) * 100)
+    : null;
+  const tokLabel =
+    g.tokens_generated != null
+      ? outPct != null
+        ? `${fmtCompact(g.tokens_generated)} (${outPct}% out)`
+        : fmtCompact(g.tokens_generated)
+      : g.tokens_output != null
+      ? `${fmtCompact(g.tokens_output)} out`
+      : "–";
+  const authorPill = d.author?.github
+    ? `<span class="meta-pill">@${esc(d.author.github)}</span>`
+    : "";
 
   return `
     <article class="demo-card">
@@ -349,11 +381,11 @@ function renderCardHtml(d) {
         <div class="mini-metrics">
           <div class="mini-cell">
             <span>Avg speed</span>
-            <strong class="speed-val">${speedValue(d).toFixed(1)} tok/s</strong>
+            <strong class="speed-val">${fmtSpeed(d)}</strong>
           </div>
           <div class="mini-cell">
             <span>Generated</span>
-            <strong>${fmtCompact(g.tokens_generated)} (${outPct}% out)</strong>
+            <strong>${tokLabel}</strong>
           </div>
           <div class="mini-cell">
             <span>Wall time</span>
@@ -369,6 +401,7 @@ function renderCardHtml(d) {
           <span class="meta-pill">${esc(d.model.name)}</span>
           <span class="meta-pill">${esc(d.model.quantization || "Cloud API")}</span>
           <span class="meta-pill">${esc(d.hardware.name.replace("NVIDIA ", ""))}</span>
+          ${authorPill}
         </div>
 
         <div class="card-actions">
@@ -404,11 +437,15 @@ function renderTableHtml(demos) {
           <td class="num">${g.passes_count}</td>
           <td class="num">${fmtDuration(g.wall_time_s)}</td>
           <td class="num">
-            <div>${fmtCompact(g.tokens_generated)}</div>
-            <div style="font-size: 0.7rem; color: var(--text-dim)">${fmtCompact(g.tokens_output)} out &middot; ${fmtCompact(g.tokens_reasoning)} think</div>
+            <div>${fmtCompact(g.tokens_generated ?? g.tokens_output)}</div>
+            ${
+              g.tokens_output != null && g.tokens_reasoning != null
+                ? `<div style="font-size: 0.7rem; color: var(--text-dim)">${fmtCompact(g.tokens_output)} out &middot; ${fmtCompact(g.tokens_reasoning)} think</div>`
+                : ""
+            }
           </td>
           <td class="num">${g.kv_cache_hit_pct != null ? `${g.kv_cache_hit_pct.toFixed(1)}%` : "&ndash;"}</td>
-          <td class="num" style="color:var(--cyan); font-weight:600">${speedValue(d).toFixed(1)} tok/s</td>
+          <td class="num" style="color:var(--cyan); font-weight:600">${fmtSpeed(d)}</td>
           <td class="num">${fmtInt(c.total_lines)} LOC</td>
           <td>
             <div class="table-actions">
@@ -454,10 +491,39 @@ async function openDrawer(slug, pushHash = true) {
   const c = d.code;
   const audit = d.audit || {};
 
-  const outPct = (g.tokens_output / Math.max(1, g.tokens_generated)) * 100;
-  const reasPct = 100 - outPct;
+  const hasSplit =
+    g.tokens_generated != null &&
+    g.tokens_output != null &&
+    g.tokens_reasoning != null &&
+    g.tokens_generated > 0;
+  const outPct = hasSplit ? (g.tokens_output / g.tokens_generated) * 100 : 0;
+  const reasPct = hasSplit ? 100 - outPct : 0;
   const ctxWindow = m.context_window || 262144;
   const ctxPct = Math.min(100, ((g.peak_context_tokens || 0) / ctxWindow) * 100);
+
+  const tokenBarHtml = hasSplit
+    ? `<div class="bar-block">
+        <div class="bar-head">
+          <span>Generated tokens</span>
+          <strong class="mono">${fmtInt(g.tokens_generated)}</strong>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-out" style="width:${outPct.toFixed(1)}%"></div>
+          <div class="bar-reas" style="width:${reasPct.toFixed(1)}%"></div>
+        </div>
+        <div class="bar-legend">
+          <span><i class="dot" style="background:var(--accent)"></i>Output: ${fmtInt(g.tokens_output)} (${outPct.toFixed(1)}%)</span>
+          <span><i class="dot" style="background:var(--cyan)"></i>Reasoning: ${fmtInt(g.tokens_reasoning)} (${reasPct.toFixed(1)}%)</span>
+        </div>
+      </div>`
+    : g.tokens_generated != null || g.tokens_output != null
+    ? `<div class="bar-block">
+        <div class="bar-head">
+          <span>Generated tokens</span>
+          <strong class="mono">${fmtInt(g.tokens_generated ?? g.tokens_output)}</strong>
+        </div>
+      </div>`
+    : "";
 
   els.drawerCategory.textContent = `${d.category || "Demo"} · ${d.created_at}`;
   els.drawerTitle.textContent = d.title;
@@ -513,51 +579,41 @@ async function openDrawer(slug, pushHash = true) {
 
     ${highlightsHtml}
 
-    <div class="drawer-section">
-      <h3>Token and context distribution</h3>
-      <div class="bar-block">
-        <div class="bar-head">
-          <span>Generated tokens</span>
-          <strong class="mono">${fmtInt(g.tokens_generated)}</strong>
-        </div>
-        <div class="bar-track" aria-hidden="true">
-          <div class="bar-out" style="width:${outPct.toFixed(1)}%"></div>
-          <div class="bar-reas" style="width:${reasPct.toFixed(1)}%"></div>
-        </div>
-        <div class="bar-legend">
-          <span><i class="dot" style="background:var(--accent)"></i>Output: ${fmtInt(g.tokens_output)} (${outPct.toFixed(1)}%)</span>
-          <span><i class="dot" style="background:var(--cyan)"></i>Reasoning: ${fmtInt(g.tokens_reasoning)} (${reasPct.toFixed(1)}%)</span>
-        </div>
-      </div>
-
-      ${
-        g.peak_context_tokens
-          ? `<div class="bar-block" style="margin-top:8px">
-              <div class="bar-head">
-                <span>Peak context reached</span>
-                <strong class="mono">${fmtInt(g.peak_context_tokens)} / ${fmtInt(ctxWindow)} (${ctxPct.toFixed(1)}%)</strong>
-              </div>
-              <div class="bar-track" aria-hidden="true">
-                <div class="bar-ctx" style="width:${ctxPct.toFixed(1)}%"></div>
-              </div>
-              <div class="bar-legend">
-                <span>Prompt tokens total: ${fmtInt(g.tokens_prompt_total || 0)}</span>
-                ${g.kv_cache_hit_pct != null ? `<span>Prefix cache hit: ${g.kv_cache_hit_pct.toFixed(1)}%</span>` : ""}
-              </div>
-            </div>`
-          : ""
-      }
-    </div>
+    ${
+      tokenBarHtml || g.peak_context_tokens
+        ? `<div class="drawer-section">
+            <h3>Token and context distribution</h3>
+            ${tokenBarHtml}
+            ${
+              g.peak_context_tokens
+                ? `<div class="bar-block" style="margin-top:${tokenBarHtml ? "8px" : "0"}">
+                    <div class="bar-head">
+                      <span>Peak context reached</span>
+                      <strong class="mono">${fmtInt(g.peak_context_tokens)} / ${fmtInt(ctxWindow)} (${ctxPct.toFixed(1)}%)</strong>
+                    </div>
+                    <div class="bar-track" aria-hidden="true">
+                      <div class="bar-ctx" style="width:${ctxPct.toFixed(1)}%"></div>
+                    </div>
+                    <div class="bar-legend">
+                      <span>Prompt tokens total: ${fmtInt(g.tokens_prompt_total || 0)}</span>
+                      ${g.kv_cache_hit_pct != null ? `<span>Prefix cache hit: ${g.kv_cache_hit_pct.toFixed(1)}%</span>` : ""}
+                    </div>
+                  </div>`
+                : ""
+            }
+          </div>`
+        : ""
+    }
 
     <div class="drawer-section">
       <h3>Measured telemetry</h3>
       <table class="kv-table">
-        <tr><th>Average speed (non-shell turns)</th><td style="color:var(--cyan)">${speedValue(d).toFixed(1)} tok/s</td></tr>
-        ${g.avg_speed_all_turns_tok_s ? `<tr><th>Average speed (all turns incl. tools)</th><td>${g.avg_speed_all_turns_tok_s.toFixed(1)} tok/s</td></tr>` : ""}
-        ${g.peak_turn_speed_tok_s ? `<tr><th>Peak single-turn speed</th><td>${g.peak_turn_speed_tok_s.toFixed(1)} tok/s</td></tr>` : ""}
-        <tr><th>Total wall time</th><td>${fmtDuration(g.wall_time_s)} (${g.wall_time_s.toFixed(1)} s)</td></tr>
-        ${g.active_turn_time_s ? `<tr><th>Active turn time</th><td>${fmtDuration(g.active_turn_time_s)} (${g.active_turn_time_s.toFixed(1)} s)</td></tr>` : ""}
-        <tr><th>Passes / steps / tool calls</th><td>${g.passes_count} passes &middot; ${fmtInt(g.steps)} steps &middot; ${fmtInt(g.tool_calls)} tool calls</td></tr>
+        <tr><th>Average speed (non-shell turns)</th><td style="color:var(--cyan)">${fmtSpeed(d)}</td></tr>
+        ${g.avg_speed_all_turns_tok_s != null ? `<tr><th>Average speed (all turns incl. tools)</th><td>${g.avg_speed_all_turns_tok_s.toFixed(1)} tok/s</td></tr>` : ""}
+        ${g.peak_turn_speed_tok_s != null ? `<tr><th>Peak single-turn speed</th><td>${g.peak_turn_speed_tok_s.toFixed(1)} tok/s</td></tr>` : ""}
+        ${g.wall_time_s != null ? `<tr><th>Total wall time</th><td>${fmtDuration(g.wall_time_s)} (${g.wall_time_s.toFixed(1)} s)</td></tr>` : ""}
+        ${g.active_turn_time_s != null ? `<tr><th>Active turn time</th><td>${fmtDuration(g.active_turn_time_s)} (${g.active_turn_time_s.toFixed(1)} s)</td></tr>` : ""}
+        <tr><th>Passes / steps / tool calls</th><td>${g.passes_count} passes${g.steps != null ? ` &middot; ${fmtInt(g.steps)} steps` : ""}${g.tool_calls != null ? ` &middot; ${fmtInt(g.tool_calls)} tool calls` : ""}</td></tr>
         <tr><th>Source output</th><td>${c.files_count} files &middot; ${fmtInt(c.total_lines)} lines &middot; ${fmtKb(c.total_bytes)} &middot; ${c.external_dependencies ?? 0} external deps</td></tr>
         ${
           audit.viewport
@@ -571,6 +627,8 @@ async function openDrawer(slug, pushHash = true) {
       <h3>Model, runtime, and hardware</h3>
       <table class="kv-table">
         <tr><th>Model</th><td>${esc(m.name)}</td></tr>
+        ${m.deployment ? `<tr><th>Deployment</th><td>${esc(m.deployment)}</td></tr>` : ""}
+        ${m.provider ? `<tr><th>Provider</th><td>${esc(m.provider)}</td></tr>` : ""}
         ${m.architecture ? `<tr><th>Architecture</th><td>${esc(m.architecture)}</td></tr>` : ""}
         ${m.checkpoint ? `<tr><th>Checkpoint</th><td>${esc(m.checkpoint)}${m.revision ? ` (${esc(m.revision.slice(0, 10))})` : ""}</td></tr>` : ""}
         <tr><th>Quantization</th><td>${esc(m.quantization || "Cloud API")}${m.quantization_detail ? ` (${esc(m.quantization_detail)})` : ""}</td></tr>
@@ -581,6 +639,7 @@ async function openDrawer(slug, pushHash = true) {
         ${r.harness ? `<tr><th>Agent harness</th><td>${esc(r.harness)}</td></tr>` : ""}
         ${r.reasoning_effort ? `<tr><th>Reasoning effort</th><td>${esc(r.reasoning_effort)}</td></tr>` : ""}
         ${r.temperature != null ? `<tr><th>Sampling</th><td>temperature ${r.temperature}${r.top_p != null ? `, top_p ${r.top_p}` : ""}</td></tr>` : ""}
+        ${d.author?.github ? `<tr><th>Submitted by</th><td><a href="https://github.com/${encodeURIComponent(d.author.github)}" target="_blank" rel="noopener" style="color:var(--accent)">@${esc(d.author.github)}</a></td></tr>` : ""}
       </table>
     </div>
 
@@ -669,7 +728,11 @@ function openStage(slug, pushHash = true) {
   state.activeStageSlug = slug;
   const entry = demoEntryUrl(d);
   els.stageTitle.textContent = d.title;
-  els.stageSpecs.textContent = `${d.model.name} · ${d.model.quantization || "Cloud API"} · ${speedValue(d).toFixed(1)} tok/s · ${fmtCompact(d.generation.tokens_generated)} tok`;
+  const stageParts = [d.model.name, d.model.quantization || "Cloud API"];
+  if (speedValue(d) != null) stageParts.push(fmtSpeed(d));
+  const stageTok = d.generation.tokens_generated ?? d.generation.tokens_output;
+  if (stageTok != null) stageParts.push(`${fmtCompact(stageTok)} tok`);
+  els.stageSpecs.textContent = stageParts.join(" · ");
   els.stageOpenDirect.href = entry;
   els.stageFrame.src = entry;
   els.stageOverlay.hidden = false;

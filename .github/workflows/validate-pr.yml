@@ -1,0 +1,66 @@
+name: Validate demos
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check JS syntax
+        run: node --check assets/app.js
+
+      - name: Run static security, schema, and catalog sync checks
+        run: python3 scripts/validate_submission.py --all --check-catalog
+
+      - name: Determine demos for headless Chromium check
+        id: targets
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '^demos/[^/]+/' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+            if [ -n "$CHANGED" ]; then
+              echo "args=$CHANGED" >> "$GITHUB_OUTPUT"
+              echo "run_browser=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "args=--all" >> "$GITHUB_OUTPUT"
+              echo "run_browser=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "args=--all" >> "$GITHUB_OUTPUT"
+            echo "run_browser=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check PR scope boundary
+        if: github.event_name == 'pull_request'
+        run: |
+          CHANGED_ROOT=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -vE '^(demos/|README\.md$)' || true)
+          if [ -n "$CHANGED_ROOT" ]; then
+            echo "::notice::This PR modifies files outside demos/ and README.md: $(echo "$CHANGED_ROOT" | tr '\n' ' ')"
+          fi
+
+      - name: Install Playwright Chromium and Pillow
+        if: steps.targets.outputs.run_browser == 'true'
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright pillow
+          python3 -m playwright install --with-deps chromium
+
+      - name: Run headless Chromium smoke test (external network blocked)
+        if: steps.targets.outputs.run_browser == 'true'
+        env:
+          PLAYWRIGHT_FORCE_BUNDLED: "1"
+        run: python3 scripts/validate_submission.py ${{ steps.targets.outputs.args }} --browser

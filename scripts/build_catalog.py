@@ -29,11 +29,15 @@ REQUIRED_TOP = (
 )
 
 
-def fmt_int(n: int | float) -> str:
+def fmt_int(n: int | float | None) -> str:
+    if n is None:
+        return "-"
     return f"{int(round(n)):,}"
 
 
-def fmt_compact(n: int | float) -> str:
+def fmt_compact(n: int | float | None) -> str:
+    if n is None:
+        return "-"
     v = float(n)
     if v >= 1_000_000:
         return f"{v / 1_000_000:.2f}M"
@@ -42,7 +46,9 @@ def fmt_compact(n: int | float) -> str:
     return str(int(round(v)))
 
 
-def fmt_duration(seconds: float) -> str:
+def fmt_duration(seconds: float | None) -> str:
+    if seconds is None:
+        return "-"
     s = int(round(seconds))
     if s < 60:
         return f"{s} s"
@@ -148,6 +154,10 @@ def render_demo_readme(meta: dict[str, Any]) -> str:
     lines.append("| Field | Value |")
     lines.append("| --- | --- |")
     lines.append(f"| Model | `{model['name']}` |")
+    if model.get("deployment"):
+        lines.append(f"| Deployment | `{model['deployment']}` |")
+    if model.get("provider"):
+        lines.append(f"| Provider | {model['provider']} |")
     if model.get("architecture"):
         lines.append(f"| Architecture | {model['architecture']} |")
     if model.get("checkpoint"):
@@ -180,6 +190,10 @@ def render_demo_readme(meta: dict[str, Any]) -> str:
         top_p = f", top_p `{runtime['top_p']}`" if runtime.get("top_p") is not None else ""
         lines.append(f"| Sampling | temperature `{runtime['temperature']}`{top_p} |")
     lines.append(f"| Finished | `{meta['created_at']}` |")
+    author = meta.get("author") or {}
+    if author.get("github"):
+        gh_handle = author["github"]
+        lines.append(f"| Submitted by | [@{gh_handle}](https://github.com/{gh_handle}) |")
     lines.append("")
 
     lines.append("## Measured generation metrics")
@@ -187,18 +201,24 @@ def render_demo_readme(meta: dict[str, Any]) -> str:
     lines.append("| Metric | Value |")
     lines.append("| --- | --- |")
     lines.append(f"| Passes | {gen['passes_count']} |")
-    lines.append(f"| Agent steps | {fmt_int(gen.get('steps', 0))} |")
-    lines.append(f"| Tool calls | {fmt_int(gen.get('tool_calls', 0))} |")
-    lines.append(
-        f"| Total wall time | {fmt_duration(gen['wall_time_s'])} ({gen['wall_time_s']:.1f} s) |"
-    )
-    if gen.get("active_turn_time_s"):
+    if gen.get("steps") is not None:
+        lines.append(f"| Agent steps | {fmt_int(gen['steps'])} |")
+    if gen.get("tool_calls") is not None:
+        lines.append(f"| Tool calls | {fmt_int(gen['tool_calls'])} |")
+    if gen.get("wall_time_s") is not None:
+        lines.append(
+            f"| Total wall time | {fmt_duration(gen['wall_time_s'])} ({gen['wall_time_s']:.1f} s) |"
+        )
+    if gen.get("active_turn_time_s") is not None:
         lines.append(
             f"| Active turn time | {fmt_duration(gen['active_turn_time_s'])} ({gen['active_turn_time_s']:.1f} s) |"
         )
-    lines.append(f"| Generated tokens (total) | {fmt_int(gen['tokens_generated'])} |")
-    lines.append(f"| Output tokens | {fmt_int(gen['tokens_output'])} |")
-    lines.append(f"| Reasoning tokens | {fmt_int(gen['tokens_reasoning'])} |")
+    if gen.get("tokens_generated") is not None:
+        lines.append(f"| Generated tokens (total) | {fmt_int(gen['tokens_generated'])} |")
+    if gen.get("tokens_output") is not None:
+        lines.append(f"| Output tokens | {fmt_int(gen['tokens_output'])} |")
+    if gen.get("tokens_reasoning") is not None:
+        lines.append(f"| Reasoning tokens | {fmt_int(gen['tokens_reasoning'])} |")
     if gen.get("tokens_prompt_total"):
         hit = f" ({gen['kv_cache_hit_pct']:.1f}% prefix cache hit)" if gen.get("kv_cache_hit_pct") is not None else ""
         lines.append(
@@ -294,39 +314,47 @@ def render_root_catalog_block(demos: list[dict[str, Any]], stats: dict[str, Any]
         run_link = f"[app](demos/{slug}/{d['entry']}), [meta](demos/{slug}/meta.json)"
         if d.get("prompt_file"):
             run_link += f", [prompt](demos/{slug}/{d['prompt_file']})"
-        tok_str = (
-            f"{fmt_compact(g['tokens_generated'])} "
-            f"({fmt_compact(g['tokens_output'])} out / {fmt_compact(g['tokens_reasoning'])} think)"
-        )
-        spd_str = f"{g.get('avg_speed_pure_tok_s', g.get('avg_speed_all_turns_tok_s', 0)):.1f} tok/s"
+        if g.get("tokens_generated") is not None:
+            if g.get("tokens_output") is not None and g.get("tokens_reasoning") is not None:
+                tok_str = (
+                    f"{fmt_compact(g['tokens_generated'])} "
+                    f"({fmt_compact(g['tokens_output'])} out / {fmt_compact(g['tokens_reasoning'])} think)"
+                )
+            else:
+                tok_str = fmt_compact(g["tokens_generated"])
+        elif g.get("tokens_output") is not None:
+            tok_str = f"{fmt_compact(g['tokens_output'])} out"
+        else:
+            tok_str = "-"
+        spd_val = g.get("avg_speed_pure_tok_s") or g.get("avg_speed_all_turns_tok_s")
+        spd_str = f"{spd_val:.1f} tok/s" if spd_val else "-"
         lines.append(
             f"| {title_link} | `{d['model']['name']}` | `{d['model'].get('quantization') or 'Cloud API'}` | "
-            f"{d['hardware']['name']} | {g['passes_count']} | {fmt_duration(g['wall_time_s'])} | "
+            f"{d['hardware']['name']} | {g['passes_count']} | {fmt_duration(g.get('wall_time_s'))} | "
             f"{tok_str} | {spd_str} | {fmt_int(c['total_lines'])} LOC | {run_link} |"
         )
     return "\n".join(lines)
 
 
-def update_root_readme(demos: list[dict[str, Any]], stats: dict[str, Any]) -> None:
+def render_updated_root_readme(demos: list[dict[str, Any]], stats: dict[str, Any]) -> str | None:
     if not ROOT_README.is_file():
-        return
+        return None
     txt = ROOT_README.read_text(encoding="utf-8")
     if CATALOG_START not in txt or CATALOG_END not in txt:
-        return
+        return None
     before, rest = txt.split(CATALOG_START, 1)
     _, after = rest.split(CATALOG_END, 1)
     block = render_root_catalog_block(demos, stats)
-    updated = f"{before}{CATALOG_START}\n\n{block}\n\n{CATALOG_END}{after}"
-    ROOT_README.write_text(updated, encoding="utf-8")
+    return f"{before}{CATALOG_START}\n\n{block}\n\n{CATALOG_END}{after}"
 
 
-def build(sync_code: bool = False) -> None:
+def build(sync_code: bool = False, check_only: bool = False) -> bool:
     demo_dirs = sorted(
         p for p in DEMOS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")
     )
     demos: list[dict[str, Any]] = []
     for ddir in demo_dirs:
-        meta = validate_demo(ddir, sync_code=sync_code)
+        meta = validate_demo(ddir, sync_code=(sync_code and not check_only))
         demos.append(meta)
 
     demos.sort(
@@ -338,22 +366,55 @@ def build(sync_code: bool = False) -> None:
         )
     )
 
-    total_tokens_gen = sum(d["generation"]["tokens_generated"] for d in demos)
-    total_tokens_out = sum(d["generation"]["tokens_output"] for d in demos)
-    total_tokens_reas = sum(d["generation"]["tokens_reasoning"] for d in demos)
-    total_wall_s = sum(d["generation"]["wall_time_s"] for d in demos)
-    total_active_s = sum(d["generation"].get("active_turn_time_s", 0.0) for d in demos)
-    total_pure_s = sum(d["generation"].get("pure_gen_time_s", 0.0) for d in demos)
-    total_pure_tok = sum(
-        d["generation"].get("avg_speed_pure_tok_s", 0.0)
-        * d["generation"].get("pure_gen_time_s", 0.0)
+    total_tokens_gen = sum(
+        int(d["generation"]["tokens_generated"])
         for d in demos
+        if d["generation"].get("tokens_generated") is not None
+    )
+    total_tokens_out = sum(
+        int(d["generation"]["tokens_output"])
+        for d in demos
+        if d["generation"].get("tokens_output") is not None
+    )
+    total_tokens_reas = sum(
+        int(d["generation"]["tokens_reasoning"])
+        for d in demos
+        if d["generation"].get("tokens_reasoning") is not None
+    )
+    total_wall_s = sum(
+        float(d["generation"]["wall_time_s"])
+        for d in demos
+        if d["generation"].get("wall_time_s") is not None
+    )
+    total_active_s = sum(
+        float(d["generation"]["active_turn_time_s"])
+        for d in demos
+        if d["generation"].get("active_turn_time_s") is not None
+    )
+    total_active_tok = sum(
+        int(d["generation"]["tokens_generated"])
+        for d in demos
+        if d["generation"].get("active_turn_time_s")
+        and d["generation"].get("tokens_generated") is not None
+    )
+    total_pure_s = sum(
+        float(d["generation"]["pure_gen_time_s"])
+        for d in demos
+        if d["generation"].get("pure_gen_time_s")
+        and d["generation"].get("avg_speed_pure_tok_s") is not None
+    )
+    total_pure_tok = sum(
+        float(d["generation"]["avg_speed_pure_tok_s"])
+        * float(d["generation"]["pure_gen_time_s"])
+        for d in demos
+        if d["generation"].get("pure_gen_time_s")
+        and d["generation"].get("avg_speed_pure_tok_s") is not None
     )
     total_lines = sum(d["code"]["total_lines"] for d in demos)
     total_files = sum(d["code"]["files_count"] for d in demos)
 
     weighted_pure = (total_pure_tok / total_pure_s) if total_pure_s > 0 else 0.0
-    weighted_all = (total_tokens_gen / total_active_s) if total_active_s > 0 else 0.0
+    weighted_all = (total_active_tok / total_active_s) if total_active_s > 0 else 0.0
 
     facets = {
         "models": sorted({d["model"]["name"] for d in demos}),
@@ -385,17 +446,36 @@ def build(sync_code: bool = False) -> None:
         "demos": demos,
     }
 
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-
+    manifest_text = json.dumps(manifest, indent=2) + "\n"
+    expected_files: list[tuple[Path, str]] = [(MANIFEST_PATH, manifest_text)]
     for d in demos:
-        readme_path = DEMOS_DIR / d["slug"] / "README.md"
-        readme_path.write_text(render_demo_readme(d), encoding="utf-8")
+        expected_files.append((DEMOS_DIR / d["slug"] / "README.md", render_demo_readme(d)))
+    updated_root = render_updated_root_readme(demos, stats)
+    if updated_root is not None:
+        expected_files.append((ROOT_README, updated_root))
 
-    update_root_readme(demos, stats)
+    if check_only:
+        stale: list[str] = []
+        for path, expected in expected_files:
+            actual = path.read_text(encoding="utf-8") if path.is_file() else ""
+            if actual != expected:
+                stale.append(path.relative_to(ROOT).as_posix())
+        if stale:
+            print("Catalog files out of sync (run `python3 scripts/build_catalog.py --sync-code`):")
+            for s in stale:
+                print(f"  - {s}")
+            return False
+        print(f"Catalog check OK: {len(demos)} demos in sync.")
+        return True
+
+    for path, expected in expected_files:
+        path.write_text(expected, encoding="utf-8")
+
     print(
         f"Built catalog: {len(demos)} demos, {fmt_int(total_tokens_gen)} tokens, "
         f"{weighted_pure:.1f} tok/s pure / {weighted_all:.1f} tok/s all turns."
     )
+    return True
 
 
 def main() -> None:
@@ -405,8 +485,15 @@ def main() -> None:
         action="store_true",
         help="Recompute code file count, line count, and byte size from each demo app directory.",
     )
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify generated manifest and README files match meta.json without writing.",
+    )
     args = ap.parse_args()
-    build(sync_code=args.sync_code)
+    ok = build(sync_code=args.sync_code, check_only=args.check)
+    if not ok:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

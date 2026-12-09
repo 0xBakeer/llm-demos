@@ -27,6 +27,12 @@ Every demo is self-contained inside `demos/<slug>/` so adding new runs never bre
 ```text
 llm-demos/
 ├── .nojekyll                  # disables Jekyll on GitHub Pages
+├── LICENSE
+├── AGENTS.md                  # repo rules and validation commands for coding agents
+├── CONTRIBUTING.md            # submission criteria for human and agent pull requests
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/validate-pr.yml
 ├── index.html                 # static gallery home page and live stage viewer
 ├── assets/
 │   ├── styles.css
@@ -44,6 +50,7 @@ llm-demos/
 │   └── demo-meta.schema.json
 └── scripts/
     ├── build_catalog.py       # validates meta.json and rebuilds manifest and READMEs
+    ├── validate_submission.py # static, security, schema, and headless Chrome checks
     └── import_opencode_demo.py
 ```
 
@@ -95,4 +102,7 @@ You can also create a folder under `demos/<slug>/` with `app/index.html` and a `
 
 ```bash
 python3 scripts/build_catalog.py --sync-code
+python3 scripts/validate_submission.py demos/<slug> --check-catalog --browser
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for full acceptance criteria and [AGENTS.md](AGENTS.md) if you are using a coding agent to prepare a pull request. Released under the [MIT License](LICENSE).
