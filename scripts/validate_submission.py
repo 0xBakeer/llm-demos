@@ -300,7 +300,20 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
 
                 page.goto(url, wait_until="networkidle", timeout=45000)
                 page.evaluate(
-                    "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 250))))"
+                    """() => new Promise((resolve) => {
+                        let frames = 0;
+                        const origRAF = window.requestAnimationFrame.bind(window);
+                        function tick() {
+                            frames += 1;
+                            if (frames >= 2) {
+                                window.requestAnimationFrame = () => 0;
+                                setTimeout(resolve, 150);
+                                return;
+                            }
+                            origRAF(tick);
+                        }
+                        origRAF(tick);
+                    })"""
                 )
 
                 shot_bytes = page.screenshot(type="png", timeout=60000)
