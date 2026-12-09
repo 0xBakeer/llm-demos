@@ -1,0 +1,34 @@
+Build a complete, self-contained, poetic and mathematically dazzling 3D real-time interactive visualization called "ORIGAMI METAMORPHOSIS" in the current directory with `index.html` as the entry point (modular local CSS and ES module JS files are encouraged; use zero external CDN dependencies, zero external libraries, zero remote fonts, and zero external images — implement all 3D WebGL2 rendering, exact kinematic origami folding geometry, two-sided papery fiber shading, soft gallery lighting/shadows, crease blueprint lines, and 3D boid-flocking crane flight from scratch so it runs cleanly on any local static HTTP server).
+
+Visual & Architectural Vision:
+- Set inside a luminous, serene Japanese architectural gallery bathed in warm morning sunlight streaming across a pale travertine / warm alabaster floor, with crisp soft shadows, subtle dust motes drifting in golden sunbeams, and exquisitely rendered two-sided origami paper (subtle matte fibrous texture on the front face, rich contrasting vermilion / indigo / brushed gold-leaf foil on the reverse face, crisp beveled crease highlights along every fold edge).
+- Hundreds of mathematically hinged 3D origami facets fold and unfold along genuine kinematic crease geometry, transforming seamlessly between **4 Extraordinary Interactive Origami Architectures**:
+  1. "Miura-Ori Kinetic Canopy" (default): a sweeping suspended architectural pavilion made of hundreds of precision Miura-Ori parallelogram facets governed by exact Miura-Ori rigid-fold kinematics; the entire tessellation breathes, compresses auxetically, and ripples with localized folding waves wherever the cursor glides across it!
+  2. "Crane Flock Awakening": a pristine floating lattice of 120+ square gold-and-ivory Washi paper sheets that fold in synchronized choreographed waves — crease by crease — from flat squares into articulated 3D origami cranes with flapping wings! Once folded (or when "Release Flock" is pressed), the cranes lift off their grid and swirl into a breathtaking sunlit 3D murmuration tornado orbiting the gallery and banking gracefully around the user's pointer!
+  3. "Waterbomb Geodesic Bloom": a sculptural spherical/cylindrical auxetic waterbomb tessellation dome that expands, contracts, twists, and blooms open like a kinetic lotus flower with interlocking triangular facets catching warm specular light on every dihedral edge.
+  4. "Hyperbolic Pleated Saddle": a monumental curved concentric-square hyperbolic paraboloid origami sculpture that twists gracefully in 3D space as its concentric accordion pleats deepen and flatten dynamically.
+
+Real-Time Kinematics & Tactile Interactivity:
+- Smooth damped 3D orbit camera (drag to orbit, scroll wheel to zoom, gentle living studio camera sway when idle).
+- Moving the pointer over the origami architecture creates an organic **Localized Fold Ripple / Wind Gust** (folding facets tighter near the cursor in Miura-Ori / Waterbomb / Saddle modes, or parting and attracting swirling cranes in Crane Flock mode).
+- Clicking anywhere sends a **Harmonic Fold Wave** propagating radially across the tessellation (or triggers a dramatic burst of wingbeats and swirl acceleration in Crane Flock mode).
+- Continuous **Fold Phase Scrubber (0% flat sheet -> 100% fully folded 3D structure)** that smoothly drives the exact mathematical fold angle in real time, plus an **Auto-Breathe** continuous kinematic cycle toggle.
+
+Rich Interactive Controls (compact, sleek, collapsible corner dock — light frosted architectural glass matching the gallery aesthetic, never blocking the sculpture):
+- Architecture Mode Selector: "Miura-Ori Canopy", "Crane Flock", "Waterbomb Bloom", "Hyperbolic Saddle".
+- Curated Paper & Lighting Themes:
+  - "Kintsugi Ivory & Gold" (warm alabaster gallery, ivory paper front, gleaming metallic gold-leaf reverse & crease accents)
+  - "Vermilion & Indigo Washi" (serene daylight studio, crisp off-white Washi front, deep indigo & lacquer-vermilion reverse)
+  - "Obsidian & Silver Foil" (dramatic nocturnal gallery spotlight, matte charcoal paper front, luminous brushed silver & pale cyan foil reverse)
+- Action Triggers & Toggles:
+  - "Fold Wave Pulse" (triggers a sweeping golden kinetic fold cascade across all facets)
+  - "Release / Regroup Flock" (seamlessly unfolds/assembles or releases cranes into soaring 3D flight)
+  - "Crease Blueprint" toggle (overlays crisp architectural origami fold lines — mountain folds in vermilion red, valley folds in cobalt blue — onto every hinge!)
+- Sliders for Fold Phase (0–100%), Wind / Ripple Strength, and Animation Tempo, plus a "Hide UI" toggle.
+
+Strict Visual Cleanliness:
+- Full-bleed 100vw x 100vh high-DPI WebGL2 viewport with zero scrollbars.
+- Do NOT display any FPS counter, frame-time numbers, speed benchmarks, simulation timers, or debug telemetry overlays anywhere on screen — keep the visual presentation pure, poetic, and gallery-grade.
+- Start immediately with the sunlit "Miura-Ori Kinetic Canopy" gracefully breathing in warm architectural light with crisp golden reverse-face flashes and soft floor shadow.
+
+Create all necessary files directly in the current working directory. Keep the architecture cohesive and well-structured (around 5–7 clean files); build the full WebGL2 renderer, kinematics, and interactive UI directly without spending loops on throwaway Node test scripts, always declare explicit GLSL ES 3.00 precision qualifiers (including `precision highp sampler2DShadow;` if shadow samplers are used), then run `node --check` on every JS file and do one quick headless Chrome check (using python3 playwright with `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` and `--use-gl=angle --use-angle=metal` against a temporary local static HTTP server) to confirm zero console/page/shader errors across all 4 origami architectures before finishing.

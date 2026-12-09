@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FERROFLUID SCULPTOR</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1c2 3.5 4.5 6.2 4.5 9.2a4.5 4.5 0 1 1-9 0C3.5 7.2 6 4.5 8 1z' fill='%2359d6ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="brand" aria-hidden="true">
+  <span class="brand-title">FERROFLUID SCULPTOR</span>
+  <span class="brand-sub">OBSIDIAN PHYSICS STUDIO · WEBGL2</span>
+</div>
+
+<div id="dock" class="dock">
+  <button id="dock-toggle" class="dock-toggle" type="button" aria-label="Collapse control dock" aria-expanded="true">
+    <span class="dock-toggle-bar"></span>
+    <span class="dock-toggle-label">CONTROLS</span>
+  </button>
+
+  <div class="dock-body" id="dock-body">
+    <section class="dock-section">
+      <h3 class="dock-heading">Field Mode</h3>
+      <div class="btn-grid" id="mode-grid">
+        <button class="chip is-active" type="button" data-mode="0">Rosensweig Crown</button>
+        <button class="chip" type="button" data-mode="1">Spiral Vortex</button>
+        <button class="chip" type="button" data-mode="2">Crystalline Lattice</button>
+        <button class="chip" type="button" data-mode="3">Zero-G Levitation</button>
+      </div>
+    </section>
+
+    <section class="dock-section">
+      <h3 class="dock-heading">Liquid Metal</h3>
+      <div class="btn-grid" id="mat-grid">
+        <button class="chip chip-swatch is-active" type="button" data-mat="0"><i class="sw sw-obsidian"></i>Obsidian Mercury</button>
+        <button class="chip chip-swatch" type="button" data-mat="1"><i class="sw sw-bismuth"></i>Iridescent Bismuth</button>
+        <button class="chip chip-swatch" type="button" data-mat="2"><i class="sw sw-gold"></i>Molten Gold</button>
+        <button class="chip chip-swatch" type="button" data-mat="3"><i class="sw sw-cobalt"></i>Plasma Cobalt</button>
+      </div>
+    </section>
+
+    <section class="dock-section">
+      <h3 class="dock-heading">Action</h3>
+      <div class="btn-grid btn-grid-2" id="action-grid">
+        <button class="chip chip-accent" type="button" id="btn-surge">EM Surge</button>
+        <button class="chip" type="button" id="btn-spawn">Spawn Magnet Orb</button>
+        <button class="chip" type="button" id="btn-clear">Clear Orbs</button>
+        <button class="chip is-active" type="button" id="btn-flux" aria-pressed="true">Toggle Flux Lines</button>
+      </div>
+    </section>
+
+    <section class="dock-section">
+      <h3 class="dock-heading">Tuning</h3>
+      <label class="slider-row">
+        <span class="slider-label">Field Strength</span>
+        <input id="sl-field" type="range" min="0" max="2" step="0.01" value="1">
+        <span class="slider-value" id="val-field">1.00</span>
+      </label>
+      <label class="slider-row">
+        <span class="slider-label">Spike Sharpness</span>
+        <input id="sl-sharp" type="range" min="0" max="1" step="0.01" value="0.72">
+        <span class="slider-value" id="val-sharp">0.72</span>
+      </label>
+      <label class="slider-row">
+        <span class="slider-label">Pulse Speed</span>
+        <input id="sl-pulse" type="range" min="0" max="3" step="0.01" value="1">
+        <span class="slider-value" id="val-pulse">1.00</span>
+      </label>
+    </section>
+
+    <div class="dock-foot">
+      <button class="chip chip-ghost" type="button" id="btn-hide">Hide UI</button>
+      <span class="dock-hint">drag off-dish to orbit · scroll to zoom · click dish to pin an orb</span>
+    </div>
+  </div>
+</div>
+
+<button id="ui-restore" class="ui-restore" type="button" hidden>Show UI</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

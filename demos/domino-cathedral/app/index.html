@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DOMINO CATHEDRAL</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='11' y='4' width='10' height='24' rx='2' fill='%23e8dcc8' stroke='%23c9a24b'/%3E%3Ccircle cx='16' cy='11' r='1.6' fill='%23c9a24b'/%3E%3Ccircle cx='16' cy='21' r='1.6' fill='%23c9a24b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="dock" class="dock">
+  <div class="dock-head" id="dockHead">
+    <div class="dock-title">
+      <span class="dock-mark"></span>
+      <span>DOMINO CATHEDRAL</span>
+    </div>
+    <button id="dockCollapse" class="icon-btn" title="Collapse panel" aria-label="Collapse panel">
+      <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="dock-body" id="dockBody">
+    <div class="dock-section">
+      <div class="dock-label">Monument</div>
+      <div class="seg" id="presetSeg">
+        <button data-preset="cathedral" class="active" title="Grand Spiral Cathedral">Spiral Cathedral</button>
+        <button data-preset="bridges" title="Twin Helical Bridges">Helical Bridges</button>
+        <button data-preset="tower" title="Kinetic Cascade Tower">Cascade Tower</button>
+      </div>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">Atmosphere</div>
+      <div class="seg" id="themeSeg">
+        <button data-theme="marble" class="active" title="Sunlit Marble &amp; Gold">Marble &amp; Gold</button>
+        <button data-theme="obsidian" title="Obsidian &amp; Neon Amber">Obsidian Amber</button>
+        <button data-theme="cobalt" title="Porcelain &amp; Cobalt">Porcelain Cobalt</button>
+      </div>
+    </div>
+
+    <div class="dock-section actions">
+      <button id="btnTrigger" class="action primary" title="Tip the initiator domino (Space)">
+        <svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 13L8 3l6 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="3" r="1.4" fill="currentColor"/></svg>
+        Trigger Cascade
+      </button>
+      <div class="action-row">
+        <button id="btnBullet" class="action toggle" title="Ultra-crisp 0.18× slow motion (B)">Bullet-Time</button>
+        <button id="btnRebuild" class="action" title="Magnetic reverse-time rebuild (R)">Reverse Rebuild</button>
+      </div>
+      <button id="btnShock" class="action danger" title="Radial kinetic blast at the arena heart (X)">Shockwave</button>
+    </div>
+
+    <div class="dock-section">
+      <div class="dock-label">Pointer Tool</div>
+      <div class="seg pills" id="toolSeg">
+        <button data-tool="orbit" class="active" title="Orbit camera · click a domino to tip it (1)">Orbit</button>
+        <button data-tool="draw" title="Drag across the floor to lay live domino ribbons (2)">Draw Path</button>
+        <button data-tool="sphere" title="Click to fire a chrome marble from the camera (3)">Launch Sphere</button>
+      </div>
+    </div>
+
+    <div class="dock-section sliders">
+      <label class="slider-row">
+        <span>Gravity</span>
+        <input id="sliderGravity" type="range" min="0.25" max="2.2" step="0.05" value="1">
+        <em id="gravityVal">1.00 g</em>
+      </label>
+      <label class="slider-row">
+        <span>Spacing</span>
+        <input id="sliderSpacing" type="range" min="0.46" max="0.86" step="0.02" value="0.62">
+        <em id="spacingVal">0.62</em>
+      </label>
+    </div>
+
+    <div class="dock-section toggles">
+      <button id="btnCinematic" class="chip toggle" title="Glide and track the falling wave front (C)">Cinematic Cam</button>
+      <button id="btnSound" class="chip toggle active" title="Porcelain clacks &amp; resonance (M)">Sound</button>
+      <button id="btnHide" class="chip" title="Hide the interface (H)">Hide UI</button>
+    </div>
+  </div>
+</div>
+
+<button id="unhideBtn" class="unhide" title="Show interface (H)">
+  <svg viewBox="0 0 16 16" width="14" height="14"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+</button>
+
+<div id="toast" class="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

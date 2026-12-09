@@ -1,0 +1,787 @@
+{
+  "schema_version": 1,
+  "stats": {
+    "demo_count": 5,
+    "model_count": 1,
+    "hardware_count": 1,
+    "total_tokens_generated": 1857193,
+    "total_tokens_output": 468544,
+    "total_tokens_reasoning": 1388649,
+    "total_wall_time_s": 29640.0,
+    "total_active_turn_time_s": 28231.0,
+    "weighted_avg_pure_tok_s": 73.0,
+    "weighted_avg_all_turns_tok_s": 65.8,
+    "total_lines": 14467,
+    "total_files": 42
+  },
+  "facets": {
+    "models": [
+      "Qwen4-35B-A3B"
+    ],
+    "quantizations": [
+      "NVFP4"
+    ],
+    "hardware": [
+      "NVIDIA DGX Spark"
+    ],
+    "categories": [
+      "Astrophysics",
+      "Fluid & Field Simulation",
+      "Kinematics & Geometry",
+      "Rigid-Body Physics",
+      "Structural Physics"
+    ],
+    "tags": [
+      "Astrophysics",
+      "Destruction",
+      "GLSL",
+      "Geometry",
+      "Kinematics",
+      "Magnetics",
+      "N-Body",
+      "Origami",
+      "Physics",
+      "Raymarching",
+      "Rigid Body",
+      "Single Pass",
+      "Web Audio",
+      "WebGL2",
+      "XPBD",
+      "Zero Dependencies"
+    ]
+  },
+  "demos": [
+    {
+      "slug": "event-horizon-sandbox",
+      "title": "Event Horizon",
+      "subtitle": "Relativistic black hole and tidal disruption sandbox",
+      "summary": "Real-time WebGL2 raymarched spinning black hole with curved light-ray lensing, photon ring, Doppler-beamed accretion disk, polar jets, warped spacetime grid, and drag-to-launch stars that shred at the Roche tidal limit.",
+      "featured": true,
+      "order": 1,
+      "created_at": "2026-12-08",
+      "category": "Astrophysics",
+      "tags": [
+        "WebGL2",
+        "Raymarching",
+        "GLSL",
+        "Astrophysics",
+        "N-Body",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "highlights": [
+        "Null-geodesic raymarching bends the far accretion disk above and below the shadow and lenses background stars into Einstein rings.",
+        "Drag-to-slingshot launcher fires Red Giant, Blue Supergiant, and Neutron Star bodies that spaghettify into plasma tails past the Roche limit.",
+        "Four cosmic presets (Tidal Disruption, Binary Star Dance, Accretion Storm, Quiescent Gargantua), 0.2x time dilation, and three accretion palettes.",
+        "Toggleable 3D spacetime fabric grid ripples with gravitational waves on stellar plunges and binary mergers."
+      ],
+      "model": {
+        "name": "Qwen4-35B-A3B",
+        "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+        "quantization": "NVFP4",
+        "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+        "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+        "context_window": 262144,
+        "max_output_tokens": 32768
+      },
+      "runtime": {
+        "engine": "TandemEngine",
+        "engine_version": "0.20.0",
+        "speculative_decoding": "dflash2 + lookup",
+        "harness": "OpenCode (isolated standalone, zero MCP)",
+        "reasoning_effort": "xhigh",
+        "temperature": 0.6,
+        "top_p": 0.95
+      },
+      "hardware": {
+        "name": "NVIDIA DGX Spark",
+        "chip": "GB10 Grace Blackwell",
+        "memory": "128 GB unified memory",
+        "gpu_count": 1
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 67,
+        "tool_calls": 103,
+        "wall_time_s": 4181.1,
+        "active_turn_time_s": 4055.6,
+        "pure_gen_time_s": 2993.5,
+        "tokens_output": 61391,
+        "tokens_reasoning": 199326,
+        "tokens_generated": 260717,
+        "tokens_input_uncached": 61120,
+        "tokens_cache_read": 8997662,
+        "tokens_prompt_total": 9058782,
+        "kv_cache_hit_pct": 99.3,
+        "peak_context_tokens": 225191,
+        "avg_speed_pure_tok_s": 71.7,
+        "avg_speed_all_turns_tok_s": 64.3,
+        "peak_turn_speed_tok_s": 138.0,
+        "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+        "passes": [
+          {
+            "id": "05-event-horizon-sandbox",
+            "kind": "initial",
+            "started_utc": "2026-12-07T22:03:32Z",
+            "wall_time_s": 559.0,
+            "active_turn_time_s": 559.0,
+            "steps": 1,
+            "tool_calls": 0,
+            "tokens_output": 54,
+            "tokens_reasoning": 32770,
+            "tokens_generated": 32824,
+            "peak_context_tokens": 49461,
+            "avg_speed_pure_tok_s": 58.7,
+            "avg_speed_all_turns_tok_s": 58.7,
+            "timed_out": false,
+            "note": "First turn ended on a malformed tool-call tag after 32,770 reasoning tokens before creating files."
+          },
+          {
+            "id": "05-event-horizon-sandbox-cont1",
+            "kind": "continue",
+            "started_utc": "2026-12-07T22:13:02Z",
+            "wall_time_s": 3622.1,
+            "active_turn_time_s": 3496.6,
+            "steps": 66,
+            "tool_calls": 103,
+            "tokens_output": 61337,
+            "tokens_reasoning": 166556,
+            "tokens_generated": 227893,
+            "peak_context_tokens": 225191,
+            "avg_speed_pure_tok_s": 74.7,
+            "avg_speed_all_turns_tok_s": 65.2,
+            "timed_out": true,
+            "note": "Continued cleanly, built all 7 files (2,397 lines), and tuned binary merger and tidal disruption visuals until the 60-minute cap."
+          }
+        ]
+      },
+      "code": {
+        "files_count": 7,
+        "total_lines": 2397,
+        "total_bytes": 89249,
+        "external_dependencies": 0,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/main.js",
+          "js/renderer.js",
+          "js/shaders.js",
+          "js/sim.js",
+          "js/ui.js"
+        ]
+      },
+      "audit": {
+        "browser": "Headless Chrome (Playwright)",
+        "viewport": "1920x1080",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 18
+      }
+    },
+    {
+      "slug": "ferrofluid-sculptor",
+      "title": "Ferrofluid Sculptor",
+      "subtitle": "Magnetic liquid-metal Rosensweig instability lab",
+      "summary": "Real-time WebGL2 raymarched magnetic ferrofluid dish inside an obsidian induction chamber. Move the pointer to pull liquid spikes, pin North and South levitating magnetic orbs, fire EM surge pulses, and switch four field modes and four metallic shaders.",
+      "featured": false,
+      "order": 2,
+      "created_at": "2026-12-07",
+      "category": "Fluid & Field Simulation",
+      "tags": [
+        "WebGL2",
+        "Raymarching",
+        "GLSL",
+        "Magnetics",
+        "Single Pass",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "highlights": [
+        "Built and verified in one single pass (40.3 minutes, 52 steps, zero console or WebGL errors).",
+        "Four magnetic field topologies: Rosensweig Crown, Spiral Vortex, Crystalline Lattice, and Zero-G Levitation.",
+        "Four procedural liquid-metal shaders: Obsidian Mercury, Iridescent Bismuth, Molten Gold, and Plasma Cobalt.",
+        "Interactive pointer attractor, pinnable magnetic dipole orbs, toggleable flux lines, and EM surge pulses."
+      ],
+      "model": {
+        "name": "Qwen4-35B-A3B",
+        "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+        "quantization": "NVFP4",
+        "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+        "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+        "context_window": 262144,
+        "max_output_tokens": 32768
+      },
+      "runtime": {
+        "engine": "TandemEngine",
+        "engine_version": "0.20.0",
+        "speculative_decoding": "dflash2 + lookup",
+        "harness": "OpenCode (isolated standalone, zero MCP)",
+        "reasoning_effort": "xhigh",
+        "temperature": 0.6,
+        "top_p": 0.95
+      },
+      "hardware": {
+        "name": "NVIDIA DGX Spark",
+        "chip": "GB10 Grace Blackwell",
+        "memory": "128 GB unified memory",
+        "gpu_count": 1
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 52,
+        "tool_calls": 105,
+        "wall_time_s": 2417.3,
+        "active_turn_time_s": 2295.3,
+        "pure_gen_time_s": 1820.9,
+        "tokens_output": 56350,
+        "tokens_reasoning": 90545,
+        "tokens_generated": 146895,
+        "tokens_input_uncached": 298867,
+        "tokens_cache_read": 6569569,
+        "tokens_prompt_total": 6868436,
+        "kv_cache_hit_pct": 95.6,
+        "peak_context_tokens": 200209,
+        "avg_speed_pure_tok_s": 77.2,
+        "avg_speed_all_turns_tok_s": 64.0,
+        "peak_turn_speed_tok_s": 164.8,
+        "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+        "passes": [
+          {
+            "id": "03-ferrofluid-sculptor",
+            "kind": "initial",
+            "started_utc": "2026-12-07T19:52:31Z",
+            "wall_time_s": 2417.3,
+            "active_turn_time_s": 2295.3,
+            "steps": 52,
+            "tool_calls": 105,
+            "tokens_output": 56350,
+            "tokens_reasoning": 90545,
+            "tokens_generated": 146895,
+            "peak_context_tokens": 200209,
+            "avg_speed_pure_tok_s": 77.2,
+            "avg_speed_all_turns_tok_s": 64.0,
+            "timed_out": false,
+            "note": "Completed all 7 files (1,929 lines) and passed headless Chrome verification across all four modes and materials in one run."
+          }
+        ]
+      },
+      "code": {
+        "files_count": 7,
+        "total_lines": 1929,
+        "total_bytes": 59622,
+        "external_dependencies": 0,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/gl.js",
+          "js/main.js",
+          "js/shaders.js",
+          "js/state.js",
+          "js/ui.js"
+        ]
+      },
+      "audit": {
+        "browser": "Headless Chrome (Playwright)",
+        "viewport": "1920x1080",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 14
+      }
+    },
+    {
+      "slug": "domino-cathedral",
+      "title": "Domino Cathedral",
+      "subtitle": "3D rigid-body domino and architectural cascade diorama",
+      "summary": "Multi-tier 3D WebGL2 architectural domino simulator with real-time rigid-body toppling, PCF shadows, bullet-time slow motion, magnetic reverse rebuild, custom path drawing, steel sphere launcher, and three switchable monuments.",
+      "featured": false,
+      "order": 3,
+      "created_at": "2026-12-07",
+      "category": "Rigid-Body Physics",
+      "tags": [
+        "WebGL2",
+        "Physics",
+        "Rigid Body",
+        "Web Audio",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "highlights": [
+        "Three monuments: Grand Spiral Cathedral, Twin Helical Bridges, and Kinetic Cascade Tower.",
+        "Three material atmospheres (Marble & Gold, Obsidian Amber, Porcelain Cobalt) with glowing floor ripples under fallen dominoes.",
+        "Custom domino path drawing tool, clickable steel sphere launcher, radial shockwave, 0.18x bullet-time, and magnetic reverse rebuild.",
+        "Procedural Web Audio porcelain clack synthesis synchronized to rigid-body impacts."
+      ],
+      "model": {
+        "name": "Qwen4-35B-A3B",
+        "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+        "quantization": "NVFP4",
+        "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+        "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+        "context_window": 262144,
+        "max_output_tokens": 32768
+      },
+      "runtime": {
+        "engine": "TandemEngine",
+        "engine_version": "0.20.0",
+        "speculative_decoding": "dflash2 + lookup",
+        "harness": "OpenCode (isolated standalone, zero MCP)",
+        "reasoning_effort": "xhigh",
+        "temperature": 0.6,
+        "top_p": 0.95
+      },
+      "hardware": {
+        "name": "NVIDIA DGX Spark",
+        "chip": "GB10 Grace Blackwell",
+        "memory": "128 GB unified memory",
+        "gpu_count": 1
+      },
+      "generation": {
+        "passes_count": 5,
+        "steps": 159,
+        "tool_calls": 189,
+        "wall_time_s": 11285.4,
+        "active_turn_time_s": 10644.9,
+        "pure_gen_time_s": 6463.8,
+        "tokens_output": 149817,
+        "tokens_reasoning": 556256,
+        "tokens_generated": 706073,
+        "tokens_input_uncached": 420837,
+        "tokens_cache_read": 18234986,
+        "tokens_prompt_total": 18655823,
+        "kv_cache_hit_pct": 97.7,
+        "peak_context_tokens": 236608,
+        "avg_speed_pure_tok_s": 73.4,
+        "avg_speed_all_turns_tok_s": 66.3,
+        "peak_turn_speed_tok_s": 133.7,
+        "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+        "passes": [
+          {
+            "id": "01-domino-cathedral",
+            "kind": "initial",
+            "started_utc": "2026-12-07T14:41:07Z",
+            "wall_time_s": 3901.2,
+            "active_turn_time_s": 3383.5,
+            "steps": 25,
+            "tool_calls": 33,
+            "tokens_output": 86538,
+            "tokens_reasoning": 136766,
+            "tokens_generated": 223304,
+            "peak_context_tokens": 236608,
+            "avg_speed_pure_tok_s": 71.1,
+            "avg_speed_all_turns_tok_s": 66.0,
+            "timed_out": true,
+            "note": "Hit the 60-minute cap while writing core geometry and physics."
+          },
+          {
+            "id": "01-domino-cathedral-cont1",
+            "kind": "continue",
+            "started_utc": "2026-12-07T15:46:47Z",
+            "wall_time_s": 3691.9,
+            "active_turn_time_s": 3635.7,
+            "steps": 62,
+            "tool_calls": 66,
+            "tokens_output": 14756,
+            "tokens_reasoning": 224364,
+            "tokens_generated": 239120,
+            "peak_context_tokens": 226311,
+            "avg_speed_pure_tok_s": 72.4,
+            "avg_speed_all_turns_tok_s": 65.8,
+            "timed_out": true,
+            "note": "Continued rigid-body tuning and scene layout until the 60-minute cap."
+          },
+          {
+            "id": "01-domino-cathedral-finish",
+            "kind": "finish",
+            "started_utc": "2026-12-07T16:49:16Z",
+            "wall_time_s": 2489.3,
+            "active_turn_time_s": 2451.7,
+            "steps": 40,
+            "tool_calls": 45,
+            "tokens_output": 35092,
+            "tokens_reasoning": 122502,
+            "tokens_generated": 157594,
+            "peak_context_tokens": 226428,
+            "avg_speed_pure_tok_s": 89.0,
+            "avg_speed_all_turns_tok_s": 64.3,
+            "timed_out": false,
+            "note": "Capped Baumgarte penetration velocity and completed WebGL2 renderer, UI, and procedural audio."
+          },
+          {
+            "id": "01-domino-cathedral-fix1",
+            "kind": "fix",
+            "started_utc": "2026-12-07T17:31:07Z",
+            "wall_time_s": 665.6,
+            "active_turn_time_s": 655.3,
+            "steps": 16,
+            "tool_calls": 18,
+            "tokens_output": 3829,
+            "tokens_reasoning": 44021,
+            "tokens_generated": 47850,
+            "peak_context_tokens": 87198,
+            "avg_speed_pure_tok_s": 72.6,
+            "avg_speed_all_turns_tok_s": 73.0,
+            "timed_out": false,
+            "note": "Added missing highp precision qualifier on sampler2DShadow in the GLSL ES 3.00 fragment shader."
+          },
+          {
+            "id": "01-domino-cathedral-fix2",
+            "kind": "fix",
+            "started_utc": "2026-12-07T17:42:46Z",
+            "wall_time_s": 537.4,
+            "active_turn_time_s": 518.7,
+            "steps": 16,
+            "tool_calls": 27,
+            "tokens_output": 9602,
+            "tokens_reasoning": 28603,
+            "tokens_generated": 38205,
+            "peak_context_tokens": 110070,
+            "avg_speed_pure_tok_s": 74.6,
+            "avg_speed_all_turns_tok_s": 73.7,
+            "timed_out": false,
+            "note": "Fixed V3.cross(a, b) call sites in geometry.js and verified all three presets with zero errors."
+          }
+        ]
+      },
+      "code": {
+        "files_count": 9,
+        "total_lines": 4481,
+        "total_bytes": 162557,
+        "external_dependencies": 0,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/audio.js",
+          "js/geometry.js",
+          "js/main.js",
+          "js/math.js",
+          "js/physics.js",
+          "js/renderer.js",
+          "js/scenes.js"
+        ]
+      },
+      "audit": {
+        "browser": "Headless Chrome (Playwright)",
+        "viewport": "1920x1080",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 17
+      }
+    },
+    {
+      "slug": "strata-fracture",
+      "title": "Strata Fracture",
+      "subtitle": "Real-time structural engineering and seismic collapse engine",
+      "summary": "Interactive 3D structural physics sandbox set in an alpine canyon with a flowing river, live XPBD stress-strain solver, Stress X-Ray view, laser cutter, wrecking ball, meteor strikes, wind gale, and seismic rupture across three monuments.",
+      "featured": false,
+      "order": 4,
+      "created_at": "2026-12-07",
+      "category": "Structural Physics",
+      "tags": [
+        "WebGL2",
+        "Physics",
+        "XPBD",
+        "Destruction",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "highlights": [
+        "Three switchable monuments: Suspension Bridge, Roman Stone Aqueduct, and Cantilever Cliff Tower.",
+        "Live XPBD constraint solver with toggleable Stress X-Ray color heat map for tension and compression loads.",
+        "Direct destruction tools: laser cutter, swinging wrecking ball, targeted meteor strike, wind gale, and seismic rupture.",
+        "Adjustable quake intensity, material strength, bullet-time slow motion, and instant structural rebuild."
+      ],
+      "model": {
+        "name": "Qwen4-35B-A3B",
+        "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+        "quantization": "NVFP4",
+        "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+        "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+        "context_window": 262144,
+        "max_output_tokens": 32768
+      },
+      "runtime": {
+        "engine": "TandemEngine",
+        "engine_version": "0.20.0",
+        "speculative_decoding": "dflash2 + lookup",
+        "harness": "OpenCode (isolated standalone, zero MCP)",
+        "reasoning_effort": "xhigh",
+        "temperature": 0.6,
+        "top_p": 0.95
+      },
+      "hardware": {
+        "name": "NVIDIA DGX Spark",
+        "chip": "GB10 Grace Blackwell",
+        "memory": "128 GB unified memory",
+        "gpu_count": 1
+      },
+      "generation": {
+        "passes_count": 3,
+        "steps": 154,
+        "tool_calls": 159,
+        "wall_time_s": 6762.9,
+        "active_turn_time_s": 6549.2,
+        "pure_gen_time_s": 5049.6,
+        "tokens_output": 108363,
+        "tokens_reasoning": 332334,
+        "tokens_generated": 440697,
+        "tokens_input_uncached": 462414,
+        "tokens_cache_read": 17492617,
+        "tokens_prompt_total": 17955031,
+        "kv_cache_hit_pct": 97.4,
+        "peak_context_tokens": 226750,
+        "avg_speed_pure_tok_s": 70.1,
+        "avg_speed_all_turns_tok_s": 67.3,
+        "peak_turn_speed_tok_s": 187.6,
+        "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+        "passes": [
+          {
+            "id": "02-strata-fracture",
+            "kind": "initial",
+            "started_utc": "2026-12-07T17:54:00Z",
+            "wall_time_s": 3677.5,
+            "active_turn_time_s": 3538.7,
+            "steps": 69,
+            "tool_calls": 69,
+            "tokens_output": 74259,
+            "tokens_reasoning": 135377,
+            "tokens_generated": 209636,
+            "peak_context_tokens": 224692,
+            "avg_speed_pure_tok_s": 62.1,
+            "avg_speed_all_turns_tok_s": 59.2,
+            "timed_out": true,
+            "note": "Built canyon terrain, monuments, renderer, and traced an XPBD energy growth bug before hitting the 60-minute cap."
+          },
+          {
+            "id": "02-strata-fracture-fix1",
+            "kind": "fix",
+            "started_utc": "2026-12-07T18:56:15Z",
+            "wall_time_s": 2944.6,
+            "active_turn_time_s": 2879.1,
+            "steps": 70,
+            "tool_calls": 75,
+            "tokens_output": 28981,
+            "tokens_reasoning": 193798,
+            "tokens_generated": 222779,
+            "peak_context_tokens": 226750,
+            "avg_speed_pure_tok_s": 80.0,
+            "avg_speed_all_turns_tok_s": 77.4,
+            "timed_out": false,
+            "note": "Stabilized the XPBD constraint solver and fracture thresholds across all three structures."
+          },
+          {
+            "id": "02-strata-fracture-fix2",
+            "kind": "fix",
+            "started_utc": "2026-12-07T19:46:40Z",
+            "wall_time_s": 140.8,
+            "active_turn_time_s": 131.4,
+            "steps": 15,
+            "tool_calls": 15,
+            "tokens_output": 5123,
+            "tokens_reasoning": 3159,
+            "tokens_generated": 8282,
+            "peak_context_tokens": 32162,
+            "avg_speed_pure_tok_s": 81.9,
+            "avg_speed_all_turns_tok_s": 63.0,
+            "timed_out": false,
+            "note": "Fixed CSS #fatal[hidden] specificity rule and verified zero console errors in headless Chrome."
+          }
+        ]
+      },
+      "code": {
+        "files_count": 8,
+        "total_lines": 3253,
+        "total_bytes": 123334,
+        "external_dependencies": 0,
+        "files": [
+          "index.html",
+          "js/core.js",
+          "js/main.js",
+          "js/physics.js",
+          "js/renderer.js",
+          "js/structures.js",
+          "js/world.js",
+          "styles.css"
+        ]
+      },
+      "audit": {
+        "browser": "Headless Chrome (Playwright)",
+        "viewport": "1920x1080",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 12
+      }
+    },
+    {
+      "slug": "origami-metamorphosis",
+      "title": "Origami Metamorphosis",
+      "subtitle": "Interactive 3D kinematic origami gallery and crane flock",
+      "summary": "Sunlit WebGL2 kinematic origami gallery with four live folding architectures: Miura-Ori Kinetic Canopy, Crane Flock Awakening, Waterbomb Geodesic Bloom, and Hyperbolic Pleated Saddle, with fold scrubbing, crease blueprints, and three paper themes.",
+      "featured": false,
+      "order": 5,
+      "created_at": "2026-12-07",
+      "category": "Kinematics & Geometry",
+      "tags": [
+        "WebGL2",
+        "Kinematics",
+        "Geometry",
+        "Origami",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "highlights": [
+        "Four live kinematic modes: Miura-Ori Kinetic Canopy, Crane Flock Awakening, Waterbomb Geodesic Bloom, and Hyperbolic Pleated Saddle.",
+        "Continuous 0% to 100% fold phase scrubber, auto-breathe cycle, pointer fold ripple, and radial fold wave pulses.",
+        "Mountain and valley Crease Blueprint overlay plus three curated themes (Kintsugi Ivory & Gold, Vermilion & Indigo Washi, Obsidian & Silver Foil).",
+        "Sunlit gallery shadows and procedural floating dust motes."
+      ],
+      "model": {
+        "name": "Qwen4-35B-A3B",
+        "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+        "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+        "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+        "quantization": "NVFP4",
+        "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+        "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+        "context_window": 262144,
+        "max_output_tokens": 32768
+      },
+      "runtime": {
+        "engine": "TandemEngine",
+        "engine_version": "0.20.0",
+        "speculative_decoding": "dflash2 + lookup",
+        "harness": "OpenCode (isolated standalone, zero MCP)",
+        "reasoning_effort": "xhigh",
+        "temperature": 0.6,
+        "top_p": 0.95
+      },
+      "hardware": {
+        "name": "NVIDIA DGX Spark",
+        "chip": "GB10 Grace Blackwell",
+        "memory": "128 GB unified memory",
+        "gpu_count": 1
+      },
+      "generation": {
+        "passes_count": 3,
+        "steps": 184,
+        "tool_calls": 267,
+        "wall_time_s": 4993.3,
+        "active_turn_time_s": 4686.0,
+        "pure_gen_time_s": 3334.2,
+        "tokens_output": 92623,
+        "tokens_reasoning": 210188,
+        "tokens_generated": 302811,
+        "tokens_input_uncached": 193705,
+        "tokens_cache_read": 20405967,
+        "tokens_prompt_total": 20599672,
+        "kv_cache_hit_pct": 99.1,
+        "peak_context_tokens": 222928,
+        "avg_speed_pure_tok_s": 75.7,
+        "avg_speed_all_turns_tok_s": 64.6,
+        "peak_turn_speed_tok_s": 159.0,
+        "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+        "passes": [
+          {
+            "id": "04-origami-metamorphosis",
+            "kind": "initial",
+            "started_utc": "2026-12-07T20:34:56Z",
+            "wall_time_s": 3636.5,
+            "active_turn_time_s": 3445.0,
+            "steps": 116,
+            "tool_calls": 163,
+            "tokens_output": 72207,
+            "tokens_reasoning": 152368,
+            "tokens_generated": 224575,
+            "peak_context_tokens": 222928,
+            "avg_speed_pure_tok_s": 77.0,
+            "avg_speed_all_turns_tok_s": 65.2,
+            "timed_out": true,
+            "note": "Authored all 11 modules covering four origami geometries and three lighting themes until the 60-minute cap."
+          },
+          {
+            "id": "04-origami-metamorphosis-fix1",
+            "kind": "fix",
+            "started_utc": "2026-12-07T21:36:54Z",
+            "wall_time_s": 913.4,
+            "active_turn_time_s": 839.7,
+            "steps": 42,
+            "tool_calls": 69,
+            "tokens_output": 14060,
+            "tokens_reasoning": 39591,
+            "tokens_generated": 53651,
+            "peak_context_tokens": 132394,
+            "avg_speed_pure_tok_s": 73.3,
+            "avg_speed_all_turns_tok_s": 63.9,
+            "timed_out": true,
+            "note": "Diagnosed crane flock geometry and shader uniform state across themes."
+          },
+          {
+            "id": "04-origami-metamorphosis-fix2",
+            "kind": "fix",
+            "started_utc": "2026-12-07T21:53:51Z",
+            "wall_time_s": 443.4,
+            "active_turn_time_s": 401.3,
+            "steps": 26,
+            "tool_calls": 35,
+            "tokens_output": 6356,
+            "tokens_reasoning": 18229,
+            "tokens_generated": 24585,
+            "peak_context_tokens": 75220,
+            "avg_speed_pure_tok_s": 66.8,
+            "avg_speed_all_turns_tok_s": 61.3,
+            "timed_out": false,
+            "note": "Added Mesh.drawPoints() and dust-mote blend state, passing headless Chrome verification with zero errors."
+          }
+        ]
+      },
+      "code": {
+        "files_count": 11,
+        "total_lines": 2407,
+        "total_bytes": 86468,
+        "external_dependencies": 0,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/cranes.js",
+          "js/glutils.js",
+          "js/kinematics.js",
+          "js/main.js",
+          "js/mathlib.js",
+          "js/renderer.js",
+          "js/shaders.js",
+          "js/themes.js",
+          "js/ui.js"
+        ]
+      },
+      "audit": {
+        "browser": "Headless Chrome (Playwright)",
+        "viewport": "1920x1080",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 11
+      }
+    }
+  ]
+}

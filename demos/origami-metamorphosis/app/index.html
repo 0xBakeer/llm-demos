@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORIGAMI METAMORPHOSIS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 L28 26 L16 20 L4 26 Z' fill='%23c9a24b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="dock">
+  <div id="dock-head">
+    <span id="dock-title">折紙 · ORIGAMI METAMORPHOSIS</span>
+    <button id="dock-toggle" title="Collapse" aria-label="Collapse dock">▾</button>
+  </div>
+
+  <div id="dock-body">
+    <div class="sec">
+      <div class="sec-label">Architecture</div>
+      <div class="modes">
+        <button class="mode active" data-mode="0">Miura-Ori<br>Kinetic Canopy</button>
+        <button class="mode" data-mode="1">Crane Flock<br>Awakening</button>
+        <button class="mode" data-mode="2">Waterbomb<br>Geodesic Bloom</button>
+        <button class="mode" data-mode="3">Hyperbolic<br>Pleated Saddle</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Paper &amp; Light</div>
+      <div class="themes">
+        <button class="theme active" data-theme="0"><i style="background:linear-gradient(135deg,#f3ead8 50%,#c9a24b 50%)"></i>Kintsugi Ivory &amp; Gold</button>
+        <button class="theme" data-theme="1"><i style="background:linear-gradient(135deg,#f5f2ea 50%,#2c3a66 50%)"></i>Vermilion &amp; Indigo Washi</button>
+        <button class="theme" data-theme="2"><i style="background:linear-gradient(135deg,#26282e 50%,#c8d2da 50%)"></i>Obsidian &amp; Silver Foil</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Fold Phase <span class="val" id="fold-val">38%</span></div>
+      <input type="range" id="fold" min="0" max="100" value="38">
+      <label class="check"><input type="checkbox" id="breathe" checked> Auto-Breathe</label>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Wind / Ripple Strength <span class="val" id="wind-val">1.0</span></div>
+      <input type="range" id="wind" min="0" max="200" value="100">
+      <div class="sec-label" style="margin-top:10px">Animation Tempo <span class="val" id="tempo-val">1.0</span></div>
+      <input type="range" id="tempo" min="20" max="250" value="100">
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">Actions</div>
+      <div class="actions">
+        <button id="pulse">✦ Fold Wave Pulse</button>
+        <button id="flock">Release Flock</button>
+        <label class="check"><input type="checkbox" id="blueprint"> Crease Blueprint</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="ui-hide" title="Hide interface">Hide UI</button>
+<div id="ui-restore" title="Show interface">✦</div>
+<div id="veil"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

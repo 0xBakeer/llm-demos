@@ -1,0 +1,115 @@
+{
+  "slug": "ferrofluid-sculptor",
+  "title": "Ferrofluid Sculptor",
+  "subtitle": "Magnetic liquid-metal Rosensweig instability lab",
+  "summary": "Real-time WebGL2 raymarched magnetic ferrofluid dish inside an obsidian induction chamber. Move the pointer to pull liquid spikes, pin North and South levitating magnetic orbs, fire EM surge pulses, and switch four field modes and four metallic shaders.",
+  "featured": false,
+  "order": 2,
+  "created_at": "2026-12-07",
+  "category": "Fluid & Field Simulation",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "GLSL",
+    "Magnetics",
+    "Single Pass",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "highlights": [
+    "Built and verified in one single pass (40.3 minutes, 52 steps, zero console or WebGL errors).",
+    "Four magnetic field topologies: Rosensweig Crown, Spiral Vortex, Crystalline Lattice, and Zero-G Levitation.",
+    "Four procedural liquid-metal shaders: Obsidian Mercury, Iridescent Bismuth, Molten Gold, and Plasma Cobalt.",
+    "Interactive pointer attractor, pinnable magnetic dipole orbs, toggleable flux lines, and EM surge pulses."
+  ],
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+    "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+    "quantization": "NVFP4",
+    "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+    "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+    "context_window": 262144,
+    "max_output_tokens": 32768
+  },
+  "runtime": {
+    "engine": "TandemEngine",
+    "engine_version": "0.20.0",
+    "speculative_decoding": "dflash2 + lookup",
+    "harness": "OpenCode (isolated standalone, zero MCP)",
+    "reasoning_effort": "xhigh",
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "hardware": {
+    "name": "NVIDIA DGX Spark",
+    "chip": "GB10 Grace Blackwell",
+    "memory": "128 GB unified memory",
+    "gpu_count": 1
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 52,
+    "tool_calls": 105,
+    "wall_time_s": 2417.3,
+    "active_turn_time_s": 2295.3,
+    "pure_gen_time_s": 1820.9,
+    "tokens_output": 56350,
+    "tokens_reasoning": 90545,
+    "tokens_generated": 146895,
+    "tokens_input_uncached": 298867,
+    "tokens_cache_read": 6569569,
+    "tokens_prompt_total": 6868436,
+    "kv_cache_hit_pct": 95.6,
+    "peak_context_tokens": 200209,
+    "avg_speed_pure_tok_s": 77.2,
+    "avg_speed_all_turns_tok_s": 64.0,
+    "peak_turn_speed_tok_s": 164.8,
+    "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+    "passes": [
+      {
+        "id": "03-ferrofluid-sculptor",
+        "kind": "initial",
+        "started_utc": "2026-12-07T19:52:31Z",
+        "wall_time_s": 2417.3,
+        "active_turn_time_s": 2295.3,
+        "steps": 52,
+        "tool_calls": 105,
+        "tokens_output": 56350,
+        "tokens_reasoning": 90545,
+        "tokens_generated": 146895,
+        "peak_context_tokens": 200209,
+        "avg_speed_pure_tok_s": 77.2,
+        "avg_speed_all_turns_tok_s": 64.0,
+        "timed_out": false,
+        "note": "Completed all 7 files (1,929 lines) and passed headless Chrome verification across all four modes and materials in one run."
+      }
+    ]
+  },
+  "code": {
+    "files_count": 7,
+    "total_lines": 1929,
+    "total_bytes": 59622,
+    "external_dependencies": 0,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/gl.js",
+      "js/main.js",
+      "js/shaders.js",
+      "js/state.js",
+      "js/ui.js"
+    ]
+  },
+  "audit": {
+    "browser": "Headless Chrome (Playwright)",
+    "viewport": "1920x1080",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 14
+  }
+}

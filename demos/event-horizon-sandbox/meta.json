@@ -1,0 +1,132 @@
+{
+  "slug": "event-horizon-sandbox",
+  "title": "Event Horizon",
+  "subtitle": "Relativistic black hole and tidal disruption sandbox",
+  "summary": "Real-time WebGL2 raymarched spinning black hole with curved light-ray lensing, photon ring, Doppler-beamed accretion disk, polar jets, warped spacetime grid, and drag-to-launch stars that shred at the Roche tidal limit.",
+  "featured": true,
+  "order": 1,
+  "created_at": "2026-12-08",
+  "category": "Astrophysics",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "GLSL",
+    "Astrophysics",
+    "N-Body",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "highlights": [
+    "Null-geodesic raymarching bends the far accretion disk above and below the shadow and lenses background stars into Einstein rings.",
+    "Drag-to-slingshot launcher fires Red Giant, Blue Supergiant, and Neutron Star bodies that spaghettify into plasma tails past the Roche limit.",
+    "Four cosmic presets (Tidal Disruption, Binary Star Dance, Accretion Storm, Quiescent Gargantua), 0.2x time dilation, and three accretion palettes.",
+    "Toggleable 3D spacetime fabric grid ripples with gravitational waves on stellar plunges and binary mergers."
+  ],
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+    "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+    "quantization": "NVFP4",
+    "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+    "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+    "context_window": 262144,
+    "max_output_tokens": 32768
+  },
+  "runtime": {
+    "engine": "TandemEngine",
+    "engine_version": "0.20.0",
+    "speculative_decoding": "dflash2 + lookup",
+    "harness": "OpenCode (isolated standalone, zero MCP)",
+    "reasoning_effort": "xhigh",
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "hardware": {
+    "name": "NVIDIA DGX Spark",
+    "chip": "GB10 Grace Blackwell",
+    "memory": "128 GB unified memory",
+    "gpu_count": 1
+  },
+  "generation": {
+    "passes_count": 2,
+    "steps": 67,
+    "tool_calls": 103,
+    "wall_time_s": 4181.1,
+    "active_turn_time_s": 4055.6,
+    "pure_gen_time_s": 2993.5,
+    "tokens_output": 61391,
+    "tokens_reasoning": 199326,
+    "tokens_generated": 260717,
+    "tokens_input_uncached": 61120,
+    "tokens_cache_read": 8997662,
+    "tokens_prompt_total": 9058782,
+    "kv_cache_hit_pct": 99.3,
+    "peak_context_tokens": 225191,
+    "avg_speed_pure_tok_s": 71.7,
+    "avg_speed_all_turns_tok_s": 64.3,
+    "peak_turn_speed_tok_s": 138.0,
+    "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+    "passes": [
+      {
+        "id": "05-event-horizon-sandbox",
+        "kind": "initial",
+        "started_utc": "2026-12-07T22:03:32Z",
+        "wall_time_s": 559.0,
+        "active_turn_time_s": 559.0,
+        "steps": 1,
+        "tool_calls": 0,
+        "tokens_output": 54,
+        "tokens_reasoning": 32770,
+        "tokens_generated": 32824,
+        "peak_context_tokens": 49461,
+        "avg_speed_pure_tok_s": 58.7,
+        "avg_speed_all_turns_tok_s": 58.7,
+        "timed_out": false,
+        "note": "First turn ended on a malformed tool-call tag after 32,770 reasoning tokens before creating files."
+      },
+      {
+        "id": "05-event-horizon-sandbox-cont1",
+        "kind": "continue",
+        "started_utc": "2026-12-07T22:13:02Z",
+        "wall_time_s": 3622.1,
+        "active_turn_time_s": 3496.6,
+        "steps": 66,
+        "tool_calls": 103,
+        "tokens_output": 61337,
+        "tokens_reasoning": 166556,
+        "tokens_generated": 227893,
+        "peak_context_tokens": 225191,
+        "avg_speed_pure_tok_s": 74.7,
+        "avg_speed_all_turns_tok_s": 65.2,
+        "timed_out": true,
+        "note": "Continued cleanly, built all 7 files (2,397 lines), and tuned binary merger and tidal disruption visuals until the 60-minute cap."
+      }
+    ]
+  },
+  "code": {
+    "files_count": 7,
+    "total_lines": 2397,
+    "total_bytes": 89249,
+    "external_dependencies": 0,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/main.js",
+      "js/renderer.js",
+      "js/shaders.js",
+      "js/sim.js",
+      "js/ui.js"
+    ]
+  },
+  "audit": {
+    "browser": "Headless Chrome (Playwright)",
+    "viewport": "1920x1080",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 18
+  }
+}

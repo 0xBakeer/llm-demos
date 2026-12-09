@@ -1,0 +1,98 @@
+# Local LLM demos
+
+Five interactive WebGL2 simulations live in this repository, all written by `Qwen4-35B-A3B` (`NVFP4`) running on one NVIDIA DGX Spark. Every demo opens directly in a browser with zero external libraries or build tools. Each folder keeps the runnable HTML app next to its prompt, token counts, generation speed, and hardware spec.
+
+Live gallery: [0xbakeer.github.io/local-llm-demos](https://0xbakeer.github.io/local-llm-demos/) · Updates on X: [@0xBakeer](https://x.com/0xBakeer)
+
+## Catalog
+
+<!-- CATALOG:START -->
+
+5 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 14,467 lines of zero-dependency code.
+
+| Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [Event Horizon](demos/event-horizon-sandbox/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 2 | 1h 09m | 260.7k (61.4k out / 199.3k think) | 71.7 tok/s | 2,397 LOC | [app](demos/event-horizon-sandbox/app/index.html), [meta](demos/event-horizon-sandbox/meta.json), [prompt](demos/event-horizon-sandbox/prompt.txt) |
+| [Ferrofluid Sculptor](demos/ferrofluid-sculptor/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 1 | 40m 17s | 146.9k (56.4k out / 90.5k think) | 77.2 tok/s | 1,929 LOC | [app](demos/ferrofluid-sculptor/app/index.html), [meta](demos/ferrofluid-sculptor/meta.json), [prompt](demos/ferrofluid-sculptor/prompt.txt) |
+| [Domino Cathedral](demos/domino-cathedral/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 5 | 3h 08m | 706.1k (149.8k out / 556.3k think) | 73.4 tok/s | 4,481 LOC | [app](demos/domino-cathedral/app/index.html), [meta](demos/domino-cathedral/meta.json), [prompt](demos/domino-cathedral/prompt.txt) |
+| [Strata Fracture](demos/strata-fracture/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 3 | 1h 52m | 440.7k (108.4k out / 332.3k think) | 70.1 tok/s | 3,253 LOC | [app](demos/strata-fracture/app/index.html), [meta](demos/strata-fracture/meta.json), [prompt](demos/strata-fracture/prompt.txt) |
+| [Origami Metamorphosis](demos/origami-metamorphosis/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 3 | 1h 23m | 302.8k (92.6k out / 210.2k think) | 75.7 tok/s | 2,407 LOC | [app](demos/origami-metamorphosis/app/index.html), [meta](demos/origami-metamorphosis/meta.json), [prompt](demos/origami-metamorphosis/prompt.txt) |
+
+<!-- CATALOG:END -->
+
+## Repository layout
+
+Every demo is self-contained inside `demos/<slug>/` so adding new runs never breaks existing pages or mixes app files with metadata.
+
+```text
+local-llm-demos/
+├── .nojekyll                  # disables Jekyll on GitHub Pages
+├── index.html                 # static gallery home page and live stage viewer
+├── assets/
+│   ├── styles.css
+│   └── app.js                 # loads demos/manifest.json dynamically
+├── demos/
+│   ├── manifest.json          # generated index consumed by index.html
+│   └── <slug>/
+│       ├── app/               # untouched runnable HTML, CSS, and ES module JS
+│       │   └── index.html
+│       ├── meta.json          # single source of truth for model, hardware, and run metrics
+│       ├── prompt.txt         # verbatim prompt sent to the model
+│       ├── preview.webp       # 1280x720 WebP thumbnail
+│       └── README.md          # generated spec sheet with full pass breakdown
+├── schema/
+│   └── demo-meta.schema.json
+└── scripts/
+    ├── build_catalog.py       # validates meta.json and rebuilds manifest and READMEs
+    └── import_opencode_demo.py
+```
+
+Keeping runnable assets under `app/` prevents filename collisions if a generated demo creates its own `README.md` or `assets/` directory. Relative links (`./demos/...`, `./assets/...`) let the gallery work on GitHub Pages or `localhost` without path rewrites.
+
+## Measuring speed and tokens
+
+Numbers come directly from the agent JSONL session logs rather than estimates. Each step records millisecond timestamps along with prompt cache reads, output tokens, and thinking tokens.
+
+Two throughput numbers appear for every demo. Non-shell turn speed divides output plus reasoning tokens by the total duration of turns that ran no local shell commands. All-turns speed divides generated tokens by total active turn time, which includes local shell commands and headless Chrome verification scripts.
+
+## Run locally
+
+Start any static HTTP server from the repository root:
+
+```bash
+python3 -m http.server 8080
+```
+
+Open `http://localhost:8080/` for the gallery home page, or jump straight to a single demo such as `http://localhost:8080/demos/event-horizon-sandbox/app/index.html`.
+
+## Deploy to GitHub Pages
+
+1. Push the repository to GitHub.
+2. Open Settings, then Pages, and choose Deploy from a branch.
+3. Select `main` and the `/ (root)` directory, then save.
+
+The empty `.nojekyll` file tells GitHub Pages to serve every directory and asset verbatim with no build workflow required.
+
+## Add a new demo
+
+For runs captured with `opencode` JSONL logs, import a finished project in one command:
+
+```bash
+python3 scripts/import_opencode_demo.py \
+  --slug my-new-demo \
+  --title "My New Demo" \
+  --summary "One-sentence description of what the demo does." \
+  --src-app /path/to/generated/project \
+  --preview /path/to/screenshot.png \
+  --prompt /path/to/prompt.txt \
+  --logs /path/to/logs/my-new-demo*.jsonl \
+  --model-name "Qwen4-35B-A3B" \
+  --quant "NVFP4" \
+  --hardware "NVIDIA DGX Spark"
+```
+
+You can also create a folder under `demos/<slug>/` with `app/index.html` and a `meta.json` matching `schema/demo-meta.schema.json` (plus `preview.webp` and `prompt.txt`), then rebuild the index:
+
+```bash
+python3 scripts/build_catalog.py --sync-code
+```

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local LLM Demos | Interactive Browser Simulations</title>
+  <meta name="description" content="Interactive zero-dependency HTML and WebGL2 demos built by local language models, published with full prompts, token counts, generation speeds, quantization, and hardware metadata.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e5a94c' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5a94c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="Local LLM Demos home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/>
+            <ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.3" opacity="0.72"/>
+            <circle cx="12" cy="12" r="2.7" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Local LLM Demos</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary">
+        <a href="#featured">Featured</a>
+        <a href="#catalog">Catalog</a>
+        <a href="#methodology">Methodology</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a id="repoStarsLink" class="icon-pill repo-pill" href="https://github.com/0xBakeer/local-llm-demos" target="_blank" rel="noopener" aria-label="Star repository on GitHub" title="Star this repository on GitHub">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/>
+          </svg>
+          <span class="repo-star-label">Star</span>
+          <span id="repoStarCount" class="repo-star-count" hidden></span>
+        </a>
+        <a class="icon-pill social-pill" href="https://x.com/0xBakeer" target="_blank" rel="noopener" aria-label="@0xBakeer on X" title="Follow @0xBakeer on X">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span class="social-handle">@0xBakeer</span>
+        </a>
+        <button id="themeToggle" class="icon-pill" type="button" aria-label="Switch color theme" title="Switch light or dark theme">
+          <span class="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Zero-dependency browser demos &middot; measured run logs</p>
+        <h1>Interactive HTML demos built by local models</h1>
+        <p class="hero-lead">
+          Each demo runs directly in the browser with zero external libraries or build tools.
+          Every folder includes the runnable app alongside its original prompt, token counts,
+          measured generation speed, and hardware details.
+        </p>
+
+        <div id="statsRibbon" class="stats-ribbon" aria-label="Collection summary metrics">
+          <div class="stat-cell">
+            <span class="stat-label">Demos</span>
+            <strong class="stat-value" data-stat="demos">&ndash;</strong>
+            <span class="stat-sub" data-stat="models-sub">Loading catalog</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Tokens generated</span>
+            <strong class="stat-value" data-stat="tokens">&ndash;</strong>
+            <span class="stat-sub" data-stat="tokens-sub">&nbsp;</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Weighted avg speed</span>
+            <strong class="stat-value accent-cyan" data-stat="speed">&ndash;</strong>
+            <span class="stat-sub" data-stat="speed-sub">&nbsp;</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Total build time</span>
+            <strong class="stat-value" data-stat="time">&ndash;</strong>
+            <span class="stat-sub" data-stat="time-sub">&nbsp;</span>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Zero-dep source</span>
+            <strong class="stat-value" data-stat="code">&ndash;</strong>
+            <span class="stat-sub" data-stat="code-sub">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="featured" class="section featured-section" aria-label="Featured demo">
+      <div class="container">
+        <div id="featuredHost"></div>
+      </div>
+    </section>
+
+    <section id="catalog" class="section catalog-section" aria-label="Demo catalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>All demos</h2>
+            <p id="resultsCount" class="section-sub">Loading catalog...</p>
+          </div>
+          <div class="view-switch" role="group" aria-label="Display mode">
+            <button id="viewGridBtn" class="seg-btn active" type="button" data-view="grid">Cards</button>
+            <button id="viewTableBtn" class="seg-btn" type="button" data-view="table">Table</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <label class="search-wrap">
+            <span class="sr-only">Search demos</span>
+            <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M13.6 13.6L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search title, prompt topic, model, hardware..." autocomplete="off">
+            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          </label>
+
+          <div class="select-group">
+            <label class="select-field">
+              <span>Model</span>
+              <select id="filterModel">
+                <option value="all">All models</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>Quant</span>
+              <select id="filterQuant">
+                <option value="all">All quants</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>Hardware</span>
+              <select id="filterHardware">
+                <option value="all">All hardware</option>
+              </select>
+            </label>
+            <label class="select-field">
+              <span>Sort</span>
+              <select id="sortSelect">
+                <option value="featured">Featured order</option>
+                <option value="speed-desc">Fastest (tok/s)</option>
+                <option value="time-asc">Shortest build time</option>
+                <option value="tokens-desc">Most tokens</option>
+                <option value="loc-desc">Most lines of code</option>
+                <option value="date-desc">Newest first</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="tagChips" class="tag-chips" role="group" aria-label="Category and tag filters"></div>
+
+        <div id="catalogGrid" class="demo-grid"></div>
+        <div id="catalogTableWrap" class="table-wrap" hidden></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <p>No demos match the current filter.</p>
+          <button id="resetFiltersBtn" class="btn btn-secondary" type="button">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology" class="section methodology-section">
+      <div class="container">
+        <div class="method-grid">
+          <div class="method-card">
+            <h3>How speed and tokens are measured</h3>
+            <p>
+              Every number in this catalog comes from raw agent session JSONL logs. Each turn records exact
+              start and finish timestamps along with uncached input, KV prefix cache read, output, and reasoning
+              token counts.
+            </p>
+            <p>
+              Two average speeds are reported. Non-shell turn speed divides output plus reasoning tokens by the
+              duration of turns that ran no local shell commands. All-turns speed includes local shell execution
+              and headless Chrome verification runs.
+            </p>
+          </div>
+
+          <div class="method-card">
+            <h3>Repository layout</h3>
+            <p>
+              Each demo lives in its own folder under <code>demos/&lt;slug&gt;/</code> with a runnable
+              <code>app/index.html</code>, structured <code>meta.json</code>, verbatim <code>prompt.txt</code>,
+              WebP thumbnail, and generated <code>README.md</code>.
+            </p>
+            <p>
+              Adding a new demo only requires creating one folder and running <code>python3 scripts/build_catalog.py</code>
+              to update <code>demos/manifest.json</code> and all README tables. No Node build step is needed for GitHub Pages.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Static HTML gallery served directly from <code>demos/manifest.json</code>. Zero external runtime dependencies.</p>
+      <p>
+        <a href="https://github.com/0xBakeer/local-llm-demos" target="_blank" rel="noopener">GitHub</a> &middot;
+        <a href="https://x.com/0xBakeer" target="_blank" rel="noopener">@0xBakeer</a> &middot;
+        <a href="./demos/manifest.json">manifest.json</a> &middot;
+        <a href="./README.md">README.md</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Slide-over Telemetry & Prompt Inspector -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  <aside id="specDrawer" class="spec-drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+    <div class="drawer-head">
+      <div>
+        <p id="drawerCategory" class="drawer-kicker"></p>
+        <h2 id="drawerTitle"></h2>
+      </div>
+      <button id="drawerClose" class="icon-btn" type="button" aria-label="Close inspector">&times;</button>
+    </div>
+    <div id="drawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Full-bleed Live Demo Stage -->
+  <div id="stageOverlay" class="stage-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="stageTitle">
+    <div class="stage-bar">
+      <div class="stage-left">
+        <button id="stageBackBtn" class="stage-btn" type="button">&larr; Gallery</button>
+        <div class="stage-meta">
+          <strong id="stageTitle"></strong>
+          <span id="stageSpecs" class="stage-specs"></span>
+        </div>
+      </div>
+      <div class="stage-right">
+        <button id="stageInspectBtn" class="stage-btn" type="button">Specs &amp; prompt</button>
+        <button id="stageReloadBtn" class="stage-btn" type="button">Reload</button>
+        <button id="stageFullscreenBtn" class="stage-btn" type="button">Fullscreen</button>
+        <a id="stageOpenDirect" class="stage-btn stage-btn-primary" href="#" target="_blank" rel="noopener">Open tab &#8599;</a>
+      </div>
+    </div>
+    <div class="stage-frame-wrap">
+      <iframe id="stageFrame" title="Interactive demo viewport" allow="fullscreen; autoplay"></iframe>
+    </div>
+  </div>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>

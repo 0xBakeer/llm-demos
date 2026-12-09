@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>EVENT HORIZON // RELATIVISTIC SANDBOX</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene" aria-label="Relativistic black hole sandbox"></canvas>
+
+<!-- ══ Title plate ══ -->
+<header id="titlebar" class="ui-fade">
+  <h1>EVENT&nbsp;HORIZON</h1>
+  <p>//&nbsp;RELATIVISTIC&nbsp;SANDBOX</p>
+</header>
+
+<!-- ══ Launch hint (visible in slingshot mode) ══ -->
+<div id="launch-hint" class="ui-fade" hidden>
+  <span class="hint-key">DRAG</span> aim trajectory&nbsp;&nbsp;·&nbsp;&nbsp;<span class="hint-key">RELEASE</span> launch star
+</div>
+
+<!-- ══ Control dock ══ -->
+<aside id="dock" class="ui-fade" aria-label="Simulation controls">
+  <div id="dock-head">
+    <span id="dock-title">CONTROL&nbsp;DECK</span>
+    <button id="dock-collapse" type="button" aria-label="Collapse control deck" title="Collapse">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M3 6.5 L8 11.5 L13 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="dock-body">
+
+    <section class="dock-group">
+      <div class="group-label">Interaction</div>
+      <div class="seg" id="mode-seg" role="group" aria-label="Mouse interaction mode">
+        <button type="button" class="seg-btn active" data-mode="orbit">Orbit Camera</button>
+        <button type="button" class="seg-btn" data-mode="launch">Launch Star</button>
+      </div>
+      <div class="seg seg-sm" id="star-seg" role="group" aria-label="Star type to launch">
+        <button type="button" class="seg-btn active" data-star="giant">Red Giant</button>
+        <button type="button" class="seg-btn" data-star="supergiant">Blue Supergiant</button>
+        <button type="button" class="seg-btn" data-star="neutron">Neutron Star</button>
+      </div>
+    </section>
+
+    <section class="dock-group">
+      <div class="group-label">Cosmic Events</div>
+      <div class="preset-grid" id="preset-grid">
+        <button type="button" class="preset-btn" data-preset="tde">
+          <span class="preset-name">Tidal Disruption</span>
+          <span class="preset-sub">Roche-limit shredding</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="binary">
+          <span class="preset-name">Binary Star Dance</span>
+          <span class="preset-sub">Inward relativistic spiral</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="storm">
+          <span class="preset-name">Accretion Storm</span>
+          <span class="preset-sub">Super-Eddington cascade</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="quiescent">
+          <span class="preset-name">Quiescent Gargantua</span>
+          <span class="preset-sub">Pure lensing contemplation</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="dock-group">
+      <div class="group-label">Fields &amp; Optics</div>
+      <div class="toggle-grid" id="toggle-grid">
+        <button type="button" class="chip" data-toggle="grid" aria-pressed="true"><i></i>Spacetime Grid</button>
+        <button type="button" class="chip" data-toggle="jets" aria-pressed="true"><i></i>Polar Jets</button>
+        <button type="button" class="chip" data-toggle="doppler" aria-pressed="true"><i></i>Doppler Beaming</button>
+        <button type="button" class="chip" data-toggle="slowmo" aria-pressed="false"><i></i>Time Dilation 0.2×</button>
+        <button type="button" class="chip" data-toggle="hideui" aria-pressed="false"><i></i>Hide UI</button>
+      </div>
+    </section>
+
+    <section class="dock-group">
+      <div class="group-label">Relativistic Dials</div>
+      <div class="slider-row">
+        <label for="s-spin">Spin <em id="v-spin">0.72</em></label>
+        <input id="s-spin" type="range" min="0" max="0.998" step="0.002" value="0.72">
+      </div>
+      <div class="slider-row">
+        <label for="s-lens">Lensing <em id="v-lens">1.00</em></label>
+        <input id="s-lens" type="range" min="0.2" max="2" step="0.01" value="1">
+      </div>
+      <div class="slider-row">
+        <label for="s-temp">Disk Temperature <em id="v-temp">0.55</em></label>
+        <input id="s-temp" type="range" min="0" max="1" step="0.01" value="0.55">
+      </div>
+      <div class="slider-row">
+        <label for="s-orb">Orbital Speed <em id="v-orb">2.60</em></label>
+        <input id="s-orb" type="range" min="0.3" max="6" step="0.05" value="2.6">
+      </div>
+    </section>
+
+    <section class="dock-group">
+      <div class="group-label">Disk Palette</div>
+      <div class="seg seg-sm" id="palette-seg" role="group" aria-label="Accretion disk palette">
+        <button type="button" class="seg-btn active" data-palette="0">Gargantua Gold</button>
+        <button type="button" class="seg-btn" data-palette="1">Quasar Blue-White</button>
+        <button type="button" class="seg-btn" data-palette="2">Crimson Singularity</button>
+      </div>
+    </section>
+
+  </div>
+</aside>
+
+<!-- ══ Restore-UI pill (only visible when UI hidden) ══ -->
+<button id="ui-restore" type="button" aria-label="Show interface" hidden>UI</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

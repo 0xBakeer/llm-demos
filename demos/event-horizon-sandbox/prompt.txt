@@ -1,0 +1,39 @@
+Build a complete, self-contained, cinema-caliber 3D real-time WebGL2 astrophysical visualization called "EVENT HORIZON // RELATIVISTIC SANDBOX" in the current directory with `index.html` as the entry point (modular local CSS and ES module JS files are encouraged; use zero external CDN dependencies, zero external libraries, zero remote fonts, and zero external images — implement all WebGL2 GLSL raymarching shaders, relativistic null-geodesic gravitational lensing, turbulent incandescent accretion disk rendering, Doppler beaming, 3D N-body star tidal-disruption particle physics, polar relativistic jets, and warped spacetime fabric grid from scratch so it runs cleanly on any local static HTTP server).
+
+Visual & Astrophysical Vision:
+- A breathtaking *Interstellar*-caliber real-time WebGL2 raymarched spinning black hole floating in deep space against a richly detailed procedural Milky Way nebula and pinpoint starfield.
+- Authentic Relativistic Visual Optics rendered in real time on the GPU:
+  - Pitch-black event horizon shadow rimmed by a razor-sharp, luminous **photon ring** and secondary lensed light echo.
+  - Genuine curved light-ray marching (**null-geodesic deflection**) that visually bends the far side of the glowing accretion disk both UP over the north pole and DOWN under the south pole of the black hole, creating the iconic luminous halo, while warping background stars into shimmering **Einstein rings** as the camera orbits!
+  - Multi-layered volumetric turbulent swirling **accretion disk** with glowing plasma filaments, spiral magneto-rotational shear bands, and **relativistic Doppler beaming** (the approaching left limb blazes incandescent blue-white; the receding right limb shifts to deep fiery amber-crimson).
+  - Subtle collimated **relativistic polar jets** (toggleable / surging dramatically whenever a star is devoured!) with glowing helical magnetic plasma streams.
+
+Interactive 3D Star-Shredding & Tidal Disruption Sandbox (NOT just a static shader!):
+- Overlaid in exact perspective-matched 3D WebGL2 depth over and around the raymarched black hole is an interactive **Tidal Disruption Event (TDE) Sandbox**:
+  - Orbiting glowing stars, blue supergiants, and crystalline debris clusters circle the black hole under relativistic effective-potential gravity (perihelion precession + strong-field plunge!).
+  - When a star approaches the **Roche tidal limit**, it visibly **spaghettifies in real time** — tearing apart into thousands of glowing plasma particles stretched into a dazzling incandescent tidal tail that spirals into the accretion disk, momentarily brightening the disk and igniting a surge along the polar jets!
+  - **Drag-to-Slingshot Star Launcher**: click and drag in "Launch Star" mode to aim a luminous trajectory preview arc and slingshot a fresh star (Red Giant, Blue Supergiant, or Neutron Star) into grazing or plunging orbits around the black hole!
+  - **Toggleable 3D Warped Spacetime Fabric Grid**: a translucent luminous cyan/violet coordinate mesh suspended in 3D space that deeply funnels downward into the black hole's gravity well and ripples with expanding **gravitational wave rings** whenever a star plunges past the horizon or binary stars merge!
+
+Rich Interactive Controls (compact, sleek, collapsible corner dock — dark smoked cosmic glass, never blocking the black hole):
+- Mouse Interaction Modes:
+  - "Orbit Camera" (default: smooth 360-degree damped 3D orbit above and below the accretion plane + scroll zoom, showcasing dramatic gravitational lensing distortion of the disk and background stars!)
+  - "Slingshot Star" (drag anywhere to aim a glowing orbital trajectory arc and fling a new star into the black hole's tidal field!)
+- Instant Cosmic Event Presets:
+  - "Tidal Disruption" (launches a bright blue-white star on a grazing Roche-limit trajectory that visibly shreds into a glowing spiral plasma stream and ignites polar jets!)
+  - "Binary Star Dance" (spawns a pair of contrasting gold and blue-white stars locked in an inward-spiraling relativistic dance emitting spacetime ripples!)
+  - "Accretion Storm" (triggers a cascade of micro-stars and plasma clouds feeding a blazing super-Eddington outburst)
+  - "Quiescent Gargantua" (calm, ultra-clean contemplative cosmic view focused on pure gravitational lensing and accretion filaments)
+- Visual Toggles & Astrophysical Sliders:
+  - "Spacetime Grid" toggle (3D warped gravity-well coordinate lattice with gravitational wave ripples)
+  - "Polar Jets" toggle
+  - "Doppler Beaming" toggle
+  - "Time Dilation" (0.2x slow-motion toggle)
+  - Sliders for Black Hole Spin / Lensing Intensity, Disk Temperature / Palette ("Gargantua Gold", "Quasar Blue-White", "Crimson Singularity"), and Orbital Speed, plus a "Hide UI" toggle.
+
+Strict Visual Cleanliness:
+- Full-bleed 100vw x 100vh high-DPI WebGL2 viewport with zero scrollbars.
+- Do NOT display any FPS counter, frame-time numbers, speed benchmarks, simulation timers, or debug telemetry overlays anywhere on screen — keep the visual presentation pure, awe-inspiring, and cinematic.
+- Start immediately with the iconic tilted black hole blazing in full glory, accretion disk swirling with relativistic Doppler glow, subtle orbiting star beginning its approach, and gentle cinematic camera presence.
+
+Create all necessary files directly in the current working directory. Keep the architecture cohesive and well-structured (around 4–7 clean files); build the full WebGL2 raymarching shaders, 3D tidal-disruption sandbox, and interactive UI directly without spending loops on throwaway Node test scripts, always declare explicit GLSL ES 3.00 precision qualifiers (including `precision highp sampler2DShadow;` if shadow samplers are used), then run `node --check` on every JS file and do one quick headless Chrome check (using python3 playwright with `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` and `--use-gl=angle --use-angle=metal` against a temporary local static HTTP server) to confirm zero console/page/shader errors across all presets and toggles before finishing.

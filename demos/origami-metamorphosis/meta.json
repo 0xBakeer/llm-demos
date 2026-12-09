@@ -1,0 +1,152 @@
+{
+  "slug": "origami-metamorphosis",
+  "title": "Origami Metamorphosis",
+  "subtitle": "Interactive 3D kinematic origami gallery and crane flock",
+  "summary": "Sunlit WebGL2 kinematic origami gallery with four live folding architectures: Miura-Ori Kinetic Canopy, Crane Flock Awakening, Waterbomb Geodesic Bloom, and Hyperbolic Pleated Saddle, with fold scrubbing, crease blueprints, and three paper themes.",
+  "featured": false,
+  "order": 5,
+  "created_at": "2026-12-07",
+  "category": "Kinematics & Geometry",
+  "tags": [
+    "WebGL2",
+    "Kinematics",
+    "Geometry",
+    "Origami",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "highlights": [
+    "Four live kinematic modes: Miura-Ori Kinetic Canopy, Crane Flock Awakening, Waterbomb Geodesic Bloom, and Hyperbolic Pleated Saddle.",
+    "Continuous 0% to 100% fold phase scrubber, auto-breathe cycle, pointer fold ripple, and radial fold wave pulses.",
+    "Mountain and valley Crease Blueprint overlay plus three curated themes (Kintsugi Ivory & Gold, Vermilion & Indigo Washi, Obsidian & Silver Foil).",
+    "Sunlit gallery shadows and procedural floating dust motes."
+  ],
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "architecture": "35B total / 3B active MoE (10 QSA + 30 GDN hybrid layers)",
+    "checkpoint": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+    "quantization": "NVFP4",
+    "quantization_detail": "nvfp4+fp8-ple+fp8-dense",
+    "kv_cache": "bf16 (10 QSA 16Q/2KV D=256 + 30 GDN states)",
+    "context_window": 262144,
+    "max_output_tokens": 32768
+  },
+  "runtime": {
+    "engine": "TandemEngine",
+    "engine_version": "0.20.0",
+    "speculative_decoding": "dflash2 + lookup",
+    "harness": "OpenCode (isolated standalone, zero MCP)",
+    "reasoning_effort": "xhigh",
+    "temperature": 0.6,
+    "top_p": 0.95
+  },
+  "hardware": {
+    "name": "NVIDIA DGX Spark",
+    "chip": "GB10 Grace Blackwell",
+    "memory": "128 GB unified memory",
+    "gpu_count": 1
+  },
+  "generation": {
+    "passes_count": 3,
+    "steps": 184,
+    "tool_calls": 267,
+    "wall_time_s": 4993.3,
+    "active_turn_time_s": 4686.0,
+    "pure_gen_time_s": 3334.2,
+    "tokens_output": 92623,
+    "tokens_reasoning": 210188,
+    "tokens_generated": 302811,
+    "tokens_input_uncached": 193705,
+    "tokens_cache_read": 20405967,
+    "tokens_prompt_total": 20599672,
+    "kv_cache_hit_pct": 99.1,
+    "peak_context_tokens": 222928,
+    "avg_speed_pure_tok_s": 75.7,
+    "avg_speed_all_turns_tok_s": 64.6,
+    "peak_turn_speed_tok_s": 159.0,
+    "speed_methodology": "Measured from OpenCode JSONL step timestamps. Non-shell average divides output plus reasoning tokens by total turn duration across steps with no shell tool calls. All-turns average includes local shell and headless Chrome verification time.",
+    "passes": [
+      {
+        "id": "04-origami-metamorphosis",
+        "kind": "initial",
+        "started_utc": "2026-12-07T20:34:56Z",
+        "wall_time_s": 3636.5,
+        "active_turn_time_s": 3445.0,
+        "steps": 116,
+        "tool_calls": 163,
+        "tokens_output": 72207,
+        "tokens_reasoning": 152368,
+        "tokens_generated": 224575,
+        "peak_context_tokens": 222928,
+        "avg_speed_pure_tok_s": 77.0,
+        "avg_speed_all_turns_tok_s": 65.2,
+        "timed_out": true,
+        "note": "Authored all 11 modules covering four origami geometries and three lighting themes until the 60-minute cap."
+      },
+      {
+        "id": "04-origami-metamorphosis-fix1",
+        "kind": "fix",
+        "started_utc": "2026-12-07T21:36:54Z",
+        "wall_time_s": 913.4,
+        "active_turn_time_s": 839.7,
+        "steps": 42,
+        "tool_calls": 69,
+        "tokens_output": 14060,
+        "tokens_reasoning": 39591,
+        "tokens_generated": 53651,
+        "peak_context_tokens": 132394,
+        "avg_speed_pure_tok_s": 73.3,
+        "avg_speed_all_turns_tok_s": 63.9,
+        "timed_out": true,
+        "note": "Diagnosed crane flock geometry and shader uniform state across themes."
+      },
+      {
+        "id": "04-origami-metamorphosis-fix2",
+        "kind": "fix",
+        "started_utc": "2026-12-07T21:53:51Z",
+        "wall_time_s": 443.4,
+        "active_turn_time_s": 401.3,
+        "steps": 26,
+        "tool_calls": 35,
+        "tokens_output": 6356,
+        "tokens_reasoning": 18229,
+        "tokens_generated": 24585,
+        "peak_context_tokens": 75220,
+        "avg_speed_pure_tok_s": 66.8,
+        "avg_speed_all_turns_tok_s": 61.3,
+        "timed_out": false,
+        "note": "Added Mesh.drawPoints() and dust-mote blend state, passing headless Chrome verification with zero errors."
+      }
+    ]
+  },
+  "code": {
+    "files_count": 11,
+    "total_lines": 2407,
+    "total_bytes": 86468,
+    "external_dependencies": 0,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/cranes.js",
+      "js/glutils.js",
+      "js/kinematics.js",
+      "js/main.js",
+      "js/mathlib.js",
+      "js/renderer.js",
+      "js/shaders.js",
+      "js/themes.js",
+      "js/ui.js"
+    ]
+  },
+  "audit": {
+    "browser": "Headless Chrome (Playwright)",
+    "viewport": "1920x1080",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 11
+  }
+}
