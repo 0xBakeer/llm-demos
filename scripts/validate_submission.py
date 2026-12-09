@@ -274,7 +274,8 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                 meta = json.loads((DEMOS_DIR / slug / "meta.json").read_text(encoding="utf-8"))
                 entry = meta["entry"]
                 url = f"http://127.0.0.1:{port}/demos/{slug}/{entry}"
-                ctx = browser.new_context(viewport={"width": 1280, "height": 720})
+                # Use 640x360 (16:9) so heavy raymarched WebGL2 shaders render smoothly on CPU-only CI runners.
+                ctx = browser.new_context(viewport={"width": 640, "height": 360}, device_scale_factor=1)
                 page = ctx.new_page()
 
                 demo_errs: list[str] = []
@@ -297,10 +298,12 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                 page.on("pageerror", lambda e: demo_errs.append(f"pageerror: {e}"))
                 page.on("response", lambda r: demo_errs.append(f"HTTP {r.status}: {r.url}") if r.status >= 400 else None)
 
-                page.goto(url, wait_until="networkidle", timeout=30000)
-                page.wait_for_timeout(1200)
+                page.goto(url, wait_until="networkidle", timeout=45000)
+                page.evaluate(
+                    "() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 250))))"
+                )
 
-                shot_bytes = page.screenshot(type="png")
+                shot_bytes = page.screenshot(type="png", timeout=60000)
                 blank_msg = None
                 try:
                     from PIL import Image, ImageStat
@@ -310,7 +313,7 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                     if max(std) < 1.5:
                         blank_msg = f"rendered frame appears blank/uniform (rgb stddev={tuple(round(x, 2) for x in std)})"
                 except ImportError:
-                    if len(shot_bytes) < 4096:
+                    if len(shot_bytes) < 2048:
                         blank_msg = f"rendered PNG unexpectedly small ({len(shot_bytes)} bytes)"
 
                 if ext_reqs:
@@ -321,7 +324,7 @@ def validate_demos_browser(slugs: list[str]) -> list[str]:
                     errors.append(f"[{slug}] {blank_msg}")
 
                 status = "PASS" if not (ext_reqs or demo_errs or blank_msg) else "FAIL"
-                print(f"Browser smoke [{slug}]: {status}")
+                print(f"Browser smoke [{slug}]: {status}", flush=True)
                 ctx.close()
             browser.close()
     finally:

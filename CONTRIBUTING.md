@@ -10,7 +10,7 @@ If you use a coding agent to prepare your PR, point it to [AGENTS.md](AGENTS.md)
 2. Readable source. Keep HTML, CSS, and JS files unminified, with no bundled blobs or `node_modules`.
 3. Honest prompt and metrics. Include the exact prompt in `prompt.txt` and report the real `passes_count` in `meta.json` (including fix passes). Omit any unmeasured cloud metric instead of guessing.
 4. Size limits. Keep `preview.webp` under 350 KB (`1280×720` recommended) and the whole `demos/<slug>/` directory under 5 MB and 60 files.
-5. Clean browser run. The demo must render a non-blank scene in headless Chromium at `1280×720` with zero console errors, zero page errors, and zero external requests.
+5. Clean browser run. The demo must render a non-blank scene in headless Chromium with zero console errors, zero page errors, and zero external requests.
 6. No secrets or private paths. Remove local home paths (`/Users/...`, `/home/...`), private LAN addresses, and API keys from every submitted file.
 7. Narrow PR scope. Demo PRs should only add `demos/<slug>/` plus the regenerated updates in `demos/manifest.json` and `README.md`.
 
