@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 6,
+    "demo_count": 7,
     "model_count": 2,
     "hardware_count": 2,
     "total_tokens_generated": 1857193,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 28231.0,
     "weighted_avg_pure_tok_s": 73.0,
     "weighted_avg_all_turns_tok_s": 65.8,
-    "total_lines": 97507,
-    "total_files": 53
+    "total_lines": 185465,
+    "total_files": 69
   },
   "facets": {
     "models": [
@@ -38,6 +38,8 @@
     "tags": [
       "Astrophysics",
       "Destruction",
+      "Dragons",
+      "Flight",
       "GLSL",
       "Geometry",
       "Kinematics",
@@ -46,6 +48,7 @@
       "N-Body",
       "Origami",
       "Physics",
+      "Procedural",
       "Raymarching",
       "Rigid Body",
       "Shaders",
@@ -850,6 +853,77 @@
           "three.core.js",
           "three.js",
           "wake.js"
+        ]
+      }
+    },
+    {
+      "slug": "the-last-dragon",
+      "title": "The Last Dragon",
+      "subtitle": "The Sundered Sky \u2014 a procedural cinematic flight through a living fantasy world",
+      "summary": "Ride an ancient procedural dragon through a golden-hour world of floating mountains, rune-lit ruins, plunging waterfalls and ray-marched clouds. Take the reins, breathe fire, and shift between golden hour, thunderstorm and moonlit night.",
+      "featured": false,
+      "created_at": "2026-12-14",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Three.js",
+        "Procedural",
+        "Shaders",
+        "Flight",
+        "Dragons"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "highlights": [
+        "Autonomous cinematic flight by default; take manual control with WASD, surge and dive with Shift, hold Space to breathe fire, and drag to look around.",
+        "Five camera modes (Cinematic, Chase, Rider, Orbit, Free), three switchable skies (Golden Hour, Thunderstorm, Moonlit) and a one-key hideable interface for clean recordings.",
+        "A 41-joint procedural dragon with 3,000+ instanced scales, articulated wings with veined translucent membranes, four companion dragons, reactive bird flocks, airborne jellyfish and leaf-card forests.",
+        "Custom WebGL2 pipeline: ray-marched volumetric clouds, three-cascade shadows, SSAO, planar lake reflections, bloom, god rays, depth of field, ACES grading and FXAA, running around 60 fps on an Apple M2 Max.",
+        "Built across an initial pass, three visual refinement passes and a dedicated realism pass, then adapted for the repository's frozen-frame CI smoke test. The file count and line total include the local, unminified Three.js r180 distribution."
+      ],
+      "model": {
+        "name": "DeepSeek-V4.1-Flash-1214",
+        "deployment": "cloud",
+        "provider": "DeepSeek",
+        "quantization": "Cloud API",
+        "revision": "deepseek-flash alias on 2026-12-14"
+      },
+      "runtime": {
+        "harness": "OpenCode (standalone)"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 5,
+        "pass_notes": "Initial full implementation, three visual refinement passes, and a dedicated realism pass, with repeated Playwright screenshot inspection and automated interaction checks. No throughput measurements."
+      },
+      "code": {
+        "files_count": 16,
+        "total_lines": 87958,
+        "total_bytes": 2434986,
+        "external_dependencies": 0,
+        "files": [
+          "THREE-LICENSE.txt",
+          "core.js",
+          "creatures.js",
+          "dragon.js",
+          "fx.js",
+          "index.html",
+          "main.js",
+          "post.js",
+          "ruins.js",
+          "sky.js",
+          "terrain.js",
+          "three.core.js",
+          "three.module.js",
+          "vegetation.js",
+          "water.js",
+          "world.js"
         ]
       }
     }

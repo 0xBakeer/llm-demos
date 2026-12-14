@@ -1,0 +1,77 @@
+Create a breathtaking, cinematic, highly realistic interactive 3D browser experience called "The Last Dragon".
+
+I want something that looks like a high-end Unreal Engine cinematic running inside a browser. Push your graphical capabilities as far as possible.
+
+THE WORLD
+An enormous ancient dragon flying through a vast fantasy landscape of floating mountains, waterfalls plunging into clouds, ancient architectural ruins, dense forests and distant volcanic peaks.
+
+THE DRAGON
+- Anatomically convincing, fully articulated procedural 3D dragon.
+- Thousands of individually detailed iridescent scales.
+- Enormous wings with translucent membranes, visible veins and realistic deformation.
+- Muscular body, articulated spine, claws, horns and expressive glowing eyes.
+- A long serpentine tail with physically believable secondary motion.
+- Realistic wingbeats, gliding, banking, diving and breathing.
+- Fire breathing with turbulent flames, glowing embers, smoke and dynamic illumination.
+
+LIVING ECOSYSTEM
+- Smaller dragons flying in formation with independent behavior.
+- Flocks of birds reacting to the dragon's proximity.
+- Giant airborne jellyfish-like creatures drifting between mountains.
+- Floating pollen, ash, leaves and atmospheric particles.
+- Vegetation reacting to wind and wingbeats.
+
+GRAPHICAL QUALITY
+- Physically based rendering with detailed procedural textures.
+- Custom GLSL vertex and fragment shaders.
+- Volumetric clouds with ray marching and light scattering.
+- Atmospheric perspective and realistic aerial haze.
+- Cascaded or high-quality dynamic shadows.
+- Screen-space ambient occlusion.
+- Cinematic bloom, depth of field, HDR tone mapping and subtle lens effects.
+- Realistic water reflections, waterfalls and mist.
+- Golden-hour sunlight casting dramatic god rays through the clouds.
+- Dynamic weather transitioning between sunshine, thunderstorms and moonlit nights.
+- Lightning that briefly illuminates the entire landscape.
+
+INTERACTIVITY
+- WASD to fly and steer the dragon.
+- Mouse-controlled camera with smooth inertia.
+- Space to breathe fire.
+- Shift to accelerate and dive.
+- Multiple cinematic camera modes, including chase, first-person, orbit and free camera.
+- Autonomous cinematic flight mode enabled by default.
+- Switchable weather and time of day.
+- Hideable interface for clean cinematic recordings.
+
+TECHNICAL REQUIREMENTS
+- Use Three.js, WebGL2 and custom GLSL shaders.
+- Everything must run locally in a modern browser.
+- No external network dependencies at runtime.
+- Generate all models, textures, animation and effects procedurally.
+- No pre-rendered backgrounds, fake 3D, flat sprites posing as creatures or placeholder geometry.
+- Use instancing, geometry batching, frustum culling, adaptive resolution and level-of-detail optimization.
+- Target smooth performance on an Apple Silicon Mac Studio.
+- Include a standalone HTML file that can be opened directly.
+- Keep the interface minimal, elegant and unobtrusive.
+- No audio.
+
+QUALITY EXPECTATIONS
+This is a showcase of your maximum visual and creative coding abilities.
+
+Do not settle for a basic low-poly demonstration. Avoid primitive-looking creatures, flat colors, repetitive terrain, simplistic particle effects and empty environments.
+The very first frame must be visually spectacular, with a dramatic composition, a clearly visible detailed dragon in flight, incredible environmental depth and continuous motion everywhere.
+
+IMPLEMENTATION PROCESS
+1. Plan the rendering architecture and artistic direction.
+2. Implement the complete experience yourself.
+3. Launch it in a real browser using Playwright.
+4. Capture screenshots from multiple camera angles.
+5. Inspect the screenshots critically for visual quality, geometry defects, lighting problems and animation issues.
+6. Fix every issue you discover.
+7. Perform at least three visual refinement passes, improving realism, detail, composition and performance.
+8. Verify that every interaction works.
+
+You have full creative freedom. Surprise me with additional visually impressive features.
+
+Do not stop after the first working prototype. Keep refining until the result is genuinely exceptional.

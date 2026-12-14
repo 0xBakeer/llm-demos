@@ -8,7 +8,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-6 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 97,507 lines of zero-dependency code.
+7 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 185,465 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Strata Fracture](demos/strata-fracture/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 3 | 1h 52m | 440.7k (108.4k out / 332.3k think) | 70.1 tok/s | 3,253 LOC | [app](demos/strata-fracture/app/index.html), [meta](demos/strata-fracture/meta.json), [prompt](demos/strata-fracture/prompt.txt) |
 | [Origami Metamorphosis](demos/origami-metamorphosis/README.md) | `Qwen4-35B-A3B` | `NVFP4` | NVIDIA DGX Spark | 3 | 1h 23m | 302.8k (92.6k out / 210.2k think) | 75.7 tok/s | 2,407 LOC | [app](demos/origami-metamorphosis/app/index.html), [meta](demos/origami-metamorphosis/meta.json), [prompt](demos/origami-metamorphosis/prompt.txt) |
 | [Pelagic](demos/pelagic/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 9 | - | - | - | 83,040 LOC | [app](demos/pelagic/app/index.html), [meta](demos/pelagic/meta.json), [prompt](demos/pelagic/prompt.txt) |
+| [The Last Dragon](demos/the-last-dragon/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 5 | - | - | - | 87,958 LOC | [app](demos/the-last-dragon/app/index.html), [meta](demos/the-last-dragon/meta.json), [prompt](demos/the-last-dragon/prompt.txt) |
 
 <!-- CATALOG:END -->
 

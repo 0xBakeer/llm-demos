@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Dragon — The Sundered Sky</title>
+<meta name="description" content="The Last Dragon: a living, procedural cinematic world rendered in WebGL2.">
+<style>
+
+  :root{
+    --ivory:#f6eddf;
+    --ivory-dim:rgba(246,237,223,.62);
+    --ivory-faint:rgba(246,237,223,.34);
+    --gold:#d8b27c;
+    --gold-bright:#f1d4a3;
+    --ink:rgba(8,12,14,.44);
+    --ink-strong:rgba(8,12,14,.62);
+    --line:rgba(255,242,224,.16);
+    --line-soft:rgba(255,242,224,.08);
+    --glass-blur:blur(18px) saturate(1.15);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#04080b;overflow:hidden;color:var(--ivory);
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{user-select:none;-webkit-user-select:none}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:#04080b}
+  body[data-cursor="grab"] canvas#gl{cursor:grab}
+  body[data-cursor="grabbing"] canvas#gl{cursor:grabbing}
+  body[data-cursor="none"] canvas#gl{cursor:none}
+
+  /* ---------- interface layer ---------- */
+  #ui{position:fixed;inset:0;pointer-events:none;z-index:10;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
+  #ui > *{pointer-events:auto}
+  body.ui-hidden #ui{opacity:0;pointer-events:none}
+  body.ui-hidden #ui *{pointer-events:none !important}
+  body.ui-hidden #hintRestore.show{opacity:.8;transition:opacity .6s .3s}
+  #hintRestore{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:12;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(246,237,223,.42);opacity:0;pointer-events:none;transition:opacity .3s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+  .brand{position:absolute;top:34px;left:40px;display:flex;align-items:center;gap:15px;pointer-events:none;filter:drop-shadow(0 2px 14px rgba(0,0,0,.35))}
+  .brand svg{width:42px;height:42px;flex:none;opacity:.92}
+  .brand h1{margin:0;font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-weight:400;font-size:31px;line-height:1;letter-spacing:.005em;color:var(--ivory)}
+  .brand h1 em{font-style:italic;color:var(--gold-bright)}
+  .brand p{margin:7px 0 0 1px;font-size:9.5px;letter-spacing:.31em;text-transform:uppercase;color:var(--ivory-dim);font-weight:500}
+
+  .sky-switch{position:absolute;top:34px;right:40px;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;
+    background:var(--ink);border:1px solid var(--line);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:0 12px 38px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.055)}
+  .sky-switch button{appearance:none;border:0;background:transparent;color:var(--ivory-dim);font-family:inherit;font-weight:500;font-size:11px;
+    letter-spacing:.035em;padding:9px 15px 9px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;cursor:pointer;
+    transition:color .35s,background .35s,box-shadow .35s;white-space:nowrap}
+  .sky-switch button:hover{color:var(--ivory)}
+  .sky-switch button .glyph{width:14px;height:14px;flex:none;opacity:.72;transition:opacity .35s,transform .5s}
+  .sky-switch button[aria-pressed="true"]{color:#1a1611;background:linear-gradient(180deg,#f4e6cf,#d9bd94);box-shadow:0 2px 12px rgba(240,205,150,.28), inset 0 1px 0 rgba(255,255,255,.55)}
+  .sky-switch button[aria-pressed="true"] .glyph{opacity:.9}
+  .sky-switch button:focus-visible,.dock button:focus-visible,.ghost:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+
+  .dock{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:5px 7px;border-radius:999px;
+    background:var(--ink);border:1px solid var(--line);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:0 18px 50px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);white-space:nowrap}
+  .dock .seg{display:flex;align-items:center;gap:2px}
+  .dock button{appearance:none;border:0;background:transparent;color:var(--ivory-dim);font-family:inherit;font-weight:500;font-size:11px;letter-spacing:.035em;
+    padding:9px 13px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:color .3s,background .3s;position:relative}
+  .dock button:hover{color:var(--ivory)}
+  .dock .cam-btn[aria-pressed="true"]{color:var(--ivory);background:rgba(246,237,223,.115);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .dock .cam-btn[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;border-radius:50%;background:var(--gold-bright);transform:translateX(-50%);box-shadow:0 0 7px var(--gold-bright)}
+  .dock-divider{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+  .dock .fire-btn{color:#f4d6ad;padding-left:11px;padding-right:14px}
+  .dock .fire-btn svg{width:13px;height:14px;opacity:.9}
+  .dock .fire-btn.active,.dock .fire-btn:active{color:#1b120a;background:linear-gradient(180deg,#ffd79a,#f09a4c);box-shadow:0 0 24px rgba(255,150,60,.48)}
+  .dock .auto-btn{color:var(--ivory-dim);padding-left:12px;padding-right:14px}
+  .dock .auto-btn .pulse{width:6px;height:6px;border-radius:50%;background:#8fa9a1;box-shadow:0 0 0 0 rgba(190,230,214,.5);transition:background .3s}
+  .dock .auto-btn.on .pulse{background:#f0cf98;animation:pulse 2.8s infinite}
+  .dock .auto-btn.manual .pulse{background:#e08a64}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(240,207,152,.45)}70%{box-shadow:0 0 0 6px rgba(240,207,152,0)}100%{box-shadow:0 0 0 0 rgba(240,207,152,0)}}
+
+  .legend{position:absolute;left:40px;bottom:34px;display:flex;flex-direction:column;gap:7px;pointer-events:none;
+    filter:drop-shadow(0 1px 6px rgba(0,0,0,.55))}
+  .legend .row{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.06em;color:var(--ivory-dim)}
+  .legend .keys{display:flex;gap:3px;min-width:74px}
+  kbd{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:9px;font-weight:500;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+    min-width:19px;height:19px;padding:0 5px;border-radius:5px;color:rgba(246,237,223,.82);background:rgba(8,12,14,.34);
+    border:1px solid rgba(255,242,224,.19);box-shadow:0 1px 0 rgba(0,0,0,.28);letter-spacing:.02em;backdrop-filter:blur(6px)}
+  .legend .lbl{color:rgba(246,237,223,.55)}
+
+  .readout{position:absolute;right:40px;bottom:32px;text-align:right;pointer-events:none;filter:drop-shadow(0 1px 8px rgba(0,0,0,.55))}
+  .readout .nums{display:flex;gap:18px;justify-content:flex-end;align-items:baseline}
+  .readout .stat{display:flex;align-items:baseline;gap:6px}
+  .readout .k{font-size:9px;letter-spacing:.2em;color:var(--ivory-faint);text-transform:uppercase}
+  .readout .v{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-size:22px;line-height:1;color:var(--ivory);font-variant-numeric:tabular-nums;min-width:42px;text-align:right}
+  .readout .v small{font-family:system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-size:9px;color:var(--ivory-faint);margin-left:3px;letter-spacing:.06em}
+  .readout .sub{margin-top:6px;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ivory-faint)}
+
+  .ghost{position:absolute;appearance:none;border:1px solid var(--line);background:rgba(8,12,14,.28);color:var(--ivory-dim);font-family:inherit;font-size:10px;
+    letter-spacing:.06em;padding:7px 11px;border-radius:999px;display:flex;align-items:center;gap:7px;cursor:pointer;backdrop-filter:blur(12px);
+    transition:color .3s,background .3s,border-color .3s}
+  .ghost:hover{color:var(--ivory);background:rgba(8,12,14,.46);border-color:rgba(255,242,224,.28)}
+  .ghost svg{width:13px;height:13px;opacity:.72}
+  #hideBtn{top:88px;right:40px;padding:6px 10px;font-size:9.5px;color:var(--ivory-faint);border-color:var(--line-soft);background:rgba(8,12,14,.18)}
+  #hideBtn:hover{color:var(--ivory-dim)}
+  #hideBtn kbd{height:17px;min-width:17px;font-size:8.5px;background:transparent;border-color:var(--line)}
+
+  #toast{position:absolute;top:96px;left:50%;transform:translate(-50%,-8px);font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-style:italic;font-size:20px;
+    color:var(--ivory);letter-spacing:.01em;opacity:0;pointer-events:none;transition:opacity .6s,transform .6s;text-shadow:0 2px 22px rgba(0,0,0,.65);white-space:nowrap}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast .fine{display:block;margin-top:6px;text-align:center;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;font-style:normal;font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ivory-dim)}
+
+  /* help sheet */
+  #help{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,6,8,.52);backdrop-filter:blur(10px);
+    opacity:0;pointer-events:none;transition:opacity .35s}
+  #help.open{opacity:1;pointer-events:auto}
+  #help .card{width:min(620px,calc(100vw - 40px));padding:34px 38px 30px;border-radius:22px;background:rgba(10,14,17,.82);border:1px solid var(--line);
+    box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);transform:translateY(8px);transition:transform .35s}
+  #help.open .card{transform:none}
+  #help h2{margin:0;font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-weight:400;font-size:32px;color:var(--ivory)}
+  #help h2 em{color:var(--gold-bright)}
+  #help p.lead{margin:8px 0 22px;font-size:12px;line-height:1.6;color:var(--ivory-dim);max-width:480px}
+  #help .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+  #help .item{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--ivory-dim)}
+  #help .item b{font-weight:500;color:var(--ivory);min-width:96px}
+  #help .close{position:absolute;top:22px;right:24px;appearance:none;border:0;background:none;color:var(--ivory-dim);font-size:22px;cursor:pointer;line-height:1;padding:8px}
+  #help .close:hover{color:var(--ivory)}
+  #helpBtn{top:88px;right:170px;width:29px;height:29px;padding:0;justify-content:center;font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-size:15px;letter-spacing:0}
+
+  /* ---------- loader ---------- */
+  #loader{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 85% at 50% 58%,#122026 0%,#080e12 45%,#030608 100%);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 38% at 50% 52%,rgba(226,170,96,.11),transparent 70%);filter:blur(20px)}
+  #loader .mark{width:78px;height:78px;margin-bottom:26px;opacity:.92;animation:markIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+  #loader h1{margin:0;font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-weight:400;font-size:clamp(54px,7vw,92px);line-height:.95;letter-spacing:.005em;color:var(--ivory);
+    animation:riseIn 1.5s .15s cubic-bezier(.2,.7,.2,1) both;position:relative;text-align:center}
+  #loader h1 em{font-style:italic;color:var(--gold-bright)}
+  #loader .tag{margin-top:20px;font-size:10px;letter-spacing:.42em;text-transform:uppercase;color:var(--ivory-faint);animation:riseIn 1.5s .4s cubic-bezier(.2,.7,.2,1) both;text-align:center}
+  #loader .bar{position:relative;margin-top:50px;width:min(260px,50vw);height:1px;background:rgba(246,237,223,.14);overflow:hidden}
+  #loader .bar i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(0);background:linear-gradient(90deg,rgba(216,178,124,.4),#f6e4c8);transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+  #loader .status{margin-top:16px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ivory-dim);min-height:14px;text-align:center}
+  @keyframes markIn{from{opacity:0;transform:scale(.86) translateY(8px)}to{opacity:.92;transform:none}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  #fatal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:#070b0e;padding:40px;text-align:center}
+  #fatal.show{display:flex}
+  #fatal div{max-width:520px}
+  #fatal h2{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;font-weight:400;font-size:34px;margin:0 0 12px}
+  #fatal p{font-size:13px;line-height:1.6;color:var(--ivory-dim)}
+
+  @media (max-width:1180px){
+    .legend{display:none}
+    .readout{right:28px;bottom:92px}
+    .brand{left:28px;top:26px}
+    .sky-switch{right:28px;top:26px}
+    #hideBtn,#helpBtn{display:none}
+  }
+  @media (max-width:760px){
+    .dock{max-width:calc(100vw - 20px);overflow-x:auto;justify-content:flex-start}
+    .readout{display:none}
+    .brand h1{font-size:24px}
+    .brand p{display:none}
+    .sky-switch button{padding:8px 10px;font-size:10px}
+    .sky-switch button span.txt{display:none}
+  }
+</style>
+</head>
+<body data-cursor="grab">
+<canvas id="gl" tabindex="0" aria-label="The Last Dragon interactive 3D world"></canvas>
+
+<div id="ui">
+  <header class="brand" aria-label="The Last Dragon">
+    <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" stroke="#d8b27c" stroke-opacity=".42" stroke-width="1"/>
+      <path d="M13 39c7 1 11-2 14-7 2-4 1-9 5-13 2-2 5-3 8-2 4 1 6 4 7 8 1 3 3 4 6 4-2 2-5 2-7 1-1 3-4 5-8 5 2 2 5 3 9 2-4 4-9 4-13 2-4 5-11 8-21 0Z" fill="#f1d4a3" fill-opacity=".9"/>
+      <path d="M28 21c-1-5 0-8 2-11M35 20c1-4 3-6 6-8M18 34c-3-3-5-6-5-10" stroke="#d8b27c" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="38.6" cy="25.2" r="1.25" fill="#1a140d"/>
+    </svg>
+    <div>
+      <h1>The Last <em>Dragon</em></h1>
+      <p>The Sundered Sky</p>
+    </div>
+  </header>
+
+  <div class="sky-switch" role="group" aria-label="Sky and weather">
+    <button type="button" data-weather="golden" aria-pressed="true" title="Golden hour (T)">
+      <svg class="glyph" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3.1" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M12.95 3.05l-1.4 1.4M4.45 11.55l-1.4 1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <span class="txt">Golden Hour</span>
+    </button>
+    <button type="button" data-weather="storm" aria-pressed="false" title="Thunderstorm (T)">
+      <svg class="glyph" viewBox="0 0 16 16" fill="none"><path d="M4.2 11.2h7.4a2.6 2.6 0 0 0 .3-5.18A4.1 4.1 0 0 0 4 5.9a2.7 2.7 0 0 0 .2 5.3Z" fill="currentColor"/><path d="M8.6 7.4 6.9 10h2l-1.4 3.1" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="txt">Thunderstorm</span>
+    </button>
+    <button type="button" data-weather="moonlit" aria-pressed="false" title="Moonlit night (T)">
+      <svg class="glyph" viewBox="0 0 16 16" fill="none"><path d="M12.6 10.3A5.6 5.6 0 0 1 5.7 3.4a5.7 5.7 0 1 0 6.9 6.9Z" fill="currentColor"/><circle cx="11.8" cy="3.6" r=".8" fill="currentColor"/><circle cx="13.4" cy="6.5" r=".55" fill="currentColor"/></svg>
+      <span class="txt">Moonlit</span>
+    </button>
+  </div>
+
+  <button class="ghost" id="helpBtn" type="button" title="Controls (?)" aria-label="Open controls">?</button>
+  <button class="ghost" id="hideBtn" type="button" title="Hide interface (H)"><svg viewBox="0 0 16 16" fill="none"><path d="M1.5 8s2.4-4.2 6.5-4.2S14.5 8 14.5 8s-2.4 4.2-6.5 4.2S1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.15"/><circle cx="8" cy="8" r="1.8" stroke="currentColor" stroke-width="1.15"/></svg>Hide interface <kbd>H</kbd></button>
+
+  <div class="legend" aria-hidden="true">
+    <div class="row"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span class="lbl">Fly &amp; steer</span></div>
+    <div class="row"><span class="keys"><kbd>Shift</kbd></span><span class="lbl">Surge &amp; dive</span></div>
+    <div class="row"><span class="keys"><kbd>Space</kbd></span><span class="lbl">Breathe fire</span></div>
+    <div class="row"><span class="keys"><kbd>Drag</kbd></span><span class="lbl">Look around</span></div>
+  </div>
+
+  <div class="readout" aria-hidden="true">
+    <div class="nums">
+      <div class="stat"><span class="k">Alt</span><span class="v" id="rAlt">0320<small>m</small></span></div>
+      <div class="stat"><span class="k">Airspeed</span><span class="v" id="rSpd">36<small>u/s</small></span></div>
+    </div>
+    <div class="sub" id="rSub">Golden hour &nbsp;·&nbsp; Cinematic</div>
+  </div>
+
+  <div class="dock" role="toolbar" aria-label="Camera and flight">
+    <div class="seg" id="camSeg">
+      <button type="button" class="cam-btn" data-cam="cinematic" aria-pressed="true" title="Autonomous cinematic camera (C)">Cinematic</button>
+      <button type="button" class="cam-btn" data-cam="chase" aria-pressed="false" title="Chase camera (C)">Chase</button>
+      <button type="button" class="cam-btn" data-cam="rider" aria-pressed="false" title="First-person rider view (C)">Rider</button>
+      <button type="button" class="cam-btn" data-cam="orbit" aria-pressed="false" title="Orbit camera (C)">Orbit</button>
+      <button type="button" class="cam-btn" data-cam="free" aria-pressed="false" title="Free camera (C)">Free</button>
+    </div>
+    <div class="dock-divider"></div>
+    <button type="button" class="fire-btn" id="fireBtn" title="Breathe fire (Space)">
+      <svg viewBox="0 0 14 16" fill="none"><path d="M7.8 1.2C8.4 3.9 11.6 5.3 11.5 9a4.6 4.6 0 0 1-9.2.2C2.1 6.3 4.5 4.5 5.1 2.6c1 .8 1.4 1.8 1.5 2.8.8-.9 1.1-2.4 1.2-4.2Z" fill="currentColor"/><path d="M7.3 8.2c.7 1 1.6 1.7 1.5 3.1a1.9 1.9 0 0 1-3.7.1c0-1.2 1.2-1.8 2.2-3.2Z" fill="#fff" fill-opacity=".45"/></svg>
+      Breathe
+    </button>
+    <div class="dock-divider"></div>
+    <button type="button" class="auto-btn on" id="autoBtn" title="Toggle autonomous flight (P)"><span class="pulse"></span><span id="autoLabel">Autopilot</span></button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<div id="hintRestore">Interface hidden &nbsp;—&nbsp; press H to reveal</div>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="Controls">
+  <div class="card" style="position:relative">
+    <button class="close" id="helpClose" type="button" aria-label="Close">×</button>
+    <h2>Ride the <em>Last Dragon</em></h2>
+    <p class="lead">You are the storm beneath ancient wings. Let the autopilot carry you, or take the reins and carve your own path across the Sundered Sky.</p>
+    <div class="grid">
+      <div class="item"><b>W / S</b> Dive / climb</div>
+      <div class="item"><b>A / D</b> Bank left / right</div>
+      <div class="item"><b>Shift</b> Surge &amp; dive</div>
+      <div class="item"><b>Space</b> Hold to breathe fire</div>
+      <div class="item"><b>Mouse drag</b> Look / orbit with inertia</div>
+      <div class="item"><b>Scroll</b> Camera distance</div>
+      <div class="item"><b>C</b> Cycle camera mode</div>
+      <div class="item"><b>T</b> Cycle sky &amp; weather</div>
+      <div class="item"><b>P</b> Toggle autopilot</div>
+      <div class="item"><b>R</b> Return to the sky-current</div>
+      <div class="item"><b>H</b> Hide / show interface</div>
+      <div class="item"><b>1 · 2 · 3</b> Golden · Storm · Moonlight</div>
+    </div>
+  </div>
+</div>
+
+<div id="loader">
+  <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <circle cx="32" cy="32" r="29" stroke="#d8b27c" stroke-opacity=".42" stroke-width="1"/>
+    <path d="M13 39c7 1 11-2 14-7 2-4 1-9 5-13 2-2 5-3 8-2 4 1 6 4 7 8 1 3 3 4 6 4-2 2-5 2-7 1-1 3-4 5-8 5 2 2 5 3 9 2-4 4-9 4-13 2-4 5-11 8-21 0Z" fill="#f1d4a3" fill-opacity=".9"/>
+    <path d="M28 21c-1-5 0-8 2-11M35 20c1-4 3-6 6-8M18 34c-3-3-5-6-5-10" stroke="#d8b27c" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="38.6" cy="25.2" r="1.25" fill="#1a140d"/>
+  </svg>
+  <h1>The Last <em>Dragon</em></h1>
+  <div class="tag">The Sundered Sky</div>
+  <div class="bar"><i id="loadBar"></i></div>
+  <div class="status" id="loadStatus">Charting the heavens</div>
+</div>
+
+<div id="fatal"><div><h2>The sky could not be opened</h2><p id="fatalMsg"></p></div></div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>
