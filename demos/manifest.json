@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 5,
-    "model_count": 1,
-    "hardware_count": 1,
+    "demo_count": 6,
+    "model_count": 2,
+    "hardware_count": 2,
     "total_tokens_generated": 1857193,
     "total_tokens_output": 468544,
     "total_tokens_reasoning": 1388649,
@@ -11,23 +11,27 @@
     "total_active_turn_time_s": 28231.0,
     "weighted_avg_pure_tok_s": 73.0,
     "weighted_avg_all_turns_tok_s": 65.8,
-    "total_lines": 14467,
-    "total_files": 42
+    "total_lines": 97507,
+    "total_files": 53
   },
   "facets": {
     "models": [
+      "DeepSeek-V4.1-Flash-1214",
       "Qwen4-35B-A3B"
     ],
     "quantizations": [
+      "Cloud API",
       "NVFP4"
     ],
     "hardware": [
+      "Cloud API",
       "NVIDIA DGX Spark"
     ],
     "categories": [
       "Astrophysics",
       "Fluid & Field Simulation",
       "Kinematics & Geometry",
+      "Procedural Animation",
       "Rigid-Body Physics",
       "Structural Physics"
     ],
@@ -38,12 +42,15 @@
       "Geometry",
       "Kinematics",
       "Magnetics",
+      "Marine life",
       "N-Body",
       "Origami",
       "Physics",
       "Raymarching",
       "Rigid Body",
+      "Shaders",
       "Single Pass",
+      "Three.js",
       "Web Audio",
       "WebGL2",
       "XPBD",
@@ -781,6 +788,69 @@
         "page_errors": 0,
         "failed_requests": 0,
         "controls_count": 11
+      }
+    },
+    {
+      "slug": "pelagic",
+      "title": "Pelagic",
+      "subtitle": "An imaginary ocean with three bioluminescent creatures",
+      "summary": "Orbit a jellyfish, a manta ray and a ribbon drake. Feed a shoal of lanternfish or switch to night dive to trace glowing plankton through the water.",
+      "featured": false,
+      "created_at": "2026-12-14",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Three.js",
+        "Marine life",
+        "Shaders"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "highlights": [
+        "Drag to orbit, scroll to zoom, and use the arrow keys to switch creatures.",
+        "Click the water to attract the shoal. Press N to stir up bioluminescent plankton at night.",
+        "DeepSeek Flash generated the initial creature modules. A separate integration pass added the environment and controls. Later revisions refined the shaders and rebuilt the drake\u2019s spine and fins.",
+        "The file count and line total include the local, unminified Three.js r180 distribution."
+      ],
+      "model": {
+        "name": "DeepSeek-V4.1-Flash-1214",
+        "deployment": "cloud",
+        "provider": "DeepSeek",
+        "quantization": "Cloud API",
+        "revision": "deepseek-flash alias on 2026-12-14"
+      },
+      "runtime": {
+        "harness": "OpenCode and direct API calls"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 9,
+        "pass_notes": "Five DeepSeek requests, including two interrupted generations and their retries, followed by one integration pass and three visual revision passes. No throughput measurements."
+      },
+      "code": {
+        "files_count": 11,
+        "total_lines": 83040,
+        "total_bytes": 2118035,
+        "external_dependencies": 0,
+        "files": [
+          "THREE-LICENSE.txt",
+          "drake.js",
+          "drifters.js",
+          "index.html",
+          "jelly.js",
+          "main.js",
+          "ray.js",
+          "sea.js",
+          "three.core.js",
+          "three.js",
+          "wake.js"
+        ]
       }
     }
   ]

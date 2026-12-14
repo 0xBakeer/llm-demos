@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" href="data:," />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Pelagic • An imaginary ocean</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --edge: clamp(22px, 3.8vw, 82px);
+        --aqua: #a3f6eb;
+        --line: 1px solid #d5faff45;
+        color: #edfaff;
+        font:
+          500 14px system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #021124;
+        user-select: none;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      svg {
+        display: block;
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      header,
+      footer,
+      .row,
+      .brand,
+      button {
+        display: flex;
+        align-items: center;
+      }
+      header,
+      footer {
+        position: fixed;
+        left: var(--edge);
+        right: var(--edge);
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      header {
+        top: max(env(safe-area-inset-top), 4.6vh);
+      }
+      .brand {
+        gap: 12px;
+        letter-spacing: -1.3px;
+        font:
+          32px/1 Georgia,
+          serif;
+        text-shadow: 0 2px 6px #00234066;
+      }
+      .brand svg {
+        height: 39px;
+        width: 39px;
+        color: var(--aqua);
+        stroke-width: 1.3;
+      }
+      .row {
+        gap: 11px;
+      }
+      button {
+        pointer-events: auto;
+        font: inherit;
+        color: inherit;
+        background: #05192952;
+        border: var(--line);
+        border-radius: 60px;
+        height: 45px;
+        padding: 0 19px;
+        gap: 10px;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          background 0.22s,
+          border-color 0.22s,
+          transform 0.15s;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+      }
+      button:hover,
+      button[aria-expanded="true"] {
+        background: #76d6df38;
+        border-color: #bcf5ff99;
+      }
+      button:active {
+        transform: scale(0.94);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--aqua);
+        outline-offset: 4px;
+      }
+      .round {
+        padding: 0;
+        width: 45px;
+      }
+      footer {
+        bottom: max(env(safe-area-inset-bottom), 6.2vh);
+        align-items: flex-end;
+      }
+      h1 {
+        font:
+          400 clamp(56px, 5.65vw, 120px) / 0.99 Georgia,
+          serif;
+        margin: 0 0 24px -0.03em;
+        letter-spacing: -0.045em;
+        text-shadow: 0 4px 35px #021227;
+      }
+      #nav .round {
+        height: 47px;
+        width: 47px;
+      }
+      #nav svg {
+        width: 22px;
+        height: 22px;
+      }
+      #counter {
+        margin-left: 12px;
+        font-variant-numeric: tabular-nums;
+        font-size: 13px;
+        letter-spacing: 1px;
+      }
+      #counter span {
+        color: #b4cfdfac;
+      }
+      #progress {
+        width: 74px;
+        height: 1px;
+        background: #d9efff44;
+      }
+      #progress i {
+        display: block;
+        width: 33.333%;
+        height: 100%;
+        background: var(--aqua);
+        transition: transform 0.5s;
+      }
+      #feed {
+        height: 49px;
+        color: #0b2836;
+        background: var(--aqua);
+        border: none;
+        gap: 11px;
+        padding: 0 22px;
+        box-shadow: 0 0 30px #4cdac51c;
+      }
+      #feed:hover {
+        background: #dcfff8;
+      }
+      #feed svg {
+        width: 22px;
+        height: 22px;
+      }
+      #guide {
+        position: fixed;
+        bottom: calc(6.2vh + 14px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        color: #c0d9e3bf;
+        pointer-events: none;
+        font-size: 13px;
+      }
+      #guide span {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #guide svg {
+        height: 17px;
+        width: 17px;
+      }
+      #notes {
+        position: fixed;
+        right: var(--edge);
+        top: calc(4.6vh + 63px);
+        width: min(330px, 100% - 2 * var(--edge));
+        background: #021728dc;
+        border: var(--line);
+        border-radius: 24px;
+        padding: 24px 26px;
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 16px 70px #0014274a;
+      }
+      #notes h2 {
+        margin: 0;
+        font: 38px Instrument;
+      }
+      #notes p {
+        font-size: 15px;
+        line-height: 1.55;
+        color: #d0e8f4;
+        margin: 12px 0 22px;
+      }
+      #notes small {
+        display: block;
+        color: var(--aqua);
+        font-size: 13px;
+      }
+      #notes hr {
+        border: 0;
+        border-bottom: var(--line);
+        margin: 18px 0;
+      }
+      #failure {
+        position: fixed;
+        inset: 30% 10%;
+        text-align: center;
+        pointer-events: none;
+      }
+      #touch {
+        display: none !important;
+      }
+      @media (max-width: 850px) {
+        #guide {
+          display: none;
+        }
+        .brand {
+          font-size: 31px;
+          gap: 8px;
+        }
+        .brand svg {
+          width: 33px;
+        }
+        .row {
+          gap: 8px;
+        }
+        #nav .round,
+        .round,
+        button {
+          width: 41px;
+          height: 41px;
+          padding: 0;
+        }
+        #info span {
+          display: none;
+        }
+        #feed {
+          width: auto;
+          height: 44px;
+          padding: 0 16px;
+        }
+        #counter {
+          margin-left: 5px;
+        }
+        #progress {
+          width: 46px;
+        }
+      }
+      @media (max-width: 580px) {
+        header {
+          top: max(env(safe-area-inset-top), 24px);
+        }
+        footer {
+          bottom: max(env(safe-area-inset-bottom), 32px);
+        }
+        h1 {
+          font-size: 44px;
+          margin-bottom: 16px;
+        }
+        #feed {
+          position: absolute;
+          right: 0;
+          bottom: 0;
+          font-size: 13px;
+          padding: 0 14px;
+          gap: 6px;
+          height: 41px;
+        }
+        #feed svg {
+          width: 18px;
+        }
+        #progress {
+          width: 23px;
+        }
+        #counter {
+          gap: 6px;
+          font-size: 12px;
+        }
+        #notes {
+          top: 80px;
+        }
+      }
+      @media (max-width: 365px) {
+        #counter #progress {
+          display: none;
+        }
+        #feed {
+          width: 43px;
+        }
+        #feed span {
+          display: none;
+        }
+      }
+      @media (max-height: 500px) {
+        #guide {
+          display: none;
+        }
+        footer {
+          bottom: 20px;
+        }
+        h1 {
+          font-size: 42px;
+          margin-bottom: 10px;
+        }
+        #notes {
+          max-height: 65vh;
+          overflow: auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button[aria-pressed="true"] {
+        color: var(--aqua);
+        border-color: #a3f6eb99;
+      }
+      @media (max-width: 365px) {
+        header .row {
+          gap: 4px;
+        }
+        header .round,
+        header button {
+          width: 34px;
+          height: 34px;
+        }
+        .brand {
+          font-size: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      aria-label="Interactive three-dimensional ocean. Drag to orbit, scroll or pinch to zoom, click to release plankton."
+    ></canvas>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" id="mark" aria-hidden="true"></svg>Pelagic
+      </div>
+      <div class="row">
+        <button
+          id="info"
+          aria-controls="notes"
+          aria-expanded="false"
+          aria-label="Field notes"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M12 6Q8 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15" /></svg
+          ><span>Field notes</span>
+        </button>
+        <button
+          id="night"
+          class="round"
+          aria-pressed="false"
+          aria-label="Night dive"
+          title="Night dive (N)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            <path d="M17 3v5m-2.5-2.5h5" />
+          </svg>
+        </button>
+        <button
+          id="play"
+          class="round"
+          aria-label="Pause"
+          title="Pause (space)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M9 6v12M15 6v12" stroke-width="3" />
+          </svg>
+        </button>
+        <button
+          id="full"
+          class="round"
+          aria-label="Fullscreen"
+          title="Fullscreen (F)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <aside id="notes" hidden>
+      <h2></h2>
+      <p></p>
+      <small></small>
+      <hr />
+      <div style="font-size: 13px; line-height: 1.65">
+        Drag to orbit. Scroll or pinch to zoom. Tap anywhere in the water to
+        feed the shoal. Switch to night dive and move through the water to stir
+        up a glowing trail.
+      </div>
+      <hr />
+      <div style="font-size: 12px; opacity: 0.72">
+        An imaginary ocean built with DeepSeek V4.1 Flash and Three.js
+      </div>
+    </aside>
+    <footer>
+      <div>
+        <h1 aria-live="polite">Ember veil</h1>
+        <div class="row" id="nav">
+          <button
+            class="round"
+            id="prev"
+            title="Previous creature (←)"
+            aria-label="Previous creature"
+          >
+            <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          </button>
+          <button
+            class="round"
+            id="next"
+            title="Next creature (→)"
+            aria-label="Next creature"
+          >
+            <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+          </button>
+          <div class="row" id="counter">
+            <b style="font-weight: 500">01</b>
+            <div id="progress"><i></i></div>
+            <span>03</span>
+          </div>
+        </div>
+      </div>
+      <button id="feed" aria-label="Release plankton">
+        <svg viewBox="0 0 24 24">
+          <circle cx="7" cy="6" r="2" />
+          <circle cx="17.5" cy="5" r="1" fill="currentColor" />
+          <circle cx="12" cy="13" r="2.6" />
+          <circle cx="4" cy="16" r="1" fill="currentColor" />
+          <circle cx="19" cy="18" r="2" />
+          <path d="M13 3v1M9 20v1M21 10v1" /></svg
+        ><span>Release plankton</span>
+      </button>
+    </footer>
+    <div id="guide">
+      <span
+        ><svg viewBox="0 0 24 24">
+          <ellipse
+            cx="12"
+            cy="12"
+            rx="10"
+            ry="5"
+            transform="rotate(-32 12 12)"
+          />
+          <circle cx="12" cy="12" r="2" fill="currentColor" /></svg
+        >Drag to orbit</span
+      ><span
+        ><svg viewBox="0 0 24 24">
+          <rect x="5" y="2" width="14" height="20" rx="7" />
+          <path d="M12 6v4" /></svg
+        >Scroll to zoom</span
+      >
+    </div>
+    <div id="failure" hidden>
+      This ocean needs WebGL 2. Try opening the file in Chrome or Safari with
+      hardware acceleration enabled.
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
