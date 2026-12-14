@@ -1,0 +1,95 @@
+{
+  "slug": "inside-the-loop",
+  "title": "Inside the Loop \u2014 How AI Thinks Twice",
+  "subtitle": "A living clockwork world that shows how a looped language model reuses the same workshops",
+  "summary": "Step into a miniature clockwork island inside an AI model and follow a glowing sphere of information through seven short chapters. A circular railway visits the same twelve middle workshops three times, revealing how a looped language model such as Inkling 2 Mini reuses its layers \u2014 then unlock seven hands-on experiments and a responsive procedural soundtrack.",
+  "featured": false,
+  "created_at": "2026-12-14",
+  "category": "Educational 3D",
+  "tags": [
+    "WebGL2",
+    "Three.js",
+    "Procedural",
+    "Shaders",
+    "Education",
+    "Web Audio",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "highlights": [
+    "Seven-chapter guided story (118.5 s, 27 beats) follows one ambiguous question \u2014 \"A bat is hanging upside down inside a cave. What kind of bat is it?\" \u2014 past a living bat and a wooden baseball bat, through the 6 entrance + 12 reused middle \u00d7 3 journeys + 6 exit layer architecture, to a flying answer.",
+    "A fully procedural miniature world built with Three.js r180 and custom GLSL: floating islands, brass-and-glass clockwork stations, rotating gears, transparent tubes, tiny robotic workers and flying couriers, a mechanical courier with six gated notebook stops, plus HDR bloom, depth of field, cinematic grading, instanced crowds of trees and particles, and adaptive resolution.",
+    "Seven free-exploration experiments after the story: 1\u20135 journeys, three roller-coaster follow cameras, a physical loop-to-straight railway transformation, previous-journey clue toggle, four new ambiguous-word question pairs with animated 3D miniatures, X-ray mode, and slow motion with station-by-station stepping.",
+    "Adaptive procedural Web Audio soundtrack \"Clockwork Skylark\" with eight story/exploration moods, generative music-box bells, pad, sub bass, runtime convolution reverb and mute control \u2014 no audio files, unlocked by the first click, tap or key press.",
+    "Includes an optional \"For curious minds\" drawer with technical vocabulary and explicit scientific caveats, verified by 77/77 interaction checks, 17/17 soundtrack checks and a full 118.5 s automated playback with zero console errors. File and line counts include the local unminified Three.js r180 distribution and 15 addon modules."
+  ],
+  "model": {
+    "name": "DeepSeek-V4.1-Flash-1214",
+    "deployment": "cloud",
+    "provider": "DeepSeek",
+    "quantization": "Cloud API",
+    "revision": "deepseek-flash alias on 2026-12-14"
+  },
+  "runtime": {
+    "harness": "OpenCode (standalone)"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 5,
+    "pass_notes": "Four documented build phases in the standalone project (foundation and correctness; composition and material calibration; exploration, follow cameras, gates and mobile; procedural Web Audio soundtrack) plus a repository packaging pass that split the bundle into readable ES modules, copied unminified local Three.js r180 and addon files, and verified the frozen-frame CI smoke test. Backed by Playwright screenshot reviews and automated checks: 77/77 interaction, 17/17 soundtrack, full 118.5 s playback, mobile and performance probes. No throughput measurements."
+  },
+  "code": {
+    "files_count": 32,
+    "total_lines": 92114,
+    "total_bytes": 2655894,
+    "external_dependencies": 0,
+    "files": [
+      "THREE-LICENSE.txt",
+      "addons/controls/OrbitControls.js",
+      "addons/geometries/RoundedBoxGeometry.js",
+      "addons/postprocessing/BokehPass.js",
+      "addons/postprocessing/EffectComposer.js",
+      "addons/postprocessing/MaskPass.js",
+      "addons/postprocessing/OutputPass.js",
+      "addons/postprocessing/Pass.js",
+      "addons/postprocessing/RenderPass.js",
+      "addons/postprocessing/ShaderPass.js",
+      "addons/postprocessing/UnrealBloomPass.js",
+      "addons/shaders/BokehShader.js",
+      "addons/shaders/CopyShader.js",
+      "addons/shaders/LuminosityHighPassShader.js",
+      "addons/shaders/OutputShader.js",
+      "addons/utils/BufferGeometryUtils.js",
+      "index.html",
+      "src/core.js",
+      "src/creatures.js",
+      "src/factory.js",
+      "src/island.js",
+      "src/kit.js",
+      "src/main.js",
+      "src/music.js",
+      "src/orb.js",
+      "src/post.js",
+      "src/questions.js",
+      "src/route.js",
+      "src/sky.js",
+      "src/world.js",
+      "three.core.js",
+      "three.module.js"
+    ]
+  },
+  "audit": {
+    "browser": "Google Chrome headless (repo validator: ANGLE SwiftShader smoke; interaction suite: ANGLE Metal)",
+    "viewport": "640x360 CI smoke; 1600x900 interaction run",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}

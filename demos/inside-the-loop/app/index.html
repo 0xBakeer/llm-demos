@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inside the Loop — How AI Thinks Twice</title>
+<meta name="description" content="Inside the Loop: a living, interactive clockwork world that explains how looped language models such as Inkling 2 Mini think in reusable workshops.">
+<meta name="theme-color" content="#071022">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%230a152c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e8bd7a' stroke-width='4' stroke-dasharray='86 30'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%239fe8ff'/%3E%3C/svg%3E">
+<style>
+
+  :root{
+    --ivory:#f8efdf; --ivory-dim:rgba(248,239,223,.68); --ivory-faint:rgba(248,239,223,.42);
+    --gold:#e8bd7a; --gold-bright:#ffdca0; --gold-deep:#c08a46;
+    --azure:#7fdcff; --violet:#b896ff; --rose:#ff9fb6; --mint:#8ef0d5;
+    --ink:rgba(8,14,27,.62); --ink-strong:rgba(6,11,22,.82); --ink-soft:rgba(8,14,27,.38);
+    --line:rgba(255,238,214,.17); --line-soft:rgba(255,238,214,.09);
+    --blur:blur(22px) saturate(1.22);
+    --shadow:0 24px 70px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.07);
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif; --sans:system-ui,-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#060c19;overflow:hidden;color:var(--ivory);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{user-select:none;-webkit-user-select:none}
+  button{font-family:inherit;color:inherit}
+  button:focus-visible,summary:focus-visible,input:focus-visible + .switch{outline:2px solid var(--gold-bright);outline-offset:3px}
+  canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none;background:#060c19}
+  body[data-cursor="pointer"] canvas#gl{cursor:pointer}
+  body[data-cursor="grab"] canvas#gl{cursor:grab}
+  body[data-cursor="grabbing"] canvas#gl{cursor:grabbing}
+
+  /* ---------- preloader ---------- */
+  #preloader{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    background:radial-gradient(120% 90% at 50% 38%,#122342 0%,#0a142c 45%,#050a16 100%);transition:opacity 1s cubic-bezier(.4,0,.2,1),visibility 1s;color:var(--ivory)}
+  #preloader.done{opacity:0;visibility:hidden;pointer-events:none}
+  .pre-mark{width:96px;height:96px;position:relative;display:grid;place-items:center}
+  .pre-mark svg{width:96px;height:96px;position:absolute;inset:0;animation:spin 14s linear infinite}
+  .pre-mark .orb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#ffffff,#9fe8ff 38%,#3b8de0 78%);box-shadow:0 0 34px 10px rgba(127,220,255,.55);animation:orbPulse 1.8s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes orbPulse{0%,100%{transform:scale(.9);opacity:.85}50%{transform:scale(1.16);opacity:1}}
+  #preloader h1{margin:6px 0 0;font-family:var(--serif);font-weight:400;font-size:clamp(44px,6.4vw,72px);letter-spacing:-.01em;line-height:1}
+  #preloader h1 em{font-style:italic;color:var(--gold-bright)}
+  #preloader .pre-sub{font-size:10.5px;letter-spacing:.38em;text-transform:uppercase;color:var(--ivory-dim);font-weight:500}
+  #preloader .pre-line{width:180px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,220,160,.65),transparent);margin-top:6px}
+  #preloader .pre-status{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ivory-dim)}
+
+  /* ---------- interface wrapper ---------- */
+  #ui{position:fixed;inset:0;z-index:10;pointer-events:none;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
+  #ui button,#ui a,#ui summary,#ui label{pointer-events:auto}
+  body:not(.mode-explore) .explore-panel,body:not(.mode-explore) .explore-panel *{pointer-events:none !important}
+  body.mode-explore .explore-panel,body.mode-explore .explore-panel *{pointer-events:auto}
+  body:not(.curious-open) .drawer,body:not(.curious-open) .drawer *{pointer-events:none !important}
+  body.curious-open .drawer,body.curious-open .drawer *{pointer-events:auto}
+  .compare-card{pointer-events:none !important}
+  body:not(.gate-focus) .gate-info,body:not(.gate-focus) .gate-info *{pointer-events:none !important}
+  body.mode-explore .caption-card *,body.gate-focus .caption-card *{pointer-events:none !important}
+  body.ui-hidden #ui{opacity:0;pointer-events:none}
+  body.ui-hidden #ui *{pointer-events:none !important}
+  #restoreUiHint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:12;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(248,239,223,.6);
+    opacity:0;pointer-events:none;transition:opacity .5s;text-shadow:0 2px 12px rgba(0,0,0,.7);background:rgba(6,11,22,.42);padding:8px 14px;border-radius:999px;border:1px solid var(--line-soft);backdrop-filter:blur(12px)}
+  body.ui-hidden #restoreUiHint{opacity:0}
+  body.ui-hidden.ui-peek #restoreUiHint{opacity:1;transition-delay:.25s}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:absolute;left:0;right:0;top:0;padding:24px 32px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:18px;pointer-events:none}
+  .topbar > *{pointer-events:auto}
+  .brand{display:flex;align-items:center;gap:13px;filter:drop-shadow(0 3px 18px rgba(0,0,0,.45));pointer-events:none !important}
+  .brand-mark{width:46px;height:46px;flex:none;border-radius:50%;background:rgba(7,13,27,.55);border:1px solid rgba(255,220,160,.34);display:grid;place-items:center;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+  .brand-mark svg{width:30px;height:30px}
+  .brand h1{margin:0;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1;letter-spacing:.005em;color:var(--ivory);text-shadow:0 2px 16px rgba(0,0,0,.45)}
+  .brand h1 em{font-style:italic;color:var(--gold-bright)}
+  .brand p{margin:6px 0 0 1px;font-size:9px;font-weight:600;letter-spacing:.31em;text-transform:uppercase;color:var(--ivory-dim)}
+
+  .chapter-rail{position:absolute;left:50%;top:26px;transform:translateX(-50%);display:flex;align-items:center;gap:1px;padding:5px;border-radius:999px;
+    background:var(--ink);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow);white-space:nowrap;transition:opacity .4s,transform .4s}
+  body.mode-explore .chapter-rail{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(-10px)}
+  .rail-item{appearance:none;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;gap:7px;padding:8px 11px 8px 9px;border-radius:999px;color:var(--ivory-dim);transition:color .3s,background .3s;position:relative}
+  .rail-item .num{font-size:10.5px;font-weight:600;letter-spacing:.03em;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,238,214,.22);color:var(--ivory-faint);font-variant-numeric:tabular-nums;transition:all .3s;flex:none}
+  .rail-item .name{font-family:var(--serif);font-size:15px;letter-spacing:.01em;opacity:.82}
+  .rail-item:hover{color:var(--ivory)}
+  .rail-item.done .num{border-color:rgba(232,189,122,.55);color:var(--gold-bright);background:rgba(232,189,122,.1)}
+  .rail-item.active{color:var(--ivory);background:rgba(255,236,208,.105);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .rail-item.active .num{background:linear-gradient(180deg,#ffe4b3,#d6a35e);color:#1b140c;border-color:transparent;box-shadow:0 0 14px rgba(255,196,110,.35)}
+  .rail-item.active .name{opacity:1}
+  .rail-item .rail-fill{position:absolute;left:16px;right:16px;bottom:4px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,var(--gold-bright),rgba(255,220,160,.1));transform-origin:left center;transform:scaleX(0);opacity:0}
+  .rail-item.active .rail-fill{opacity:1}
+
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .ghost{appearance:none;border:1px solid var(--line);background:var(--ink);color:var(--ivory-dim);font-size:11px;font-weight:500;letter-spacing:.03em;padding:10px 14px;border-radius:999px;display:flex;align-items:center;gap:8px;cursor:pointer;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);transition:color .3s,background .3s,border-color .3s,box-shadow .3s;white-space:nowrap;box-shadow:0 8px 26px rgba(0,0,0,.18)}
+  .ghost svg{width:14px;height:14px;opacity:.8;flex:none}
+  .ghost:hover{color:var(--ivory);border-color:rgba(255,238,214,.32);background:rgba(10,18,34,.7)}
+  .ghost.accent{color:#23180a;background:linear-gradient(180deg,#ffe2ae,#dcae6c);border-color:rgba(255,240,210,.5);font-weight:600;box-shadow:0 6px 22px rgba(232,180,100,.22), inset 0 1px 0 rgba(255,255,255,.55)}
+  .ghost.accent:hover{background:linear-gradient(180deg,#fff0cf,#e6ba78);color:#1a1107}
+  .ghost.accent.unlocked{animation:unlockGlow 2.6s ease-in-out infinite}
+  @keyframes unlockGlow{0%,100%{box-shadow:0 6px 22px rgba(232,180,100,.22),0 0 0 0 rgba(255,210,130,.32)}50%{box-shadow:0 8px 28px rgba(255,200,110,.42),0 0 0 8px rgba(255,210,130,0)}}
+  .icon-btn{appearance:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--ink);color:var(--ivory-dim);display:grid;place-items:center;cursor:pointer;backdrop-filter:var(--blur);transition:all .3s}
+  .icon-btn svg{width:16px;height:16px}
+  .icon-btn:hover{color:var(--ivory);border-color:rgba(255,238,214,.32)}
+
+  /* ---------- sky question ---------- */
+  .sky-question{position:absolute;left:50%;top:100px;transform:translateX(-50%) translateY(12px);width:min(920px,86vw);text-align:center;pointer-events:none;
+    opacity:0;transition:opacity .9s cubic-bezier(.3,0,.2,1),transform .9s cubic-bezier(.3,0,.2,1);z-index:3}
+  .sky-question.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .sky-question .q-mark{display:block;font-family:var(--serif);font-size:30px;line-height:.5;color:var(--gold);opacity:.85;margin-bottom:4px;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+  .sky-question p{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(25px,3.05vw,43px);line-height:1.18;letter-spacing:.002em;color:#fff6e7;
+    text-shadow:0 3px 26px rgba(4,9,22,.85),0 1px 3px rgba(4,9,22,.75),0 0 46px rgba(255,196,110,.22)}
+  .sky-question .q-rule{width:74px;height:1px;margin:13px auto 0;background:linear-gradient(90deg,transparent,rgba(255,220,160,.75),transparent)}
+
+  /* ---------- compare card (Chapter 6) ---------- */
+  .compare-card{position:absolute;left:50%;top:88px;transform:translateX(-50%) translateY(-10px);width:min(640px,92vw);opacity:0;pointer-events:none;z-index:4;
+    background:linear-gradient(180deg,rgba(9,16,32,.78),rgba(6,11,23,.84));border:1px solid rgba(255,236,205,.2);border-radius:19px;padding:14px 20px 12px;
+    backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow);transition:opacity .6s cubic-bezier(.3,0,.2,1),transform .6s cubic-bezier(.3,0,.2,1)}
+  .compare-card.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .compare-card .cmp-kicker{text-align:center;font-size:9.5px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:7px}
+  .compare-grid{display:grid;grid-template-columns:1.25fr .8fr .95fr;align-items:stretch;border-radius:12px;overflow:hidden;border:1px solid rgba(255,238,214,.1)}
+  .compare-grid > div{padding:8px 12px;border-bottom:1px solid rgba(255,238,214,.07);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ivory-dim);text-align:center}
+  .compare-grid > div.lbl{justify-content:flex-start;font-size:12px;letter-spacing:.02em;color:var(--ivory-dim);padding-left:16px}
+  .compare-grid > div.head{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ivory-faint);padding-top:9px;padding-bottom:9px;background:rgba(255,255,255,.025)}
+  .compare-grid > div.head.ink{color:var(--gold-bright);background:rgba(232,189,122,.08)}
+  .compare-grid > div.ink{background:rgba(232,189,122,.075);color:var(--ivory)}
+  .compare-grid .big{font-family:var(--serif);font-size:27px;line-height:1;color:var(--ivory);letter-spacing:0}
+  .compare-grid > div.ink .big{color:var(--gold-bright);text-shadow:0 0 22px rgba(255,196,110,.28)}
+  .compare-grid > div.no{color:#d7b8ae;font-weight:500}
+  .compare-grid > div.yes{color:#a9f3d8;font-weight:500}
+  .compare-grid > div:nth-last-child(-n+3){border-bottom:0}
+  .compare-card .cmp-fine{margin:9px 4px 0;font-size:10.5px;line-height:1.45;color:var(--ivory-faint);text-align:center}
+  .compare-card .cmp-fine b{color:var(--ivory-dim);font-weight:500}
+  body.mode-explore .compare-card{opacity:0 !important;pointer-events:none !important}
+
+  /* ---------- floating journey tag / answer ---------- */
+  .journey-tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:999px;background:rgba(6,11,23,.72);
+    border:1px solid rgba(255,238,214,.26);backdrop-filter:blur(14px);font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ivory);white-space:nowrap;
+    box-shadow:0 12px 34px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);opacity:0;pointer-events:none;transition:opacity .45s;z-index:6;will-change:transform;--tag-color:#7fdcff}
+  .journey-tag.show{opacity:1}
+  .journey-tag .tag-dot{width:8px;height:8px;border-radius:50%;background:var(--tag-color);box-shadow:0 0 12px 2px var(--tag-color);flex:none;animation:tagPulse 1.5s ease-in-out infinite}
+  .journey-tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:linear-gradient(180deg,var(--tag-color),transparent);opacity:.75}
+  @keyframes tagPulse{0%,100%{transform:scale(.86);opacity:.8}50%{transform:scale(1.16);opacity:1}}
+  .journey-tag.paused .tag-dot{animation:none}
+
+  .stage-label{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:7px 15px 8px 12px;border-radius:999px;
+    background:rgba(6,12,24,.68);border:1px solid rgba(255,236,205,.24);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    font-family:var(--serif);font-style:italic;font-size:21px;line-height:1;color:var(--ivory);white-space:nowrap;opacity:0;pointer-events:none;
+    box-shadow:0 12px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);transition:opacity .45s;z-index:5;will-change:transform}
+  .stage-label.show{opacity:1}
+  .stage-label .sl-dot{width:6px;height:6px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 9px rgba(255,200,120,.7);flex:none}
+
+  .answer-big{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%) scale(.9);text-align:center;opacity:0;pointer-events:none;z-index:5;width:min(1000px,92vw);
+    transition:opacity 1.1s cubic-bezier(.3,0,.2,1),transform 1.3s cubic-bezier(.2,.8,.2,1),letter-spacing 1.4s ease}
+  .answer-big.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .answer-big .ans-eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.36em;text-transform:uppercase;color:var(--gold-bright);margin-bottom:10px;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+  .answer-big .ans-text{font-family:var(--serif);font-size:clamp(56px,7.3vw,112px);line-height:1.02;color:#fff5e2;letter-spacing:.01em;
+    text-shadow:0 0 46px rgba(255,196,110,.55),0 4px 36px rgba(3,7,16,.85),0 1px 2px rgba(3,7,16,.8)}
+  .answer-big .ans-rule{width:120px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,rgba(255,224,170,.9),transparent)}
+
+  /* ---------- caption card ---------- */
+  .caption-card{position:absolute;left:50%;bottom:88px;transform:translateX(-50%);width:min(800px,calc(100vw - 48px));padding:16px 26px 14px;border-radius:20px;
+    background:linear-gradient(180deg,rgba(10,18,34,.68),rgba(6,11,22,.8));border:1px solid rgba(255,236,205,.17);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    box-shadow:var(--shadow);pointer-events:none;transition:opacity .45s cubic-bezier(.3,0,.2,1),transform .45s cubic-bezier(.3,0,.2,1);z-index:5}
+  body.mode-explore .caption-card,body.gate-focus .caption-card{opacity:0;transform:translateX(-50%) translateY(14px);pointer-events:none}
+  .caption-card .eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);min-height:14px}
+  .caption-card .eyebrow .dot{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.7;flex:none}
+  .caption-card .eyebrow #capTitle{color:var(--ivory-dim);font-weight:500}
+  .caption-card blockquote{margin:8px 0 12px;font-family:var(--serif);font-weight:400;font-size:clamp(22px,2.05vw,29px);line-height:1.3;color:var(--ivory);text-wrap:balance;
+    transition:opacity .2s ease,transform .2s ease;min-height:1.3em}
+  .caption-card .cap-text-wrap{transition:opacity .22s ease,transform .22s ease}
+  .caption-card.switching .cap-text-wrap{opacity:0;transform:translateY(4px)}
+  .cap-progress{height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 2px}
+  .cap-progress .bar{height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#c5904d,#ffdca0 70%,#fff4de);box-shadow:0 0 10px rgba(255,200,120,.5)}
+  #endActions{display:none;align-items:center;gap:10px;margin:2px 0 12px;pointer-events:auto}
+  body.ended #endActions{display:flex}
+  .end-btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ivory);font-size:12px;font-weight:500;letter-spacing:.02em;padding:10px 16px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .3s}
+  .end-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,238,214,.3)}
+  .end-btn.primary{background:linear-gradient(180deg,#ffe2ae,#dcae6c);color:#23180a;border-color:transparent;font-weight:600;box-shadow:0 6px 22px rgba(232,180,100,.28)}
+  .end-btn.primary:hover{background:linear-gradient(180deg,#fff0cf,#e6ba78)}
+  .end-btn svg{width:14px;height:14px}
+
+  /* ---------- bottom dock ---------- */
+  .dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 7px;border-radius:999px;
+    background:var(--ink);border:1px solid var(--line);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--shadow);z-index:7;transition:opacity .4s,transform .4s}
+  .dock button{appearance:none;border:0;background:transparent;color:var(--ivory-dim);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:color .25s,background .25s,transform .25s,opacity .25s;position:relative}
+  .dock button svg{width:17px;height:17px}
+  .dock button:hover{color:var(--ivory);background:rgba(255,255,255,.08)}
+  .dock button:active{transform:scale(.93)}
+  .dock button:disabled{opacity:.28;cursor:default;background:transparent}
+  .dock .play-btn{width:46px;height:46px;background:linear-gradient(180deg,#ffe4b3,#d9a861);color:#1e150a;box-shadow:0 4px 18px rgba(232,180,100,.32),inset 0 1px 0 rgba(255,255,255,.55);margin:0 2px}
+  .dock .play-btn:hover{background:linear-gradient(180deg,#fff0d2,#e6b878);color:#160f06}
+  .dock .play-btn svg{width:19px;height:19px}
+  .dock-divider{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+  .dock .dock-label{font-size:9px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ivory-faint);padding:0 8px 0 4px;white-space:nowrap}
+  body.mode-explore .dock #prevBtn,body.mode-explore .dock #nextBtn,body.mode-explore .dock #replayBtn,body.mode-explore .dock .dock-divider.chapter-div,body.mode-explore .dock .dock-label{display:none}
+  body.mode-explore .dock{left:auto;right:32px;transform:none}
+
+  /* ---------- background music control ---------- */
+  .dock .music-btn{position:relative;color:var(--gold-bright)}
+  .dock .music-btn svg{width:18px;height:18px;overflow:visible}
+  .dock .music-btn .mb{fill:currentColor;opacity:.86;transform-box:fill-box;transform-origin:center}
+  .dock .music-btn.playing .mb{animation:eqBar .72s ease-in-out infinite alternate}
+  .dock .music-btn.playing .mb.b1{animation-delay:-.12s}
+  .dock .music-btn.playing .mb.b2{animation-delay:-.38s}
+  .dock .music-btn.playing .mb.b3{animation-delay:-.56s}
+  @keyframes eqBar{from{transform:scaleY(.4)}to{transform:scaleY(1.18)}}
+  .dock .music-btn .music-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 8px rgba(255,200,120,.85);animation:tagPulse 1.7s ease-in-out infinite;pointer-events:none}
+  .dock .music-btn.playing .music-dot,.dock .music-btn.muted .music-dot{display:none}
+  .dock .music-btn.muted{color:var(--ivory-faint)}
+  .dock .music-btn.muted .mb{opacity:.42}
+  .dock .music-btn.muted::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:1.6px;background:currentColor;border-radius:2px;transform:translate(-50%,-50%) rotate(-45deg);pointer-events:none}
+  .dock .music-btn:hover{color:var(--ivory)}
+
+  .keys-hint{position:absolute;left:32px;bottom:26px;display:flex;flex-direction:column;gap:5px;font-size:10px;letter-spacing:.05em;color:rgba(248,239,223,.55);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.65);z-index:4;transition:opacity .4s}
+  body.mode-explore .keys-hint{opacity:0}
+  .keys-hint .row{display:flex;align-items:center;gap:8px}
+  kbd{font-family:var(--sans);font-size:9px;font-weight:500;line-height:1;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:6px;color:rgba(248,239,223,.85);
+    background:rgba(7,13,27,.45);border:1px solid rgba(255,238,214,.18);box-shadow:0 1px 0 rgba(0,0,0,.25);backdrop-filter:blur(8px);letter-spacing:.02em}
+
+  /* ---------- gate hover + gate info ---------- */
+  #gateHover{position:fixed;left:0;top:0;z-index:30;pointer-events:none;padding:7px 12px;border-radius:999px;background:rgba(6,11,22,.86);border:1px solid rgba(255,222,168,.36);
+    backdrop-filter:blur(12px);font-size:11px;font-weight:500;color:var(--ivory);white-space:nowrap;opacity:0;transform:translate(-50%,-150%);transition:opacity .18s;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  #gateHover.show{opacity:1}
+  #gateHover b{color:var(--gold-bright);font-weight:600}
+  .gate-info{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);width:min(600px,calc(100vw - 36px));z-index:9;opacity:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(10,18,34,.84),rgba(6,11,23,.9));border:1px solid rgba(255,222,168,.28);border-radius:20px;padding:18px 22px 16px;backdrop-filter:var(--blur);box-shadow:var(--shadow);
+    transition:opacity .4s cubic-bezier(.3,0,.2,1),transform .4s cubic-bezier(.3,0,.2,1)}
+  body.gate-focus .gate-info{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+  .gate-info .gi-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:4px}
+  .gate-info .gi-eyebrow{font-size:9.5px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+  .gate-info h3{margin:2px 0 6px;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;color:var(--ivory)}
+  .gate-info p{margin:0;font-size:13.5px;line-height:1.55;color:var(--ivory-dim)}
+  .gate-info .gi-fine{margin-top:10px;padding-top:10px;border-top:1px solid var(--line-soft);font-size:10.5px;line-height:1.5;color:var(--ivory-faint)}
+  .gi-close{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ivory);font-size:11px;font-weight:500;padding:8px 13px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .25s;flex:none}
+  .gi-close:hover{background:rgba(255,255,255,.12)}
+  .gi-close svg{width:12px;height:12px}
+
+  /* ---------- explore panel ---------- */
+  .explore-panel{position:absolute;right:28px;top:92px;width:382px;max-height:calc(100vh - 178px);display:flex;flex-direction:column;z-index:12;
+    background:linear-gradient(180deg,rgba(9,16,32,.82),rgba(6,11,23,.86));border:1px solid rgba(255,236,205,.18);border-radius:22px;backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+    box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateX(26px);transition:opacity .45s cubic-bezier(.3,0,.2,1),transform .45s cubic-bezier(.3,0,.2,1);overflow:hidden}
+  body.mode-explore .explore-panel{opacity:1;pointer-events:auto;transform:translateX(0)}
+  .exp-head{padding:17px 18px 11px;border-bottom:1px solid var(--line-soft);flex:none}
+  .exp-head .exp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .exp-kicker{font-size:9px;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .exp-head h2{margin:0;font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.05;color:var(--ivory)}
+  .exp-head h2 em{font-style:italic;color:var(--gold-bright)}
+  .exp-head p{margin:6px 0 0;font-size:11.5px;line-height:1.45;color:var(--ivory-dim)}
+  .exp-close{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);display:grid;place-items:center;color:var(--ivory-dim);cursor:pointer;flex:none;transition:all .25s}
+  .exp-close:hover{color:var(--ivory);background:rgba(255,255,255,.1)}
+  .exp-close svg{width:13px;height:13px}
+  .exp-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 12px 8px;flex:none}
+  .exp-tab{appearance:none;border:1px solid transparent;background:rgba(255,255,255,.035);border-radius:11px;padding:7px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ivory-dim);transition:all .25s;min-height:48px}
+  .exp-tab .tn{font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--gold);opacity:.75;line-height:1}
+  .exp-tab .tl{font-size:10.5px;font-weight:500;letter-spacing:.01em;line-height:1.1;white-space:nowrap}
+  .exp-tab:hover{color:var(--ivory);background:rgba(255,255,255,.07)}
+  .exp-tab.active{color:#23180a;background:linear-gradient(180deg,#ffe6b7,#dcb073);border-color:transparent;box-shadow:0 4px 14px rgba(232,180,100,.25)}
+  .exp-tab.active .tn{color:#5a3c14;opacity:.85}
+  .exp-body{padding:4px 18px 14px;overflow-y:auto;flex:1;min-height:120px;scrollbar-width:thin;scrollbar-color:rgba(255,238,214,.22) transparent}
+  .exp-body::-webkit-scrollbar{width:5px}
+  .exp-body::-webkit-scrollbar-thumb{background:rgba(255,238,214,.2);border-radius:4px}
+  .exp-pane{display:none;animation:paneIn .35s ease}
+  .exp-pane.active{display:block}
+  @keyframes paneIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .exp-pane h3{margin:8px 0 5px;font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.12;color:var(--ivory)}
+  .exp-pane p.lead{margin:0 0 11px;font-size:12.5px;line-height:1.55;color:var(--ivory-dim)}
+  .exp-label{font-size:9.5px;font-weight:600;letter-spacing:.19em;text-transform:uppercase;color:var(--ivory-faint);margin:11px 0 6px}
+  .seg{display:flex;gap:4px;padding:4px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);border-radius:12px}
+  .seg button{appearance:none;flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-size:11.5px;font-weight:500;color:var(--ivory-dim);cursor:pointer;transition:all .22s;line-height:1.2;white-space:nowrap}
+  .seg button:hover{color:var(--ivory)}
+  .seg button.active{background:linear-gradient(180deg,#ffe4b3,#d9a861);color:#241708;font-weight:600;box-shadow:0 3px 12px rgba(232,180,100,.26), inset 0 1px 0 rgba(255,255,255,.5)}
+  .seg.loops button{font-family:var(--serif);font-size:20px;padding:5px 4px 6px;font-weight:400}
+  .badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;font-size:10.5px;font-weight:500;line-height:1.25;margin-top:9px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--ivory-dim)}
+  .badge .bdot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:none;box-shadow:0 0 8px rgba(255,200,120,.6)}
+  .badge.standard{color:#ffe9c2;border-color:rgba(255,214,150,.28);background:rgba(232,189,122,.1)}
+  .badge.standard .bdot{background:#9fe8ff;box-shadow:0 0 8px rgba(130,220,255,.6)}
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+  .stat-box{padding:9px 8px 8px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);text-align:center}
+  .stat-box .sv{font-family:var(--serif);font-size:24px;line-height:1;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+  .stat-box .sl{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--ivory-faint);margin-top:4px;line-height:1.25}
+  .formula{margin-top:8px;font-size:10.5px;color:var(--ivory-faint);letter-spacing:.02em;text-align:center;font-variant-numeric:tabular-nums}
+  .fine-note{margin-top:10px;font-size:10.5px;line-height:1.5;color:var(--ivory-faint);padding-left:11px;border-left:2px solid rgba(255,222,168,.28)}
+  .fine-note b{color:var(--ivory-dim);font-weight:500}
+  .exp-btn{appearance:none;border:1px solid rgba(255,222,170,.28);background:rgba(255,225,176,.1);color:var(--gold-bright);font-size:12px;font-weight:500;letter-spacing:.01em;padding:10px 14px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s;width:100%;margin-top:10px}
+  .exp-btn:hover{background:rgba(255,225,176,.18);border-color:rgba(255,222,170,.45)}
+  .exp-btn:disabled{opacity:.5;cursor:default}
+  .exp-btn.primary{background:linear-gradient(180deg,#ffe4b3,#d9a861);color:#22170a;border-color:transparent;font-weight:600;box-shadow:0 4px 16px rgba(232,180,100,.24)}
+  .exp-btn.primary:hover{background:linear-gradient(180deg,#fff0d2,#e6b878)}
+  .exp-btn svg{width:14px;height:14px}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .btn-row .exp-btn{margin-top:0}
+  .exp-btn.ghosty{background:rgba(255,255,255,.04);border-color:var(--line);color:var(--ivory-dim)}
+  .exp-btn.ghosty:hover{background:rgba(255,255,255,.09);color:var(--ivory)}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);margin-top:9px}
+  .switch-row .srl{font-size:12px;font-weight:500;color:var(--ivory);line-height:1.25}
+  .switch-row .srs{display:block;font-size:10px;font-weight:400;color:var(--ivory-faint);margin-top:2px}
+  .switch{position:relative;display:inline-block;width:42px;height:24px;flex:none;cursor:pointer}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .switch .track{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid var(--line);transition:all .25s}
+  .switch .track::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#f3e7d3;transition:transform .25s cubic-bezier(.3,1.4,.5,1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .switch input:checked + .track{background:linear-gradient(90deg,#c99652,#f1c886);border-color:transparent}
+  .switch input:checked + .track::after{transform:translateX(18px);background:#241708}
+  .q-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+  .q-chip{appearance:none;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ivory-dim);font-size:10.5px;font-weight:500;transition:all .22s}
+  .q-chip svg{width:22px;height:22px;opacity:.85}
+  .q-chip:hover{color:var(--ivory);background:rgba(255,255,255,.08)}
+  .q-chip.active{color:var(--gold-bright);border-color:rgba(255,222,170,.4);background:rgba(232,189,122,.12)}
+  .q-question{margin-top:11px;padding:11px 13px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft)}
+  .q-question .qq-text{font-family:var(--serif);font-size:19px;line-height:1.25;color:var(--ivory);margin-bottom:5px}
+  .q-question .qq-small{font-size:11px;line-height:1.5;color:var(--ivory-dim)}
+  .readout{margin-top:9px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line-soft);font-size:11.5px;color:var(--ivory-dim);line-height:1.45}
+  .readout b{color:var(--ivory);font-weight:500}
+  .readout .hl{color:var(--gold-bright)}
+  .exp-foot{flex:none;border-top:1px solid var(--line-soft);padding:9px 16px 10px;display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10px;color:var(--ivory-faint);background:rgba(0,0,0,.14)}
+  .exp-foot .st{display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .exp-foot .st b{color:var(--ivory-dim);font-weight:500}
+  .exp-foot .stdot{width:5px;height:5px;border-radius:50%;background:var(--azure);box-shadow:0 0 6px var(--azure);flex:none}
+  .exp-foot .stdot.gold{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+
+  /* ---------- curious drawer ---------- */
+  .drawer{position:absolute;right:28px;top:92px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 122px);z-index:24;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(9,16,32,.93),rgba(5,10,21,.95));border:1px solid rgba(255,236,205,.2);border-radius:22px;backdrop-filter:var(--blur);box-shadow:0 30px 90px rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transform:translateX(24px);transition:opacity .38s cubic-bezier(.3,0,.2,1),transform .38s cubic-bezier(.3,0,.2,1);overflow:hidden}
+  body.curious-open .drawer{opacity:1;pointer-events:auto;transform:none}
+  .drawer .dr-head{padding:18px 20px 12px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex:none}
+  .drawer .dr-kicker{font-size:9px;font-weight:600;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+  .drawer h2{margin:0;font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.05;color:var(--ivory)}
+  .drawer h2 em{font-style:italic;color:var(--gold-bright)}
+  .drawer .dr-sub{margin:5px 0 0;font-size:11.5px;color:var(--ivory-dim);line-height:1.45}
+  .dr-body{padding:8px 20px 20px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,238,214,.22) transparent}
+  .dr-body::-webkit-scrollbar{width:5px}
+  .dr-body::-webkit-scrollbar-thumb{background:rgba(255,238,214,.2);border-radius:4px}
+  .curious-item{border-bottom:1px solid var(--line-soft);padding:0}
+  .curious-item summary{list-style:none;cursor:pointer;padding:13px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:var(--serif);font-size:20px;color:var(--ivory);line-height:1.15}
+  .curious-item summary::-webkit-details-marker{display:none}
+  .curious-item summary .plus{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;color:var(--gold);font-family:var(--sans);font-size:14px;line-height:1;transition:transform .3s}
+  .curious-item[open] summary .plus{transform:rotate(45deg)}
+  .curious-item .ci-body{padding:0 0 14px;font-size:12.5px;line-height:1.62;color:var(--ivory-dim)}
+  .curious-item .ci-body p{margin:0 0 8px}
+  .curious-item .ci-body p:last-child{margin-bottom:0}
+  .curious-item .ci-body b{color:var(--ivory);font-weight:500}
+  .curious-item .ci-body .term{color:var(--gold-bright);font-weight:500}
+  .curious-item .ci-body .math{display:inline-block;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);border:1px solid var(--line-soft);border-radius:7px;padding:2px 7px;color:var(--ivory);font-size:11.5px}
+  .curious-item .ci-body ul{margin:4px 0 8px;padding-left:17px}
+  .curious-item .ci-body li{margin:4px 0}
+  .glossary{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .glossary span{font-size:10.5px;padding:5px 9px;border-radius:999px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);color:var(--ivory-dim)}
+  .dr-foot{padding:11px 20px 13px;border-top:1px solid var(--line-soft);font-size:10.5px;line-height:1.5;color:var(--ivory-faint);flex:none;background:rgba(0,0,0,.15)}
+
+  /* ---------- toast ---------- */
+  #toast{position:absolute;left:50%;top:96px;transform:translate(-50%,-8px);z-index:18;padding:9px 16px;border-radius:999px;background:rgba(6,11,23,.82);border:1px solid rgba(255,222,168,.3);
+    backdrop-filter:blur(16px);font-family:var(--serif);font-style:italic;font-size:19px;color:var(--ivory);opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;white-space:nowrap;box-shadow:0 14px 40px rgba(0,0,0,.4)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1380px){
+    .rail-item .name{display:none}
+    .rail-item.active .name{display:inline}
+    .chapter-rail{top:25px}
+    .brand h1{font-size:28px}
+  }
+  @media (max-width:1180px){
+    .topbar{padding:18px 20px 0}
+    .ghost{padding:9px 11px;font-size:10.5px}
+    .ghost .lbl-long{display:none}
+    .keys-hint{display:none}
+    .explore-panel{width:352px;right:18px}
+    .drawer{right:18px}
+    .caption-card{bottom:84px}
+  }
+  @media (max-width:900px){
+    .brand p{display:none}
+    .brand h1{font-size:24px}
+    .brand-mark{width:38px;height:38px}
+    .brand-mark svg{width:25px;height:25px}
+    .chapter-rail{top:66px;max-width:calc(100vw - 28px);overflow-x:auto;scrollbar-width:none}
+    .chapter-rail::-webkit-scrollbar{display:none}
+    #curiousBtn{width:38px;padding:0;justify-content:center}
+    #curiousBtn .lbl{display:none}
+    .sky-question{top:112px}
+    body.mode-explore .sky-question{opacity:0 !important}
+    .compare-card{top:108px;padding:11px 13px 10px}
+    .compare-grid > div{padding:7px 6px;font-size:11.5px}
+    .compare-grid > div.lbl{font-size:10.5px;padding-left:9px}
+    .compare-grid .big{font-size:22px}
+    .explore-panel{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:52vh;border-radius:20px}
+    body.mode-explore .dock{display:none}
+    .stage-label{font-size:16px;padding:5px 10px 6px 9px;gap:6px}
+    .caption-card{bottom:76px;padding:13px 17px 12px;width:calc(100vw - 20px)}
+    .caption-card blockquote{font-size:22px;margin:6px 0 9px}
+    .dock{bottom:14px}
+    .dock .dock-label{display:none}
+    .answer-big{top:24%}
+    .gate-info{bottom:82px}
+  }
+  @media (max-width:600px){
+    .topbar{padding:14px 14px 0}
+    .brand h1{font-size:21px}
+    .brand-mark{width:34px;height:34px}
+    .top-actions{gap:5px}
+    .ghost.accent{padding:9px 11px;font-size:10.5px}
+    .chapter-rail{top:58px}
+    .sky-question{top:104px}
+    .sky-question p{font-size:24px}
+    .caption-card blockquote{font-size:20px}
+    .dock button{width:36px;height:36px}
+    .dock .play-btn{width:42px;height:42px}
+    .compare-card{top:100px}
+    .compare-card .cmp-fine{font-size:9.5px}
+    .exp-head h2{font-size:23px}
+    .exp-head p{display:none}
+    .exp-tabs{grid-template-columns:repeat(7,1fr);padding:8px 8px 6px;gap:3px}
+    .exp-tab{padding:6px 1px 5px;min-height:42px;border-radius:9px}
+    .exp-tab .tn{font-size:8px}
+    .exp-tab .tl{font-size:8.5px;letter-spacing:0}
+    .exp-body{padding:2px 14px 10px}
+    .journey-tag{font-size:16px;padding:6px 11px 6px 9px}
+    .stage-label{font-size:14px;padding:4px 8px 5px 7px;gap:5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s !important;transition-duration:.15s !important}
+  }
+</style>
+</head>
+<body class="mode-guided">
+<canvas id="gl" tabindex="0" aria-label="Inside the Loop — interactive 3D clockwork world"></canvas>
+
+<div id="preloader">
+  <div class="pre-mark">
+    <svg viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="36" stroke="rgba(255,220,160,.22)" stroke-width="1.5"/><circle cx="48" cy="48" r="36" stroke="#e8bd7a" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="168 58"/><circle cx="48" cy="48" r="27" stroke="rgba(160,225,255,.35)" stroke-width="1.2" stroke-dasharray="4 7"/></svg>
+    <div class="orb"></div>
+  </div>
+  <h1>Inside the <em>Loop</em></h1>
+  <div class="pre-sub">How AI Thinks Twice</div>
+  <div class="pre-line"></div>
+  <div class="pre-status" id="preloadStatus">Winding the clockwork…</div>
+</div>
+
+<div id="restoreUiHint">Press <b>H</b> to bring the controls back</div>
+
+<div id="ui">
+  <!-- top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="rgba(255,220,160,.28)" stroke-width="2"/><path d="M32 10a22 22 0 1 1-19.2 11.4" stroke="#e8bd7a" stroke-width="3" stroke-linecap="round"/><path d="M9.5 17.5l3.3 6.4 6.4-3.1" stroke="#e8bd7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="6.5" fill="url(#bg1)"/><defs><radialGradient id="bg1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(29.5 29) rotate(48) scale(9)"><stop stop-color="#fff"/><stop offset=".5" stop-color="#9fe8ff"/><stop offset="1" stop-color="#3687dd"/></radialGradient></defs></svg>
+      </div>
+      <div>
+        <h1>Inside the <em>Loop</em></h1>
+        <p>How AI thinks twice</p>
+      </div>
+    </div>
+
+    <nav class="chapter-rail" id="chapterRail" aria-label="Chapters">
+      <button class="rail-item" data-chapter="0"><span class="num">1</span><span class="name">Question</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="1"><span class="num">2</span><span class="name">Straight line</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="2"><span class="num">3</span><span class="name">Reuse</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="3"><span class="num">4</span><span class="name">Three loops</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="4"><span class="num">5</span><span class="name">Clues</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="5"><span class="num">6</span><span class="name">Clever?</span><span class="rail-fill"></span></button>
+      <button class="rail-item" data-chapter="6"><span class="num">7</span><span class="name">The answer</span><span class="rail-fill"></span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button id="curiousBtn" class="ghost" aria-label="Open For curious minds" title="The real ideas behind the picture">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8L19 21l-.8-2.4-2-.8 2-.8L19 15z"/></svg>
+        <span class="lbl">For curious minds</span>
+      </button>
+      <button id="exploreBtn" class="ghost accent" aria-label="Explore freely" title="Explore the factory freely at any time">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v6H4zM14 11h6v6h-6z"/><path d="M16 4l3 3-3 3M8 14v3h5"/></svg>
+        <span class="lbl">Explore freely</span>
+      </button>
+      <button id="hideBtn" class="icon-btn" aria-label="Hide interface" title="Hide interface (H)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 6.2A10.8 10.8 0 0112 6c5.2 0 9 4.3 10 6-.4.8-1.5 2.4-3.2 3.8M6.3 7.6C4.3 9 3 10.9 2 12c1 1.7 4.8 6 10 6 1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- sky question -->
+  <div class="sky-question" id="skyQuestion" aria-live="polite">
+    <span class="q-mark">“</span>
+    <p id="skyQuestionText">A bat is hanging upside down inside a cave.<br>What kind of bat is it?</p>
+    <div class="q-rule"></div>
+  </div>
+
+  <!-- chapter 6 comparison table -->
+  <section class="compare-card" id="compareCard" aria-label="Longer model compared with Inkling 2 Mini">
+    <div class="cmp-kicker">Two ways to reach 48 station visits</div>
+    <div class="compare-grid">
+      <div class="head lbl"></div><div class="head">Longer model</div><div class="head ink">Inkling 2 Mini</div>
+      <div class="lbl">Different stations</div><div><span class="big">48</span></div><div class="ink"><span class="big">24</span></div>
+      <div class="lbl">Total station visits</div><div><span class="big">48</span></div><div class="ink"><span class="big">48</span></div>
+      <div class="lbl">Middle section reused</div><div class="no">No</div><div class="ink yes">Yes &nbsp;·&nbsp; 12 × 3</div>
+    </div>
+    <p class="cmp-fine"><b>What this shows:</b> architectural reuse only. It does <b>not</b> prove the two models have identical intelligence, speed, memory usage or performance.</p>
+  </section>
+
+  <!-- 3D-anchored journey indicator -->
+  <div class="journey-tag" id="journeyTag"><span class="tag-dot"></span><span id="journeyTagText">First journey</span></div>
+
+  <!-- floating stage labels for the two meanings -->
+  <div class="stage-label" id="stageLabelL"><span class="sl-dot"></span><span id="stageLabelLText">A living bat</span></div>
+  <div class="stage-label" id="stageLabelR"><span class="sl-dot"></span><span id="stageLabelRText">A wooden baseball bat</span></div>
+
+  <!-- big decoding answer -->
+  <div class="answer-big" id="answerBig">
+    <div class="ans-eyebrow">The answer</div>
+    <div class="ans-text" id="answerBigText">A flying animal.</div>
+    <div class="ans-rule"></div>
+  </div>
+
+  <!-- gate hover tooltip + focus card -->
+  <div id="gateHover"></div>
+  <div class="gate-info" id="gateInfo" role="dialog" aria-label="Gate close-up">
+    <div class="gi-top">
+      <div class="gi-eyebrow" id="gateInfoEyebrow">Looking closer · slow motion</div>
+      <button class="gi-close" id="gateCloseBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Back</button>
+    </div>
+    <h3 id="gateInfoTitle">Gate 3 — open a little</h3>
+    <p id="gateInfoText">Only a small share of the golden clues passes through.</p>
+    <div class="gi-fine">Six example gates are shown; the real <b>mixing amounts are learned per layer</b>. The notebook and gates are a visual metaphor for learned message passing — the AI does not literally write notes or think in words.</div>
+  </div>
+
+  <!-- caption card -->
+  <section class="caption-card" id="captionCard" aria-live="polite">
+    <div class="eyebrow"><span id="capChapter">Chapter 1</span><span class="dot"></span><span id="capTitle">A Simple Question</span></div>
+    <div class="cap-text-wrap"><blockquote id="captionText">A bat is hanging upside down inside a cave. What kind of bat is it?</blockquote></div>
+    <div id="endActions">
+      <button class="end-btn primary" id="endExploreBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6v6H4zM14 11h6v6h-6z"/></svg>Explore freely</button>
+      <button class="end-btn" id="endReplayBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>Watch again</button>
+    </div>
+    <div class="cap-progress"><div class="bar" id="capProgressBar"></div></div>
+  </section>
+
+  <!-- dock -->
+  <div class="dock" id="dock" role="toolbar" aria-label="Playback controls">
+    <button id="prevBtn" aria-label="Previous chapter" title="Previous chapter (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M19 6l-9 6 9 6V6z"/></svg></button>
+    <button id="playBtn" class="play-btn" aria-label="Pause" title="Pause (Space)"><svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/></svg></button>
+    <button id="nextBtn" aria-label="Next chapter" title="Next chapter (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M5 6l9 6-9 6V6z"/></svg></button>
+    <button id="replayBtn" aria-label="Replay chapter" title="Replay chapter (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></button>
+    <div class="dock-divider chapter-div"></div>
+    <span class="dock-label" id="chapterCounter">Chapter 1 of 7</span>
+    <div class="dock-divider"></div>
+    <button id="musicBtn" class="music-btn armed" aria-label="Start background music" aria-pressed="false" title="Start background music (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="mb b1" x="3.6" y="9.6" width="3.4" height="9.2" rx="1.7"/><rect class="mb b2" x="10.3" y="4.6" width="3.4" height="14.8" rx="1.7"/><rect class="mb b3" x="17" y="8" width="3.4" height="9" rx="1.7"/></svg><span class="music-dot"></span></button>
+    <button id="fsBtn" aria-label="Fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+
+  <!-- keyboard hints -->
+  <div class="keys-hint" aria-hidden="true">
+    <div class="row"><kbd>Space</kbd><span>Pause / play</span></div>
+    <div class="row"><kbd>←</kbd><kbd>→</kbd><span>Chapters</span></div>
+    <div class="row"><kbd>E</kbd><span>Explore freely</span><kbd>H</kbd><span>Hide UI</span></div>
+    <div class="row"><kbd>M</kbd><span>Music on / off</span></div>
+  </div>
+
+  <!-- free exploration panel -->
+  <aside class="explore-panel" id="explorePanel" aria-label="Free exploration experiments">
+    <div class="exp-head">
+      <div class="exp-top">
+        <div>
+          <div class="exp-kicker">Free exploration</div>
+          <h2>Take the workshop <em>apart.</em></h2>
+        </div>
+        <button class="exp-close" id="expCloseBtn" aria-label="Back to guided story" title="Back to guided story"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p>Change the machine, follow the light, and see what stays the same.</p>
+    </div>
+    <div class="exp-tabs" role="tablist" aria-label="Experiments">
+      <button class="exp-tab active" data-exp="1" role="tab"><span class="tn">01</span><span class="tl">Loops</span></button>
+      <button class="exp-tab" data-exp="2" role="tab"><span class="tn">02</span><span class="tl">Follow</span></button>
+      <button class="exp-tab" data-exp="3" role="tab"><span class="tn">03</span><span class="tl">Straighten</span></button>
+      <button class="exp-tab" data-exp="4" role="tab"><span class="tn">04</span><span class="tl">Clues</span></button>
+      <button class="exp-tab" data-exp="5" role="tab"><span class="tn">05</span><span class="tl">Questions</span></button>
+      <button class="exp-tab" data-exp="6" role="tab"><span class="tn">06</span><span class="tl">X-ray</span></button>
+      <button class="exp-tab" data-exp="7" role="tab"><span class="tn">07</span><span class="tl">Slow-mo</span></button>
+    </div>
+    <div class="exp-body" id="expBody">
+      <!-- 1 loops -->
+      <div class="exp-pane active" data-pane="1">
+        <h3>Change the number of journeys</h3>
+        <p class="lead">Send the sphere around the same twelve middle workshops a different number of times. The workshops never change — only how often they are used.</p>
+        <div class="seg loops" id="loopSeg">
+          <button data-loops="1">1</button><button data-loops="2">2</button><button data-loops="3" class="active">3</button><button data-loops="4">4</button><button data-loops="5">5</button>
+        </div>
+        <div class="badge standard" id="loopBadge"><span class="bdot"></span><span id="loopBadgeText">Standard Inkling 2 Mini · 3 journeys</span></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="sv">24</div><div class="sl">Distinct workshops</div></div>
+          <div class="stat-box"><div class="sv" id="loopMidVisits">36</div><div class="sl">Middle visits</div></div>
+          <div class="stat-box"><div class="sv" id="loopTotalVisits">48</div><div class="sl">Total station visits</div></div>
+        </div>
+        <div class="formula" id="loopFormula">6 entrances + (12 × 3) + 6 exits = 48</div>
+        <p class="fine-note" id="loopNote"><b>Three journeys is the standard Inkling 2 Mini configuration.</b> Other counts are illustrative experiments. More journeys mean more processing — not a guaranteed better answer, and no accuracy numbers are implied.</p>
+      </div>
+      <!-- 2 follow -->
+      <div class="exp-pane" data-pane="2">
+        <h3>Follow the information</h3>
+        <p class="lead">Ride along with one information sphere through the whole model — through the gateway, around every journey, and out to the decoder.</p>
+        <div class="exp-label">Camera style</div>
+        <div class="seg" id="followSeg">
+          <button data-follow="cinematic" class="active">Cinematic</button><button data-follow="first">First-person</button><button data-follow="overhead">Overhead</button>
+        </div>
+        <button class="exp-btn primary" id="followToggle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l12 7.5-12 7.5z"/></svg><span id="followToggleText">Start the ride</span></button>
+        <div class="readout" id="followDesc"><b>Cinematic</b> — a smooth chase camera just behind and beside the sphere, like a theme-park ride.</div>
+        <p class="fine-note">The sphere simplifies what is really a stream of numbers and computations. The ride follows one trip through the model, not a recording of its internal thoughts.</p>
+      </div>
+      <!-- 3 straighten -->
+      <div class="exp-pane" data-pane="3">
+        <h3>Remove the loop</h3>
+        <p class="lead">What if the circular railway unfolded into a straight line? Watch the same twelve middle workshops physically rearrange themselves.</p>
+        <button class="exp-btn primary" id="morphBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 12l3-3M4 12l3 3M20 12l-3-3M20 12l-3 3"/></svg><span id="morphBtnText">Remove the loop</span></button>
+        <div class="readout" id="morphReadout"><b class="hl">Looped:</b> 12 middle workshops × 3 journeys = <b>36</b> middle visits.<br><span style="opacity:.75">Total: 6 + 36 + 6 = 48 station visits.</span></div>
+        <p class="fine-note" id="morphNote">Removing the loop leaves <b>24 distinct workshops</b>, but they are visited only <b>24 times</b> in total. The machinery is the same size — the route is just shorter.</p>
+      </div>
+      <!-- 4 clues -->
+      <div class="exp-pane" data-pane="4">
+        <h3>Previous-journey clues</h3>
+        <p class="lead">On journeys after the first, a smaller golden stream carries useful patterns from the previous journey into the sphere. Toggle it and watch what changes.</p>
+        <div class="switch-row">
+          <div><span class="srl">Golden clue stream</span><span class="srs" id="cluesStateText">On — clues flow between journeys</span></div>
+          <label class="switch"><input type="checkbox" id="cluesToggle" checked><span class="track"></span></label>
+        </div>
+        <p class="readout" id="cluesDesc" style="margin-top:9px"><b>On:</b> invisible helpful patterns — shown as golden light — pass from each journey into the next. Each gate lets a different share through.</p>
+        <div class="btn-row">
+          <button class="exp-btn" id="viewDeckBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v8h14v-8M8 7V4h8v3"/></svg>Courier deck</button>
+          <button class="exp-btn ghosty" id="viewFactoryBtn">Loop factory</button>
+        </div>
+        <p class="fine-note">In the courier deck, <b>click any gate</b> to slow time and watch the golden information flow. This is a simplified visualization of the model's <b>learned message-passing mechanism</b>: the notebook is a metaphor, and the AI does not literally write notes.</p>
+      </div>
+      <!-- 5 questions -->
+      <div class="exp-pane" data-pane="5">
+        <h3>Try different questions</h3>
+        <p class="lead">Words with two meanings are everywhere. Pick a pair and watch the tiny scenes on the floating stage — context tells you which one makes sense.</p>
+        <div class="q-chips" id="questionChips">
+          <button class="q-chip" data-q="mouse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c0-4 2.8-7 6.5-7 3.2 0 4.5 2.4 4.5 5 0 2.7-2.2 5-5.2 5H8"/><path d="M15 10c2.4 0 4 1.5 4 3.8 0 1.7-.8 3.2-2 4.2"/><circle cx="10.5" cy="12.5" r=".7" fill="currentColor"/><circle cx="16" cy="7.5" r="2.1"/></svg>Mouse</button>
+          <button class="q-chip" data-q="bank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5M5 10v7M9 10v7M15 10v7M19 10v7M3 20h18M12 6v1"/></svg>Bank</button>
+          <button class="q-chip" data-q="crane"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h7M7.5 20V5h10M17.5 5l2.5 3h-5l2.5-3zM14 5v2.5M7.5 5L5 8"/><path d="M16 8v5M14.5 13h3v2h-3z"/></svg>Crane</button>
+          <button class="q-chip" data-q="ring"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5"/><path d="M9.5 9.5L12 5l2.5 4.5M12 5l-2 2.5M12 5l2 2.5"/></svg>Ring</button>
+        </div>
+        <div class="q-question">
+          <div class="qq-text" id="expQuestionText">“A mouse ran across the desk. Which kind of mouse is it?”</div>
+          <div class="qq-small" id="expQuestionExplain">A furry animal? Or the gadget that moves your cursor? The same word paints two completely different pictures — the surrounding clues decide which meaning fits.</div>
+        </div>
+        <button class="exp-btn ghosty" id="questionFactoryBtn" style="margin-top:9px">Back to the loop factory</button>
+      </div>
+      <!-- 6 xray -->
+      <div class="exp-pane" data-pane="6">
+        <h3>X-ray mode</h3>
+        <p class="lead">Make the factory transparent. The outer shells turn to glass and the flow of information lights up.</p>
+        <div class="switch-row">
+          <div><span class="srl">X-ray vision</span><span class="srs" id="xrayStateText">Off — solid clockwork</span></div>
+          <label class="switch"><input type="checkbox" id="xrayToggle"><span class="track"></span></label>
+        </div>
+        <p class="readout" id="xrayDesc"><b>Hidden in plain sight:</b> the brass shells hide the inner machinery. Switch X-ray on to reveal the glowing spokes from the observatory to all twelve middle workshops, plus three coloured halos tracing the journeys.</p>
+        <p class="fine-note">The spokes and halos are a teaching overlay, not a literal wiring diagram. They show which workshops take part in each journey and how information circles back through the same parts.</p>
+      </div>
+      <!-- 7 slow-mo -->
+      <div class="exp-pane" data-pane="7">
+        <h3>Slow motion &amp; stepping</h3>
+        <p class="lead">Slow the clockwork down, pause it, or move the sphere forward exactly one station at a time.</p>
+        <div class="exp-label">Animation speed</div>
+        <div class="seg" id="speedSeg">
+          <button data-speed="1" class="active">1×</button><button data-speed="0.5">½×</button><button data-speed="0.25">¼×</button>
+        </div>
+        <div class="btn-row" style="grid-template-columns:1fr 1fr">
+          <button class="exp-btn" id="slowPauseBtn">Pause</button>
+          <button class="exp-btn ghosty" id="stepBtn">Next station →</button>
+        </div>
+        <div class="readout" id="slowReadout"><b>Next stop:</b> <span class="hl">—</span></div>
+        <p class="fine-note">Slowing the animation only changes how fast you watch. Stepping moves the sphere to the next workshop event and lights it up, so you can inspect one stop at a time.</p>
+      </div>
+    </div>
+    <div class="exp-foot">
+      <div class="st"><span class="stdot"></span><span>Sphere: <b id="statusStation">—</b></span></div>
+      <div class="st"><span class="stdot gold"></span><span>Journeys: <b id="statusLoops">3</b></span></div>
+      <div class="st"><span>Middle reuse: <b id="statusReuse">Yes</b></span></div>
+    </div>
+  </aside>
+
+  <!-- for curious minds drawer -->
+  <aside class="drawer" id="curious" aria-label="For curious minds — technical notes">
+    <div class="dr-head">
+      <div>
+        <div class="dr-kicker">Optional · deeper waters</div>
+        <h2>For <em>curious minds</em></h2>
+        <p class="dr-sub">The real ideas and exact terms behind the picture. The story works without any of this.</p>
+      </div>
+      <button class="exp-close" id="curiousCloseBtn" aria-label="Close For curious minds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="dr-body">
+      <details class="curious-item" open>
+        <summary>The architecture in one breath<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <p><b>Inkling 2 Mini</b>, as this exhibit explains it, has <b>24 distinct decoder layers</b>:</p>
+          <ul>
+            <li><b>6 initial layers</b> — used once.</li>
+            <li><b>12 middle layers</b> — reused for <b>three</b> journeys.</li>
+            <li><b>6 final layers</b> — used once.</li>
+          </ul>
+          <p>That is <span class="math">6 + (12 × 3) + 6 = 48 layer applications</span> from only 24 different layers. A “layer application” is one pass through one layer's machinery.</p>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>What is a “layer”?<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <p>A <span class="term">decoder layer</span> is a block of learned mathematical operations. It takes a rich list of numbers — a <span class="term">hidden state</span> or representation — and transforms it into a new list of numbers. The whole question and everything generated so far are represented this way; there are no little words floating inside.</p>
+          <p>The sphere, glowing fragments and workshops are pictures of that transformation. The fragments are <b>not</b> recordings of the model's actual internal reasoning.</p>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>How the looping works<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <p>The <b>6 initial layers</b> run once. The <b>12 middle layers</b> then run three times, in order, before the <b>6 final layers</b> run once. All of this happens <b>inside one forward pass, before the model predicts the next piece of output text</b> (the next token).</p>
+          <p>Useful information from earlier journeys is carried into later journeys through <span class="term">learned message passing</span>: the model has learned how much information from a previous pass to mix into a later one. The golden notebook and gates are a visual metaphor for this; there is no literal notebook or message in words.</p>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>What is NOT happening<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <ul>
+            <li>It does <b>not</b> generate three complete answers and pick the best one.</li>
+            <li>It does <b>not</b> permanently learn new knowledge during these loops — the learned parameters are reused, not updated by the loops themselves.</li>
+            <li>It is <b>not</b> literally rereading your question each time. The input has already been turned into numerical representations.</li>
+            <li>More loops do <b>not</b> guarantee a better answer.</li>
+            <li>Reusing parameters does <b>not</b> make computation free: traveling through the middle layers again still takes time and work.</li>
+            <li>No loop is assigned a fixed human-style job such as “the meaning loop” or “the grammar loop”; the processing is distributed and learned.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>One, two, three, four, five journeys?<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <p>Three journeys through the middle layers is the standard Inkling 2 Mini configuration shown in this exhibit. The 1, 2, 4 and 5 journey options in Free Exploration are <b>illustrative experiments</b> that show how reuse changes the number of applications: <span class="math">12 + 12 × journeys</span> total station visits.</p>
+          <p>They are not claims about accuracy, and no measured performance numbers are implied. The original scientific claim is narrower: a model can reach a given depth of computation with fewer distinct layers by applying some layers more than once.</p>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>48 versus 24: what the comparison means<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <p>The longer factory has <b>48 different stations</b>, each used once: 48 distinct layers and 48 layer applications. Inkling 2 Mini has <b>24 distinct layers</b>, with 12 middle layers used three times: also 48 layer applications in total.</p>
+          <p>This illustrates <b>architectural reuse</b> — parameter sharing. It does <b>not</b> prove that such models have identical intelligence, speed, memory usage or performance. Real costs depend on implementation, hardware, batch size, memory movement and many other details.</p>
+        </div>
+      </details>
+      <details class="curious-item">
+        <summary>Small glossary<span class="plus">+</span></summary>
+        <div class="ci-body">
+          <div class="glossary"><span>decoder layer</span><span>layer application</span><span>hidden state</span><span>parameter sharing</span><span>learned message passing</span><span>gating</span><span>next-token prediction</span><span>forward pass</span></div>
+        </div>
+      </details>
+    </div>
+    <div class="dr-foot">A metaphor can make an idea visible without being a literal picture. When the picture and the precise claim disagree, trust the precise claim.</div>
+  </aside>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three.module.js",
+    "three/addons/": "./addons/"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
