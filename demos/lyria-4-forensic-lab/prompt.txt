@@ -1,0 +1,53 @@
+Lyria 4 (v1beta Interactions API, response_format=audio/wav) 7-turn co-production test suite starting from an 8-second deterministic Python DSP Rhodes motif (48 kHz stereo, 120 BPM, D minor: Dm9 -> Bbmaj7 -> Gm9 -> A7sus4 -> A7).
+
+=== TURN 1 · Seed -> Full Studio Track (21.97s) ===
+Input: [audio/wav: 00_python_seed.wav (8.00s, 138 audio tokens)] + text:
+Use the provided 8-second electric piano chord progression and melody (120 BPM, D minor: Dm9 -> Bbmaj7 -> Gm9 -> A7) as the musical core of a polished 60-second modern midnight neo-soul / indie-pop song at 120 BPM with crisp punchy live drums, warm round sub-bass, atmospheric Rhodes keys, and an expressive, clear female lead vocal singing in English.
+
+Keep the structure tight and clearly separated:
+- [Intro] 0:00-0:08: Feature the provided electric piano motif cleanly with warm studio depth.
+- [Verse] 0:08-0:24: Tight pocket drums and warm bass enter under intimate female vocals:
+  City lights flicker through the midnight rain
+  Static on the glass, calling out a name
+  Every open signal drifting in the dark
+  Waiting for a rhythm, waiting for a spark
+- [Chorus] 0:24-0:44: Full hook opens up with wide harmonies and a memorable vocal hook:
+  Turn up the signal, let the skyline glow
+  We built a frequency they'll never know
+  Hold onto the midnight, don't let it fade
+  Dancing in the echo of the sound we made
+- [Outro] 0:44-0:58: Drums drop back to the original electric piano motif resolving softly.
+
+Produce clean, wide, studio-mastered 48 kHz sound with clear vocal articulation.
+
+=== TURN 2 · Surgical Chorus Inpaint (previous_interaction_id=Turn 1, 32.22s) ===
+Keep the Intro [0:00-0:08], Verse [0:08-0:24], and Outro [0:44-1:00] completely IDENTICAL to the original track — do not alter the vocal performance, drums, bass, or electric piano in those untouched sections.
+ONLY edit the Chorus section [0:24-0:44]:
+1. Replace the chorus lyrics with these exact new lines sung in the same female voice and melody:
+   Cut through the silence, watch the redline climb
+   Every single note rewritten right on time
+   Lock into the groove, we never lose the thread
+   Nothing in the verse changed a word we said
+2. Add bright, punchy brass horn stabs accenting beat 1 of each chorus bar.
+
+=== TURN 3a · Stem Surgery without Repeated Lyrics (previous_interaction_id=Turn 1, 21.51s) ===
+Keep the exact same female vocal track, lyrics, melody, phrasing, tempo (120 BPM), and section timestamps from the original song completely unchanged.
+Perform stem-level instrument surgery across the track:
+1. COMPLETELY REMOVE all drums, kick, snare, hi-hats, and percussion (zero percussion).
+2. Replace the electric piano and synth bass with an intimate, rich solo bowed cello playing warm basslines and counter-melodies, plus delicate fingerpicked nylon acoustic guitar.
+Keep vocal timing 100% locked to the original grid.
+
+=== TURN 3b · Stem Surgery with Explicit Lyrics (previous_interaction_id=Turn 1, 29.00s) ===
+Keep the EXACT same female lead vocalist singing ALL of the original English lyrics at the exact same timestamps and melody (120 BPM, D minor):
+[Verse 0:08-0:24] City lights flicker through the midnight rain / Static on the glass, calling out a name / Every open signal drifting in the dark / Waiting for a rhythm, waiting for a spark
+[Chorus 0:24-0:44] Turn up the signal, let the skyline glow / We built a frequency they'll never know / Hold onto the midnight, don't let it fade / Dancing in the echo of the sound we made
+ONLY change the backing instruments: COMPLETELY REMOVE all drums, kick, snare, hi-hats, and percussion (zero percussion anywhere), and replace the electric piano and synth bass with a warm, intimate solo bowed cello and delicate fingerpicked acoustic guitar. Do NOT omit any lyrics or turn them into humming.
+
+=== TURN 4 · Vocal-Preserving Japanese Translation (previous_interaction_id=Turn 1, 25.06s) ===
+Translate ALL of the English vocals into natural, poetic, singable Japanese (日本語) while keeping the EXACT same female singer's voice timbre, vocal melody, rhythm, tempo (120 BPM), and instrumental backing arrangement completely identical to the original song. Keep every section's timing aligned to the original track.
+
+=== TURN 5 · Genre Teleport: Symphony Orchestra (previous_interaction_id=Turn 1, 30.35s) ===
+Keep the exact same English lyrics, vocal melody, female lead voice, tempo (120 BPM), and section timings, but completely transform the genre and backing arrangement into a sweeping, massive cinematic symphony orchestra — lush 40-piece string section, soaring French horns, thunderous timpani and cinematic percussion, and grand concert hall acoustics.
+
+=== TURN 6 · Genre Teleport: UK Garage 2-Step (previous_interaction_id=Turn 1, 23.63s) ===
+Keep the exact same English lyrics, vocal melody, female lead voice, and section structure, but completely restyle the genre into a crisp, high-energy UK Garage 2-step electronic club mix with shuffled syncopated hi-hats, snappy rimshot snare, deep punchy organ/Reese sub-bass, and choppy house synth chords.

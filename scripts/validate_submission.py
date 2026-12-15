@@ -45,6 +45,10 @@ ALLOWED_APP_EXTS = {
     ".png",
     ".jpg",
     ".jpeg",
+    ".mp3",
+    ".m4a",
+    ".ogg",
+    ".wav",
 }
 TEXT_EXTS = {".html", ".css", ".js", ".mjs", ".glsl", ".vert", ".frag", ".svg", ".json", ".txt", ".md"}
 

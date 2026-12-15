@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lyria 4 Forensic Studio Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23ff8a3d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- Top Studio Hardware Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="led" id="statusLed"></span>
+        <span class="brand-title">LYRIA 4 // FORENSIC STUDIO LAB</span>
+        <span class="pill-spec">v1beta · 48 kHz WAV → interactive stems</span>
+      </div>
+      <div class="top-stats">
+        <span class="stat-chip">7 API CALLS</span>
+        <span class="stat-chip">AVG 26.2s / 60s</span>
+        <span class="stat-chip accent">$0.70 TOTAL</span>
+      </div>
+    </header>
+
+    <!-- Primary Interactive Deck -->
+    <main class="workspace">
+      <!-- Track Switcher Matrix (Instant Synchronized A/B Switching) -->
+      <section class="deck-panel">
+        <div class="section-head">
+          <div class="head-left">
+            <span class="eyebrow">SYNCHRONIZED MULTI-TRACK MATRIX</span>
+            <span class="hint">Click any turn (or press <code>1–6</code>, <code>D</code>, <code>G</code>, <code>0</code>) to crossfade live on the exact beat</span>
+          </div>
+          <div class="transport">
+            <button class="btn-play" id="btnPlay" type="button">
+              <span id="playIcon">▶</span>
+              <span id="playLabel">PLAY</span>
+            </button>
+            <span class="time-readout" id="timeReadout">00:00.0 / 01:00.0</span>
+            <label class="vol-wrap" title="Master volume">
+              <span class="vol-lbl">VOL</span>
+              <input id="volSlider" type="range" min="0" max="1" step="0.01" value="0.88" />
+            </label>
+          </div>
+        </div>
+
+        <div class="track-grid" id="trackGrid"></div>
+
+        <!-- Quick Jump Presets -->
+        <div class="presets-bar">
+          <span class="preset-lbl">QUICK TESTS:</span>
+          <button class="preset-btn amber" data-preset="seam" type="button">▶ 0:24.2 Edit Seam</button>
+          <button class="preset-btn coral" data-preset="residual" type="button">⚡ Solo |T2−T1| PCM Diff</button>
+          <button class="preset-btn gold" data-preset="cello" type="button">▶ Strip Drums → Cello</button>
+          <button class="preset-btn cyan" data-preset="japanese" type="button">▶ EN → 日本語 Chorus</button>
+          <button class="preset-btn cyan" data-preset="ukg" type="button">▶ UK Garage 2-Step</button>
+          <button class="preset-btn emerald" data-preset="seed" type="button">▶ 8s Python Seed</button>
+        </div>
+      </section>
+
+      <!-- Interactive Canvas Stage (3 Forensic Views) -->
+      <section class="scope-panel">
+        <div class="scope-tabs">
+          <div class="tab-group" role="tablist">
+            <button class="tab-btn active" data-view="diff" role="tab" type="button">01 · Acoustic Diff &amp; Scrub Scope</button>
+            <button class="tab-btn" data-view="seed" role="tab" type="button">02 · 8s Python Seed Piano Roll</button>
+            <button class="tab-btn" data-view="fft" role="tab" type="button">03 · 0–24 kHz Welch FFT Audit</button>
+          </div>
+          <div class="scope-meta" id="scopeMeta">
+            chunk_mask: <span class="c-emerald">COPY 0:00–0:24.2</span> · <span class="c-amber">EDIT 0:24.2–0:44.0</span> · <span class="c-emerald">COPY 0:44–1:00</span> · <strong>r = 0.9967</strong>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="mainCanvas" width="1280" height="330"></canvas>
+          <div class="fft-tooltip" id="fftTooltip" hidden></div>
+        </div>
+
+        <!-- Live Synced Lyric & Real-Time Spectrum Strip -->
+        <div class="live-strip">
+          <div class="lyric-display">
+            <div class="lyric-line" id="lyricLine">Select a track and press Play (Space) — click anywhere on the waveform to scrub</div>
+            <div class="lyric-sub" id="lyricSub">Untouched Turn 2 spans lock at 0.000 ms lag (r = 0.9967, +21.8 dB gain-matched SNR)</div>
+          </div>
+          <canvas id="eqCanvas" width="380" height="54"></canvas>
+        </div>
+      </section>
+
+      <!-- Bottom Split: Raw Blueprint + Prompt & Honest Audit Inspector -->
+      <section class="inspector-grid">
+        <article class="card">
+          <div class="card-head">
+            <span class="eyebrow">RAW LYRIA 4 OUTPUT // SONG BLUEPRINT &amp; CHUNK MASK</span>
+            <span class="verdict-pill" id="verdictPill">PASS</span>
+          </div>
+          <pre class="code-box" id="blueprintBox">Loading forensic telemetry…</pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <span class="eyebrow">PROMPT SENT &amp; INDEPENDENT LISTENING QA</span>
+            <span class="metric-pill" id="metricPill">87.9% seed match</span>
+          </div>
+          <div class="inspector-section">
+            <div class="sub-lbl">API PROMPT / METHOD</div>
+            <p class="prose-box" id="promptBox"></p>
+          </div>
+          <div class="inspector-section">
+            <div class="sub-lbl">INDEPENDENT MULTIMODAL AUDIO QA VERDICT</div>
+            <p class="qa-box" id="qaBox"></p>
+          </div>
+          <div class="mini-metrics">
+            <div class="mini-stat">
+              <span class="ms-k">TURN LATENCY</span>
+              <span class="ms-v" id="statLat">21.97s</span>
+            </div>
+            <div class="mini-stat">
+              <span class="ms-k">API COST</span>
+              <span class="ms-v" id="statCost">$0.10</span>
+            </div>
+            <div class="mini-stat">
+              <span class="ms-k">ORIGINAL FORMAT</span>
+              <span class="ms-v">48 kHz WAV</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

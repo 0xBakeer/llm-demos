@@ -63,6 +63,9 @@ def fmt_kb(num_bytes: int) -> str:
     return f"{num_bytes / 1024.0:.1f} KB"
 
 
+TEXT_CODE_EXTS = {".html", ".css", ".js", ".mjs", ".glsl", ".vert", ".frag", ".svg", ".json", ".txt", ".md"}
+
+
 def scan_app_code(app_dir: Path) -> dict[str, Any]:
     files: list[str] = []
     total_lines = 0
@@ -76,10 +79,11 @@ def scan_app_code(app_dir: Path) -> dict[str, Any]:
         files.append(rel)
         data = p.read_bytes()
         total_bytes += len(data)
-        try:
-            total_lines += len(data.decode("utf-8", errors="replace").splitlines())
-        except Exception:
-            pass
+        if p.suffix.lower() in TEXT_CODE_EXTS:
+            try:
+                total_lines += len(data.decode("utf-8", errors="replace").splitlines())
+            except Exception:
+                pass
     return {
         "files_count": len(files),
         "total_lines": total_lines,

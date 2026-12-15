@@ -1,22 +1,23 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 8,
-    "model_count": 2,
+    "demo_count": 9,
+    "model_count": 3,
     "hardware_count": 2,
     "total_tokens_generated": 1857193,
     "total_tokens_output": 468544,
     "total_tokens_reasoning": 1388649,
-    "total_wall_time_s": 29640.0,
+    "total_wall_time_s": 29823.7,
     "total_active_turn_time_s": 28231.0,
     "weighted_avg_pure_tok_s": 73.0,
     "weighted_avg_all_turns_tok_s": 65.8,
-    "total_lines": 277579,
-    "total_files": 101
+    "total_lines": 282682,
+    "total_files": 114
   },
   "facets": {
     "models": [
       "DeepSeek-V4.1-Flash-1214",
+      "Lyria 4",
       "Qwen4-35B-A3B"
     ],
     "quantizations": [
@@ -29,6 +30,7 @@
     ],
     "categories": [
       "Astrophysics",
+      "Audio & Music Lab",
       "Educational 3D",
       "Fluid & Field Simulation",
       "Kinematics & Geometry",
@@ -38,6 +40,7 @@
     ],
     "tags": [
       "Astrophysics",
+      "Audio Forensics",
       "Destruction",
       "Dragons",
       "Education",
@@ -45,6 +48,7 @@
       "GLSL",
       "Geometry",
       "Kinematics",
+      "Lyria 4",
       "Magnetics",
       "Marine life",
       "N-Body",
@@ -1021,6 +1025,72 @@
           "vegetation.js",
           "water.js",
           "world.js"
+        ]
+      }
+    },
+    {
+      "slug": "lyria-4-forensic-lab",
+      "title": "Lyria 4 Forensic Studio Lab",
+      "subtitle": "Interactive multi-track A/B player, PCM residual diff & 48 kHz FFT audit",
+      "summary": "Live-switch across all 7 Lyria 4 co-production turns on the exact beat, solo the true 48 kHz PCM residual diff across the 0:24.2 edit seam, inspect the 8-second Python seed piano roll, and probe the 0-24 kHz Welch FFT spectrum.",
+      "featured": false,
+      "created_at": "2026-12-15",
+      "category": "Audio & Music Lab",
+      "tags": [
+        "Web Audio",
+        "Lyria 4",
+        "Audio Forensics",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "highlights": [
+        "Click any turn (or press 1-6, D, G, 0) to crossfade live on the exact millisecond without stopping playback.",
+        "Press D or click Solo |T2-T1| PCM Residual at 0:21 to hear untouched spans null to -21.8 dB (r = 0.9967, 0.000 ms lag) before exploding into the isolated inpainted chorus at 0:24.2.",
+        "Compare Turn 3a (is_unchanged_lyrics gotcha: -82.2% kick cut, verse words dropped) directly against Turn 3b (explicit lyrics fix: intact vocals over drumless solo cello).",
+        "Hover the 0-24 kHz Welch FFT spectrum to inspect real 16-20 kHz air (-44.7 dB orchestra, -47.1 dB UK garage) and the clean 20.0 kHz mastering low-pass inside the 48 kHz WAVs."
+      ],
+      "model": {
+        "name": "Lyria 4",
+        "deployment": "cloud",
+        "provider": "Google DeepMind",
+        "checkpoint": "lyria-4",
+        "revision": "v1beta Interactions API (2026-12-15)",
+        "quantization": "Cloud API"
+      },
+      "runtime": {
+        "harness": "Direct Gemini Interactions API (v1beta, audio/wav)"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 7,
+        "wall_time_s": 183.74
+      },
+      "code": {
+        "files_count": 13,
+        "total_lines": 5103,
+        "total_bytes": 3925494,
+        "external_dependencies": 0,
+        "files": [
+          "app.js",
+          "audio/00_seed.mp3",
+          "audio/01_base.mp3",
+          "audio/02_diff_residual.mp3",
+          "audio/02_inpaint.mp3",
+          "audio/03a_stem_gotcha.mp3",
+          "audio/03b_stem_cello.mp3",
+          "audio/04_japanese.mp3",
+          "audio/05_orchestra.mp3",
+          "audio/06_ukgarage.mp3",
+          "data.json",
+          "index.html",
+          "style.css"
         ]
       }
     }

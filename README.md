@@ -8,7 +8,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-8 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 277,579 lines of zero-dependency code.
+9 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 282,682 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 5 | - | - | - | 92,114 LOC | [app](demos/inside-the-loop/app/index.html), [meta](demos/inside-the-loop/meta.json), [prompt](demos/inside-the-loop/prompt.txt) |
 | [Pelagic](demos/pelagic/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 9 | - | - | - | 83,040 LOC | [app](demos/pelagic/app/index.html), [meta](demos/pelagic/meta.json), [prompt](demos/pelagic/prompt.txt) |
 | [The Last Dragon](demos/the-last-dragon/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 5 | - | - | - | 87,958 LOC | [app](demos/the-last-dragon/app/index.html), [meta](demos/the-last-dragon/meta.json), [prompt](demos/the-last-dragon/prompt.txt) |
+| [Lyria 4 Forensic Studio Lab](demos/lyria-4-forensic-lab/README.md) | `Lyria 4` | `Cloud API` | Cloud API | 7 | 3m 04s | - | - | 5,103 LOC | [app](demos/lyria-4-forensic-lab/app/index.html), [meta](demos/lyria-4-forensic-lab/meta.json), [prompt](demos/lyria-4-forensic-lab/prompt.txt) |
 
 <!-- CATALOG:END -->
 
