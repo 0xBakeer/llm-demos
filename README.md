@@ -1,6 +1,8 @@
 # LLM demos
 
-Five interactive WebGL2 simulations live in this repository today, built by `Qwen4-35B-A3B` (`NVFP4`) on one NVIDIA DGX Spark, with the layout ready for future local and cloud LLM runs. Every demo opens directly in a browser with zero external libraries or build tools. Each folder keeps the runnable HTML app next to its prompt, token counts, generation speed, and hardware or host details.
+Explore interactive browser demos built by local and cloud models. Each folder contains the runnable app, its prompt, a preview and the available generation data. Serve the repository over HTTP to run all demos, including those that use JavaScript modules.
+
+Use [Compare models](https://demos.0xbakeer.com/#compare) to run two versions of the same prompt independently. You can restart both, copy the shared prompt or open either demo at full size. Copy the comparison URL to share the selected pair. The catalog groups matching prompt files automatically, ignoring line endings and outer whitespace. Check the notes on each run for differences in starting code.
 
 Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X: [@0xBakeer](https://x.com/0xBakeer)
 

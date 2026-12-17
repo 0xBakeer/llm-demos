@@ -352,6 +352,18 @@ def render_updated_root_readme(demos: list[dict[str, Any]], stats: dict[str, Any
     return f"{before}{CATALOG_START}\n\n{block}\n\n{CATALOG_END}{after}"
 
 
+def comparison_groups(demos: list[dict[str, Any]]) -> list[list[str]]:
+    """Compare only shared prompts. Preserve whitespace within the instructions."""
+    groups: dict[str, list[str]] = {}
+    for demo in demos:
+        if demo.get("prompt_file"):
+            path = DEMOS_DIR / demo["slug"] / demo["prompt_file"]
+            prompt = path.read_text(encoding="utf-8").strip()
+            if prompt:
+                groups.setdefault(prompt, []).append(demo["slug"])
+    return [slugs for slugs in groups.values() if len(slugs) > 1]
+
+
 def build(sync_code: bool = False, check_only: bool = False) -> bool:
     demo_dirs = sorted(
         p for p in DEMOS_DIR.iterdir() if p.is_dir() and not p.name.startswith(".")
@@ -449,6 +461,9 @@ def build(sync_code: bool = False, check_only: bool = False) -> bool:
         "facets": facets,
         "demos": demos,
     }
+    groups = comparison_groups(demos)
+    if groups:
+        manifest["comparisons"] = groups
 
     manifest_text = json.dumps(manifest, indent=2) + "\n"
     expected_files: list[tuple[Path, str]] = [(MANIFEST_PATH, manifest_text)]

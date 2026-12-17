@@ -7,6 +7,7 @@
   <meta name="description" content="Interactive zero-dependency HTML and WebGL2 demos built by local and cloud language models, published with full prompts, token counts, generation speeds, quantization, and hardware metadata.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e5a94c' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5a94c'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/compare.css">
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +24,7 @@
       </a>
 
       <nav class="topnav" aria-label="Primary">
+        <a id="compareNav" href="#compare" hidden>Compare</a>
         <a href="#featured">Featured</a>
         <a href="#catalog">Catalog</a>
         <a href="#methodology">Methodology</a>
@@ -56,8 +58,7 @@
         <h1>Interactive HTML demos built by LLMs</h1>
         <p class="hero-lead">
           Each demo runs directly in the browser with zero external libraries or build tools.
-          Every folder includes the runnable app alongside its original prompt, token counts,
-          measured generation speed, and hardware details.
+          Compare runs of the same prompt side by side, or inspect a single build and its recorded metrics.
         </p>
 
         <div id="statsRibbon" class="stats-ribbon" aria-label="Collection summary metrics">
@@ -88,6 +89,16 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <section id="compare" class="container section" aria-labelledby="compareHeading" hidden>
+      <div class="section-head">
+        <div>
+          <h2 id="compareHeading">Compare models</h2>
+          <p class="section-sub">Same prompt, two live demos. Try each one independently or restart them together.</p>
+        </div>
+      </div>
+      <div id="compareList"></div>
     </section>
 
     <section id="featured" class="section featured-section" aria-label="Featured demo">
@@ -170,12 +181,12 @@
           <div class="method-card">
             <h3>How speed and tokens are measured</h3>
             <p>
-              Every number in this catalog comes from raw agent session JSONL logs. Each turn records exact
-              start and finish timestamps along with uncached input, KV prefix cache read, output, and reasoning
-              token counts.
+              Each run shows the measurements available from its session records. Vibe reports a combined
+              output count. Only runs with separate counts show the split between output and reasoning.
+              A dash means the measurement is unavailable.
             </p>
             <p>
-              Two average speeds are reported. Non-shell turn speed divides output plus reasoning tokens by the
+              Speed averages include only measured runs. Non-shell turn speed divides output plus reasoning tokens by the
               duration of turns that ran no local shell commands. All-turns speed includes local shell execution
               and headless Chrome verification runs.
             </p>
@@ -245,6 +256,23 @@
     </div>
   </div>
 
+  <dialog id="comparison" aria-labelledby="pairTitle">
+    <div class="pair-bar">
+      <button type="button" class="btn btn-secondary" id="pairClose" autofocus>← Gallery</button>
+      <strong id="pairTitle"></strong>
+      <button type="button" class="btn btn-secondary" id="pairPrompt">Shared prompt</button>
+      <button type="button" class="btn btn-primary" id="pairRestart">Restart both</button>
+    </div>
+    <div id="pairPanes"></div>
+    <dialog id="sharedPrompt" aria-labelledby="sharedHeading">
+      <div class="pair-bar">
+        <strong id="sharedHeading">Shared prompt</strong>
+        <button type="button" class="btn btn-secondary" id="pairCopy">Copy</button>
+        <button type="button" class="btn btn-secondary" id="promptClose">Close</button>
+      </div>
+      <pre id="pairText"></pre>
+    </dialog>
+  </dialog>
   <script type="module" src="./assets/app.js"></script>
 </body>
 </html>

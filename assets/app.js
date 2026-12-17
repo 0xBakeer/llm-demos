@@ -1,3 +1,5 @@
+import { initComparisons, compareLink, syncComparison } from "./compare.js";
+
 const REPO_SLUG = "0xBakeer/llm-demos";
 
 const state = {
@@ -143,11 +145,11 @@ function renderStats(manifest) {
     manifest.facets.models.length === 1
       ? manifest.facets.models[0]
       : `${s.model_count} models`;
-  set("models-sub", `${modelLabel} · ${manifest.facets.quantizations.join(", ")}`);
+  set("models-sub", `${modelLabel} · ${manifest.comparisons?.length ?? 0} shared prompts`);
   set("tokens", fmtCompact(s.total_tokens_generated));
   set(
     "tokens-sub",
-    `${fmtCompact(s.total_tokens_output)} out · ${fmtCompact(s.total_tokens_reasoning)} thinking`
+    `Reported by ${manifest.demos.filter(d => d.generation.tokens_generated != null).length} of ${s.demo_count} runs`
   );
   set("speed", `${s.weighted_avg_pure_tok_s.toFixed(1)} tok/s`);
   set("speed-sub", `${s.weighted_avg_all_turns_tok_s.toFixed(1)} tok/s incl. tool runs`);
@@ -220,6 +222,7 @@ function renderFeatured(demos) {
 
         <div class="action-row">
           <button class="btn btn-primary" type="button" data-launch="${esc(featured.slug)}">Launch live demo</button>
+          ${compareLink(featured)}
           <button class="btn btn-secondary" type="button" data-inspect="${esc(featured.slug)}">Specs &amp; prompt</button>
           <a class="btn btn-ghost" href="${esc(demoEntryUrl(featured))}" target="_blank" rel="noopener">Open tab &#8599;</a>
         </div>
@@ -406,6 +409,7 @@ function renderCardHtml(d) {
 
         <div class="card-actions">
           <button class="btn btn-primary" type="button" data-launch="${esc(d.slug)}">Launch</button>
+          ${compareLink(d)}
           <button class="btn btn-secondary" type="button" data-inspect="${esc(d.slug)}">Specs</button>
           <a class="btn btn-ghost" href="${esc(demoEntryUrl(d))}" target="_blank" rel="noopener" title="Open standalone page">&#8599;</a>
         </div>
@@ -450,6 +454,7 @@ function renderTableHtml(demos) {
           <td>
             <div class="table-actions">
               <button class="table-btn table-btn-primary" type="button" data-launch="${esc(d.slug)}">Launch</button>
+              ${compareLink(d, "table-btn")}
               <button class="table-btn" type="button" data-inspect="${esc(d.slug)}">Specs</button>
             </div>
           </td>
@@ -570,6 +575,7 @@ async function openDrawer(slug, pushHash = true) {
 
     <div class="action-row">
       <button class="btn btn-primary" type="button" data-launch="${esc(d.slug)}">Launch live demo</button>
+      ${compareLink(d)}
       <a class="btn btn-secondary" href="${esc(demoEntryUrl(d))}" target="_blank" rel="noopener">Open standalone &#8599;</a>
       <a class="btn btn-ghost" href="./demos/${esc(d.slug)}/meta.json" target="_blank" rel="noopener">meta.json</a>
       <a class="btn btn-ghost" href="./demos/${esc(d.slug)}/README.md" target="_blank" rel="noopener">README</a>
@@ -607,6 +613,7 @@ async function openDrawer(slug, pushHash = true) {
 
     <div class="drawer-section">
       <h3>Measured telemetry</h3>
+      ${g.note ? `<p class="section-sub">${esc(g.note)}</p>` : ""}
       <table class="kv-table">
         <tr><th>Average speed (non-shell turns)</th><td style="color:var(--cyan)">${fmtSpeed(d)}</td></tr>
         ${g.avg_speed_all_turns_tok_s != null ? `<tr><th>Average speed (all turns incl. tools)</th><td>${g.avg_speed_all_turns_tok_s.toFixed(1)} tok/s</td></tr>` : ""}
@@ -886,6 +893,8 @@ function bindEvents() {
 
 function syncFromHash() {
   const h = location.hash || "";
+  syncComparison(h);
+  if (h === "#compare") document.getElementById("compare").scrollIntoView();
   if (h.startsWith("#demo=")) {
     const slug = decodeURIComponent(h.slice(6));
     if (state.demos.some((d) => d.slug === slug)) {
@@ -969,6 +978,7 @@ async function init() {
     const manifest = await resp.json();
     state.manifest = manifest;
     state.demos = manifest.demos || [];
+    initComparisons(manifest, { esc, demoEntryUrl, demoPreviewUrl, demoPromptUrl, fmtInt, fmtDuration });
     renderStats(manifest);
     renderFeatured(state.demos);
     populateFilters(manifest);
