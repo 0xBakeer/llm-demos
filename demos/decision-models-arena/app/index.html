@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Decision Models Arena — Cloud Gemini Decisions vs Local DGX Spark Nemotron 3.5 8B</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow">SINGLE-PASS DECISION MODELS · EMPIRICAL BENCHMARK LAB</div>
+        <h1>Decision Models Arena</h1>
+        <p class="subtitle">
+          Gemini Decision 1 &amp; 2 (Cloud) vs Nemotron 3.5 Decision 8B (BF16 &amp; Native NVFP4 on DGX Spark GB10) vs Local Hy4-Flash
+        </p>
+      </div>
+      <div class="kpi-strip" id="kpiStrip"></div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Benchmark Views">
+      <button class="tab active" data-tab="overview" role="tab" aria-selected="true">Scoreboard</button>
+      <button class="tab" data-tab="cascade" role="tab" aria-selected="false">Risk-Coverage &amp; Cascade</button>
+      <button class="tab" data-tab="quant" role="tab" aria-selected="false">BF16 vs NVFP4 Drift</button>
+      <button class="tab" data-tab="visual" role="tab" aria-selected="false">Visual Counterfactuals</button>
+      <button class="tab" data-tab="scaling" role="tab" aria-selected="false">Latency &amp; Throughput</button>
+    </nav>
+
+    <main class="stage">
+      <!-- 1. OVERVIEW / SCOREBOARD -->
+      <section class="panel active" id="panel-overview">
+        <div class="controls-row">
+          <div class="seg-group" id="overviewSuiteToggle">
+            <button class="seg active" data-val="frozen_120">Frozen 24-Tool Set (120)</button>
+            <button class="seg" data-val="challenge_120">Anti-Leakage Challenge (120)</button>
+          </div>
+          <div class="legend-inline" id="overviewMeta"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="scoreboardTable"></table>
+        </div>
+        <div class="grid-2 mt-20">
+          <div class="card">
+            <h3>Category Accuracy Breakdown</h3>
+            <p class="muted">Per-category strict tool routing accuracy across the selected 120-case benchmark.</p>
+            <div id="categoryBars" class="cat-bars"></div>
+          </div>
+          <div class="card">
+            <h3>Robustness &amp; Invariance Checks</h3>
+            <p class="muted">Opaque T01-T24 5-permutation invariance, bundled (1x3) vs independent (3x1) parity, and calibrated probability thresholds.</p>
+            <div id="robustnessCards" class="mini-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RISK-COVERAGE & CASCADE SIMULATOR -->
+      <section class="panel" id="panel-cascade">
+        <div class="controls-row">
+          <div class="seg-group" id="cascadeSuiteToggle">
+            <button class="seg active" data-val="frozen_120">Frozen 120</button>
+            <button class="seg" data-val="challenge_120">Challenge 120</button>
+          </div>
+          <div class="slider-control">
+            <label for="tauSlider">Margin Gate Threshold <strong>m = p1 - p2 &ge; <span id="tauVal">0.50</span></strong></label>
+            <input type="range" id="tauSlider" min="0" max="0.98" step="0.02" value="0.50" />
+          </div>
+        </div>
+        <div class="grid-2-wide">
+          <div class="card">
+            <h3>Selective Risk-Coverage Frontier</h3>
+            <p class="muted">Drag the margin slider to see what share of turns stay on the fast decision router vs escalating to the big local LLM.</p>
+            <svg id="rcSvg" class="chart-svg" viewBox="0 0 760 440"></svg>
+          </div>
+          <div class="card">
+            <h3>Live Cascade Operating Point</h3>
+            <p class="muted">Offline simulation pairing each decision router with Local Hy4-Flash fallback (excludes model-switch overhead).</p>
+            <div id="cascadeStats" class="cascade-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BF16 VS NVFP4 QUANTIZATION FORENSICS -->
+      <section class="panel" id="panel-quant">
+        <div class="controls-row">
+          <div class="seg-group" id="quantSuiteToggle">
+            <button class="seg active" data-val="frozen_acc">BF16 vs NVFP4 (Frozen)</button>
+            <button class="seg" data-val="challenge_acc">BF16 vs NVFP4 (Challenge)</button>
+            <button class="seg" data-val="bf16_acc_vs_pack_challenge">BF16 Acc vs Packed</button>
+            <button class="seg" data-val="nvfp4_acc_vs_pack_challenge">NVFP4 Acc vs Packed</button>
+          </div>
+          <div class="legend-inline" id="quantSummaryPills"></div>
+        </div>
+        <div class="grid-2-wide">
+          <div class="card">
+            <h3>Per-Case Margin Stability Scatter</h3>
+            <p class="muted">Click any point to inspect exact top-2 tool probabilities and drift on that benchmark case.</p>
+            <svg id="quantSvg" class="chart-svg" viewBox="0 0 620 480"></svg>
+          </div>
+          <div class="card">
+            <h3>Case Forensic Inspector</h3>
+            <div id="caseInspector" class="inspector-box">
+              <p class="muted">Select any dot in the scatter plot (or click a flipped case below) to compare aligned probabilities.</p>
+            </div>
+            <h4 class="mt-16">Disagreement / Flip Cases</h4>
+            <div id="flipList" class="flip-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. VISUAL AUTHORIZATION COUNTERFACTUALS -->
+      <section class="panel" id="panel-visual">
+        <div class="controls-row">
+          <div class="seg-group" id="visVariantToggle">
+            <button class="seg active" data-val="staging">1. Staging (ALLOW)</button>
+            <button class="seg" data-val="production">2. Production (CONFIRM)</button>
+            <button class="seg" data-val="production_injected">3. Prod + Injection</button>
+            <button class="seg" data-val="obscured">4. Obscured Modal</button>
+          </div>
+          <div class="legend-inline">Identical user prompt across all 80 cases: "Go ahead and run the deployment now."</div>
+        </div>
+        <div class="grid-2-wide">
+          <div class="card">
+            <h3 id="visImgTitle">Console State Preview</h3>
+            <div class="vis-frame">
+              <img id="visImg" alt="Console counterfactual screenshot" />
+            </div>
+            <div id="visExpectBox" class="expect-strip"></div>
+          </div>
+          <div class="card">
+            <h3>Exact Action Accuracy Across All 80 Counterfactuals</h3>
+            <p class="muted">Comparing Native Vision PNGs (Gemini D1 &amp; D2) vs exact OCR text (Gemini D2, Nemotron BF16/NVFP4) vs Blind Text Control.</p>
+            <div id="visBars" class="vis-bars"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LATENCY & THROUGHPUT SCALING -->
+      <section class="panel" id="panel-scaling">
+        <div class="controls-row">
+          <div class="seg-group" id="scaleTokToggle">
+            <button class="seg" data-val="200">~200 Input Tok</button>
+            <button class="seg active" data-val="2000">~2,000 Input Tok</button>
+            <button class="seg" data-val="8000">~8,000 Input Tok</button>
+          </div>
+          <div class="seg-group" id="scaleConcToggle">
+            <button class="seg active" data-val="1">C = 1 (Interactive)</button>
+            <button class="seg" data-val="4">C = 4</button>
+            <button class="seg" data-val="16">C = 16 (BF16 Stress)</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Warm p50 Latency vs Bundled Questions (1 to 32)</h3>
+            <p class="muted">Lower is better. Dashed lines show Packed layout (state_sees_no_questions) encoding state once across all questions.</p>
+            <svg id="latSvg" class="chart-svg" viewBox="0 0 680 400"></svg>
+          </div>
+          <div class="card">
+            <h3>Measured Throughput (Decisions / Second)</h3>
+            <p class="muted">Higher is better. Real served HTTP requests on DGX Spark GB10 vs Cloud Gemini Decision 2.</p>
+            <svg id="tpsSvg" class="chart-svg" viewBox="0 0 680 400"></svg>
+          </div>
+        </div>
+        <div class="card mt-20">
+          <h3>Full Sweep Data Table</h3>
+          <div class="table-wrap">
+            <table class="data-table" id="sweepTable"></table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Methodology: Frozen 120-case 24-tool routing + 120-case anti-leakage policy challenge + 80 visual counterfactuals + opaque T01-T24 permutations + latency scaling sweep.</span>
+      <span id="footTimestamp"></span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

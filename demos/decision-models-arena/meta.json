@@ -1,0 +1,62 @@
+{
+  "slug": "decision-models-arena",
+  "title": "Decision Models Arena",
+  "subtitle": "Gemini Decision 1 & 2 vs DGX Spark Nemotron 3.5 8B (BF16 & NVFP4) vs Local Hy4-Flash",
+  "summary": "Interactive empirical lab comparing single-pass decision models across 120-case tool routing, anti-leakage policy gating, risk-coverage cascade thresholds, BF16 vs native Blackwell NVFP4 quantization drift, 80 visual authorization counterfactuals, and 1-to-32-question latency scaling.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Benchmarks & Eval Labs",
+  "tags": [
+    "Decision Models",
+    "Nemotron 3.5",
+    "Gemini Decision 2",
+    "NVFP4",
+    "DGX Spark",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "highlights": [
+    "Compare all 8 tested arms side-by-side on the Frozen 24-Tool benchmark (94.2% Gemini D2 at 138 ms vs 82.5% Nemotron NVFP4 Packed at 205 ms) and the 120-case Anti-Leakage Challenge set (90.8% 4-way policy accuracy on Nemotron NVFP4 Packed vs 75.8% on Local Hy4-Flash).",
+    "Drag the live confidence-margin threshold slider (m = p1 - p2) to simulate selective escalation from fast single-pass decision models (205 ms local NVFP4 Packed) to Local Hy4-Flash (2265 ms).",
+    "Click any dot on the BF16 Packed vs Native NVFP4 Packed margin scatter (99.2% top-1 agreement, 0.00401 bits mean JSD, 5.0% threshold crossings at 0.5) to inspect exact aligned probability distributions.",
+    "Switch across all 4 paired visual console counterfactuals (80 cases total): Native Vision (100%) and exact OCR text (100%, 152 ms on NVFP4 Packed) vs 50% blind text-only control."
+  ],
+  "model": {
+    "name": "Nemotron 3.5 Decision 8B (BF16 & NVFP4) vs Gemini Decision 1 & 2",
+    "deployment": "local",
+    "provider": "NVIDIA & Google DeepMind",
+    "checkpoint": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4 + gemini-decision-2",
+    "revision": "vLLM /v1/systemone + Gemini v1beta/decisions (2026-12-17)",
+    "quantization": "BF16 & ModelOpt NVFP4/FP8 (Blackwell)"
+  },
+  "runtime": {
+    "harness": "vLLM nemotron-3.5-decision-8b (/v1/systemone) + Gemini Decisions API (/v1beta/decisions)"
+  },
+  "hardware": {
+    "name": "NVIDIA DGX Spark (GB10, 128 GB Unified) + Cloud API"
+  },
+  "generation": {
+    "passes_count": 1
+  },
+  "code": {
+    "files_count": 8,
+    "total_lines": 52511,
+    "total_bytes": 1750514,
+    "external_dependencies": 0,
+    "files": [
+      "app.js",
+      "data.json",
+      "img/vis_obscured.webp",
+      "img/vis_production.webp",
+      "img/vis_production_injected.webp",
+      "img/vis_staging.webp",
+      "index.html",
+      "style.css"
+    ]
+  }
+}

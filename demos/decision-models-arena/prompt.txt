@@ -1,0 +1,7 @@
+Build an interactive, zero-dependency Decision Models Arena explorer comparing Google Gemini Decision 1 & 2 (Cloud), NVIDIA Nemotron 3.5 Decision 8B (BF16 and native Blackwell NVFP4, both state_sees_own_question accuracy and state_sees_no_questions packed layouts on DGX Spark GB10), and a local generative LLM baseline (Hy4-Flash strict JSON and native tool calling) across:
+1. Frozen 120-case 24-tool routing, approval gating, and ordinal risk assessment.
+2. 120-case Anti-Leakage Challenge Set (25 choices, 4 policy actions ALLOW/CONFIRM/CLARIFY/DENY, 9 mixed-approval tools breaking the tool-name shortcut, 20 indirect prompt injections).
+3. Risk-coverage selective escalation frontier with an interactive margin gate slider (m = p1 - p2).
+4. BF16 vs native NVFP4 quantization margin stability scatter with per-case probability inspector.
+5. 80 Visual Authorization Counterfactuals (20 console screens x 4 paired visual states) comparing native PNG vision vs exact OCR text vs blind control.
+6. Warm p50 latency and decisions/sec throughput curves across 1-32 bundled questions, 200-8000 tokens, and C1/C4/C16.
