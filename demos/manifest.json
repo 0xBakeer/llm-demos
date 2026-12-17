@@ -1,24 +1,26 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 11,
-    "model_count": 5,
+    "demo_count": 14,
+    "model_count": 7,
     "hardware_count": 3,
-    "total_tokens_generated": 1857193,
+    "total_tokens_generated": 2346682,
     "total_tokens_output": 468544,
     "total_tokens_reasoning": 1388649,
-    "total_wall_time_s": 29823.7,
+    "total_wall_time_s": 31517.7,
     "total_active_turn_time_s": 28231.0,
     "weighted_avg_pure_tok_s": 73.0,
     "weighted_avg_all_turns_tok_s": 65.8,
-    "total_lines": 335803,
-    "total_files": 123
+    "total_lines": 341586,
+    "total_files": 132
   },
   "facets": {
     "models": [
       "DeepSeek-V4.1-Flash-1214",
       "HY4 Flash",
       "Lyria 4",
+      "Mistral 5 Flash",
+      "Mistral 5 Nano",
       "Nemotron 3.5 Decision 8B (BF16 & NVFP4) vs Gemini Decision 1 & 2",
       "Qwen4-35B-A3B"
     ],
@@ -43,12 +45,14 @@
       "Kinematics & Geometry",
       "Procedural Animation",
       "Rigid-Body Physics",
+      "Simulation",
       "Structural Physics"
     ],
     "tags": [
       "Astrophysics",
       "Audio Forensics",
       "Canvas 2D",
+      "Cellular Automata",
       "DGX Spark",
       "Decision Models",
       "Destruction",
@@ -72,6 +76,7 @@
       "Physics",
       "Procedural",
       "Raymarching",
+      "Reversible Computing",
       "Rigid Body",
       "Shaders",
       "Single Pass",
@@ -1173,6 +1178,64 @@
       }
     },
     {
+      "slug": "event-horizon-flash",
+      "title": "Event Horizon",
+      "subtitle": "Mistral 5 Flash \u00b7 Max",
+      "summary": "Orbit a spinning black hole and launch a star toward the accretion disk. Switch between four cosmic events or adjust the lensing, jets and Doppler beaming.",
+      "featured": false,
+      "created_at": "2026-12-17",
+      "category": "Astrophysics",
+      "tags": [
+        "WebGL2",
+        "GLSL",
+        "Astrophysics",
+        "Raymarching",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "model": {
+        "name": "Mistral 5 Flash",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash"
+      },
+      "runtime": {
+        "harness": "Mistral Vibe",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "tokens_generated": 113074,
+        "tokens_prompt_total": 2968469,
+        "tokens_cache_read": 2811904,
+        "wall_time_s": 604.7,
+        "note": "Vibe reports combined output usage. A separate reasoning count and generation speed were unavailable."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 7,
+        "total_lines": 2075,
+        "total_bytes": 71502,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/main.js",
+          "js/renderer.js",
+          "js/shaders.js",
+          "js/simulation.js",
+          "js/ui.js"
+        ]
+      }
+    },
+    {
       "slug": "helios",
       "title": "HELIOS",
       "subtitle": "A playable mechanical eclipse",
@@ -1237,6 +1300,118 @@
         "failed_requests": 0,
         "controls_count": 1
       }
+    },
+    {
+      "slug": "reversible-machine-flash",
+      "title": "The Reversible Machine",
+      "subtitle": "Mistral 5 Flash \u00b7 Max",
+      "summary": "Turn time forward and backward on a toroidal clockwork grid. Inspect the rotating blocks, track an individual tile and test whether 100,000 reverse ticks recover the original board.",
+      "featured": false,
+      "created_at": "2026-12-17",
+      "category": "Simulation",
+      "tags": [
+        "Canvas 2D",
+        "Reversible Computing",
+        "Cellular Automata",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "model": {
+        "name": "Mistral 5 Flash",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash"
+      },
+      "runtime": {
+        "harness": "Mistral Vibe",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "wall_time_s": 591.2,
+        "tokens_generated": 206944,
+        "tokens_prompt_total": 5005516,
+        "tokens_cache_read": 4838912,
+        "note": "First build request through the final delivery reply. Vibe checkpoint totals exclude subsequent preview requests. Output includes any reasoning counted by Vibe."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 1780,
+        "total_bytes": 65715,
+        "files": [
+          "index.html"
+        ]
+      }
+    },
+    {
+      "slug": "reversible-machine-nano",
+      "title": "The Reversible Machine",
+      "subtitle": "Mistral 5 Nano \u00b7 Max",
+      "summary": "Follow lettered tiles through an 8 \u00d7 8 grid with wraparound edges. Step in either direction, swap tiles while paused, or run the built-in 100,000-tick round trip.",
+      "featured": false,
+      "created_at": "2026-12-17",
+      "category": "Simulation",
+      "tags": [
+        "Canvas 2D",
+        "Reversible Computing",
+        "Cellular Automata",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "model": {
+        "name": "Mistral 5 Nano",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano"
+      },
+      "runtime": {
+        "harness": "Mistral Vibe",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "tokens_generated": 169471,
+        "tokens_prompt_total": 4015449,
+        "tokens_cache_read": 3971328,
+        "wall_time_s": 498.1,
+        "note": "Vibe reports combined output usage. A separate reasoning count and generation speed were unavailable."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 1928,
+        "total_bytes": 55320,
+        "files": [
+          "index.html"
+        ]
+      }
     }
+  ],
+  "comparisons": [
+    [
+      "event-horizon-sandbox",
+      "event-horizon-flash"
+    ],
+    [
+      "reversible-machine-flash",
+      "reversible-machine-nano"
+    ]
   ]
 }

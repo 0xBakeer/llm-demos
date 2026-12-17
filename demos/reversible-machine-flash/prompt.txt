@@ -1,0 +1,98 @@
+Build an interactive, visually stunning simulation of a fictional
+machine called "The Reversible Machine" in a single self-contained
+HTML file, using vanilla JavaScript, CSS, and Canvas.
+
+The machine operates according to a fictional law of physics
+described below. You must implement it exactly.
+
+THE WORLD
+
+The world is an 8×8 grid containing uniquely identifiable tiles.
+Empty cells are represented by dots.
+
+Initial configuration:
+
+AB..C..D
+E...F...
+..GH....
+..IJ....
+K......L
+........
+....MN..
+.......O
+
+THE PHYSICS
+
+Time advances in discrete ticks.
+
+On odd-numbered ticks, divide the grid into non-overlapping 2×2
+blocks starting at coordinates (0,0), (2,0), (4,0), etc.
+
+On even-numbered ticks, shift the partition by one cell along
+both axes, starting at (1,1), (3,1), etc. The world wraps around
+both edges like a torus, so some blocks span opposite edges.
+
+Every block transforms simultaneously according to its occupancy:
+
+- 0 tiles: nothing happens.
+- 1 tile: rotate the block 90° clockwise.
+- 2 tiles: rotate the block 180°.
+- 3 tiles: rotate the block 90° counterclockwise.
+- 4 tiles: nothing happens.
+
+Rotation moves tiles into their new positions while keeping their
+letters upright.
+
+THE CHALLENGE
+
+The machine must be perfectly reversible.
+
+Implement backward time by mathematically reversing the rules.
+You are forbidden from storing previous grid states, snapshots,
+movement histories, or replaying from the initial configuration.
+
+The simulation must be capable of running 100,000 ticks forward
+and then 100,000 ticks backward, recovering the exact original
+configuration.
+
+INTERACTION
+
+Include:
+- Play, pause, single-step forward and backward.
+- Adjustable simulation speed.
+- A live tick counter.
+- A toggle revealing the active 2×2 partitions.
+- Click a tile to track its movement.
+- An editor for rearranging tiles while paused.
+- A built-in automated reversibility test.
+- A readable representation of the current grid for verification.
+
+VISUAL DESIGN
+
+Imagine a scientific instrument recovered from an advanced
+civilization that discovered reversible time.
+
+Create a distinctive visual identity. Use thoughtful typography,
+precise spacing, mechanical details, lighting, and meaningful motion.
+
+Tiles must visibly travel along their rotation paths, including
+when crossing the world's boundaries. No teleportation, fading
+between positions, or instant replacement of the grid during
+normal playback.
+
+The interface should make the underlying physics understandable
+even to someone who has never read these instructions.
+
+ENGINEERING REQUIREMENTS
+
+- No external libraries, fonts, assets, or network requests.
+- Separate simulation logic from rendering.
+- Constant memory usage relative to elapsed simulation time.
+- Correct behavior when reversing direction during playback.
+- Responsive layout.
+- No placeholder functionality or hardcoded simulation results.
+
+Deliver the complete working HTML file.
+
+Do not simplify the rules to improve the appearance.
+Do not explain what you would build. Build it.

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVENT HORIZON // RELATIVISTIC SANDBOX</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="dock">
+  <div id="dock-header">
+    <div class="title">EVENT HORIZON<span>// RELATIVISTIC SANDBOX</span></div>
+    <button id="collapse-btn" title="Collapse panel">–</button>
+  </div>
+  <div id="dock-body">
+    <section>
+      <label>Interaction Mode</label>
+      <div class="seg" id="mode-seg">
+        <button data-mode="orbit" class="active">Orbit Camera</button>
+        <button data-mode="slingshot">Slingshot Star</button>
+      </div>
+    </section>
+
+    <section>
+      <label>Launch Payload</label>
+      <div class="seg" id="type-seg">
+        <button data-type="redGiant">Red Giant</button>
+        <button data-type="blueGiant" class="active">Blue Supergiant</button>
+        <button data-type="neutron">Neutron Star</button>
+      </div>
+    </section>
+
+    <section>
+      <label>Cosmic Events</label>
+      <div class="grid2" id="presets">
+        <button data-preset="tde">Tidal Disruption</button>
+        <button data-preset="binary">Binary Star Dance</button>
+        <button data-preset="storm">Accretion Storm</button>
+        <button data-preset="quiescent">Quiescent Gargantua</button>
+      </div>
+    </section>
+
+    <section>
+      <label>Visuals</label>
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="tg-grid"><span class="track"></span>Spacetime Grid</label>
+        <label class="toggle"><input type="checkbox" id="tg-jets" checked><span class="track"></span>Polar Jets</label>
+        <label class="toggle"><input type="checkbox" id="tg-doppler" checked><span class="track"></span>Doppler Beaming</label>
+        <label class="toggle"><input type="checkbox" id="tg-time"><span class="track"></span>Time Dilation 0.2×</label>
+      </div>
+    </section>
+
+    <section>
+      <label>Spacetime Parameters</label>
+      <div class="slider-row"><span>Spin / Lensing</span><input type="range" id="sl-spin" min="0" max="1" step="0.01" value="0.55"></div>
+      <div class="slider-row"><span>Disk Temperature</span><input type="range" id="sl-temp" min="0" max="1" step="0.01" value="0.55"></div>
+      <div class="slider-row"><span>Orbital Speed</span><input type="range" id="sl-speed" min="0.2" max="3" step="0.05" value="1"></div>
+      <div class="seg palette" id="palette-seg">
+        <button data-pal="0" class="active">Gargantua Gold</button>
+        <button data-pal="1">Quasar Blue</button>
+        <button data-pal="2">Crimson</button>
+      </div>
+    </section>
+
+    <section>
+      <label class="toggle"><input type="checkbox" id="tg-hide"><span class="track"></span>Hide UI <em>(H)</em></label>
+    </section>
+
+    <footer id="hint">Drag to orbit · Scroll to zoom · H hides UI</footer>
+  </div>
+</div>
+
+<button id="restore-ui" title="Show UI (H)">◈</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

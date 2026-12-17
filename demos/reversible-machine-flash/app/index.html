@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reversible Machine — Toroidal Chronometer Mk IV</title>
+<style>
+/* =====================================================================
+   THE REVERSIBLE MACHINE — instrument styling. No external assets.
+   ===================================================================== */
+:root {
+  --bg: #05070a;
+  --panel: #0d1218;
+  --panel-2: #10161d;
+  --edge: #1c2530;
+  --edge-hi: #2a3542;
+  --ink: #d8dee7;
+  --ink-dim: #94a1b1;
+  --ink-faint: #5d6876;
+  --brass: #c9a24b;
+  --brass-hi: #ecd08a;
+  --brass-dim: #6f5c2e;
+  --bone: #e9e2d0;
+  --good: #8fc9a8;
+  --bad: #d98a8a;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(1100px 700px at 50% -8%, #0e141b 0%, #070a0e 52%, #04060a 100%) fixed,
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+::selection { background: rgba(201, 162, 75, 0.35); color: #fff; }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+.grain {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  opacity: 0.045; background-repeat: repeat;
+}
+
+#app {
+  height: 100dvh;
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: clamp(12px, 2.2vmin, 26px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(10px, 1.6vmin, 18px);
+}
+
+/* ---------- masthead ---------- */
+.masthead {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 18px; padding-bottom: 12px; position: relative;
+  border-bottom: 1px solid var(--edge);
+}
+.masthead::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(201, 162, 75, 0.55), transparent);
+}
+.title-block h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(19px, 2.4vmin + 9px, 31px);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--bone);
+  white-space: nowrap;
+}
+.title-block h1 .accent { color: var(--brass-hi); text-shadow: 0 0 22px rgba(236, 208, 138, 0.28); }
+.subtitle {
+  margin: 7px 0 0;
+  font-size: 9.5px; letter-spacing: 0.30em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.tick-block { text-align: right; flex: none; }
+.tick-label { font-size: 9px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--ink-faint); }
+.tick-value {
+  font-size: clamp(26px, 4.2vmin, 40px);
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  color: var(--brass-hi);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 20px rgba(236, 208, 138, 0.25);
+}
+.tick-chips { display: flex; gap: 6px; justify-content: flex-end; margin-top: 7px; flex-wrap: wrap; }
+.chip {
+  display: inline-flex; align-items: center;
+  font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 3px 9px; border: 1px solid var(--edge); border-radius: 999px;
+  color: var(--ink-dim); white-space: nowrap;
+}
+.chip.live { color: var(--brass-hi); border-color: var(--brass-dim); background: rgba(201, 162, 75, 0.08); }
+.chip.live::before {
+  content: ""; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--brass-hi); margin-right: 6px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { opacity: 0.25; } }
+
+/* ---------- main layout ---------- */
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 27vw, 372px);
+  gap: clamp(14px, 2vmin, 26px);
+  min-height: 0;
+}
+.stage {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; min-height: 0; min-width: 0;
+}
+.canvas-wrap { line-height: 0; }
+canvas#board { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+.caption {
+  margin: 0; min-height: 3em;
+  font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--ink-dim); text-align: center; max-width: 72ch;
+}
+
+/* ---------- panel ---------- */
+.panel {
+  display: flex; flex-direction: column; gap: 12px;
+  overflow-y: auto; min-height: 0; padding-right: 4px;
+  scrollbar-width: thin; scrollbar-color: var(--edge-hi) transparent;
+}
+.panel::-webkit-scrollbar { width: 8px; }
+.panel::-webkit-scrollbar-thumb { background: var(--edge-hi); border-radius: 4px; }
+.panel-section {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 13px 15px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 10px 26px rgba(0, 0, 0, 0.35);
+  flex: none;
+}
+.panel-section h2 {
+  margin: 0 0 11px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 9.5px; font-weight: 500; letter-spacing: 0.30em; text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.panel-section h2::before {
+  content: ""; width: 5px; height: 5px; flex: none;
+  background: var(--brass); transform: rotate(45deg); opacity: 0.85;
+}
+.panel-section h2::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, var(--edge), transparent);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  appearance: none; -webkit-appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--edge-hi); border-bottom-color: #0a0e13;
+  background: linear-gradient(180deg, #1a222c, #121821);
+  color: var(--ink);
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase;
+  padding: 9px 10px; border-radius: 6px; cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.05s;
+  user-select: none;
+}
+.btn:hover:not(:disabled) { border-color: var(--brass-dim); color: var(--brass-hi); }
+.btn:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.55); }
+.btn:disabled { opacity: 0.35; cursor: default; }
+.btn svg { width: 11px; height: 11px; fill: currentColor; flex: none; }
+.btn.primary {
+  background: linear-gradient(180deg, #2b2417, #1b1710);
+  border-color: var(--brass-dim); color: var(--brass-hi);
+}
+.btn.primary:hover:not(:disabled) { border-color: var(--brass); box-shadow: 0 0 16px rgba(201, 162, 75, 0.18); }
+.btn .i-pause { display: none; }
+.btn.playing .i-pause { display: inline; }
+.btn.playing .i-play { display: none; }
+.btn.wide { width: 100%; margin-top: 9px; }
+.btn.subtle { background: transparent; border-color: var(--edge); color: var(--ink-dim); }
+.btn.subtle:hover:not(:disabled) { color: var(--brass-hi); border-color: var(--brass-dim); }
+.btn.tiny { padding: 4px 9px; font-size: 9px; letter-spacing: 0.10em; }
+.transport-row { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; }
+.transport-row .btn { padding: 10px 4px; }
+
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr;
+  margin-top: 8px; border: 1px solid var(--edge-hi); border-radius: 6px; overflow: hidden;
+}
+.seg-btn {
+  appearance: none; -webkit-appearance: none;
+  background: #0e131a; border: 0; color: var(--ink-dim);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  padding: 8px 6px; cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.seg-btn + .seg-btn { border-left: 1px solid var(--edge-hi); }
+.seg-btn:hover { color: var(--brass-hi); }
+.seg-btn.active {
+  background: rgba(201, 162, 75, 0.13); color: var(--brass-hi);
+  box-shadow: inset 0 0 14px rgba(201, 162, 75, 0.10);
+}
+
+/* ---------- slider ---------- */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 22px; background: transparent; cursor: pointer; margin: 2px 0 0;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--brass-dim), var(--edge-hi));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 60%, #8a6d2f);
+  border: 1px solid #0a0e13;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 10px rgba(201, 162, 75, 0.35);
+}
+input[type="range"]::-moz-range-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--brass-dim), var(--edge-hi));
+}
+input[type="range"]::-moz-range-thumb {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 60%, #8a6d2f);
+  border: 1px solid #0a0e13;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6), 0 0 10px rgba(201, 162, 75, 0.35);
+}
+.readout {
+  font-size: 10.5px; color: var(--ink-dim); letter-spacing: 0.07em;
+  margin-top: 7px; font-variant-numeric: tabular-nums;
+}
+
+/* ---------- switch ---------- */
+.switch-row {
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+  font-size: 11px; color: var(--ink-dim); letter-spacing: 0.05em;
+  position: relative;
+}
+.switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch {
+  width: 34px; height: 18px; flex: none; border-radius: 999px;
+  background: #0a0e13; border: 1px solid var(--edge-hi); position: relative;
+  transition: background 0.15s, border-color 0.15s;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--ink-faint);
+  transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.switch-row input:checked + .switch { background: rgba(201, 162, 75, 0.16); border-color: var(--brass-dim); }
+.switch-row input:checked + .switch::after {
+  transform: translateX(16px); background: var(--brass-hi);
+  box-shadow: 0 0 9px rgba(236, 208, 138, 0.55);
+}
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--brass); outline-offset: 2px; }
+.track-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; }
+.track-row .readout { margin-top: 0; }
+
+/* ---------- rules ---------- */
+.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rules li { display: flex; align-items: center; gap: 11px; font-size: 10.5px; color: var(--ink-dim); letter-spacing: 0.04em; }
+.rules li b { color: var(--ink); font-weight: 600; }
+.rules canvas.rule-icon { flex: none; }
+.note { margin: 11px 0 0; font-size: 9.5px; line-height: 1.65; color: var(--ink-faint); letter-spacing: 0.03em; }
+
+/* ---------- verification ---------- */
+.test-result {
+  margin-top: 10px; padding: 10px 12px;
+  font-size: 10px; line-height: 1.75; letter-spacing: 0.04em;
+  border: 1px solid var(--edge); border-radius: 6px;
+  background: #070a0e; color: var(--ink-dim);
+  white-space: pre-wrap; word-break: break-word;
+}
+.test-result.running { animation: pulse 1s ease-in-out infinite; }
+.test-result.pass { border-color: rgba(143, 201, 168, 0.40); color: var(--good); }
+.test-result.fail { border-color: rgba(217, 138, 138, 0.45); color: var(--bad); }
+.grids { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.grid-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 8.5px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink-faint); margin-bottom: 5px; min-height: 16px;
+}
+.badge {
+  font-size: 8px; letter-spacing: 0.10em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--edge-hi); color: var(--ink-faint); white-space: nowrap;
+}
+.badge.good { color: var(--good); border-color: rgba(143, 201, 168, 0.45); }
+pre {
+  margin: 0; padding: 9px 11px;
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.5; letter-spacing: 0.20em;
+  color: var(--bone);
+  background: #070a0e; border: 1px solid var(--edge); border-radius: 6px;
+  overflow-x: auto;
+}
+
+/* ---------- status bar ---------- */
+.statusbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  border-top: 1px solid var(--edge); padding-top: 10px;
+  font-size: 9px; letter-spacing: 0.17em; text-transform: uppercase; color: var(--ink-faint);
+}
+.statusbar .meta { color: var(--brass-dim); white-space: nowrap; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  #app { height: auto; min-height: 100dvh; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .panel {
+    overflow: visible;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    align-items: start;
+  }
+  .stage { padding-top: 4px; }
+}
+@media (max-width: 640px) {
+  .masthead { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .tick-block { text-align: left; }
+  .tick-chips { justify-content: flex-start; }
+  .title-block h1 { white-space: normal; }
+  .statusbar { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .statusbar .meta { white-space: normal; }
+  pre { font-size: 10.5px; letter-spacing: 0.14em; }
+}
+
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div id="app">
+  <header class="masthead">
+    <div class="title-block">
+      <h1>The <span class="accent">Reversible</span> Machine</h1>
+      <p class="subtitle">Toroidal chronometer · Mk IV · field 8×8 · edges wrap</p>
+    </div>
+    <div class="tick-block">
+      <div class="tick-label">Tick</div>
+      <div class="tick-value" id="tickValue">000000</div>
+      <div class="tick-chips">
+        <span class="chip" id="dirChip">■ Halted</span>
+        <span class="chip" id="phaseChip">Phase A · next</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" id="stage">
+      <div class="canvas-wrap">
+        <canvas id="board" aria-label="The Reversible Machine field: an 8 by 8 toroidal grid of lettered tiles"></canvas>
+      </div>
+      <p class="caption" id="caption">Halted at tick 0</p>
+    </section>
+
+    <aside class="panel">
+      <section class="panel-section">
+        <h2>Transport</h2>
+        <div class="transport-row">
+          <button id="stepBack" class="btn" title="Step backward one tick (Left arrow)">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10.2 1.6v8.8L4.4 6zM1.6 1.6h1.7v8.8H1.6z"/></svg><span>Step</span>
+          </button>
+          <button id="playBtn" class="btn primary" title="Play / pause (Space)">
+            <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 1.6v8.8L10 6z"/></svg>
+            <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6h2.1v8.8H3zM6.9 1.6H9v8.8H6.9z"/></svg>
+            <span id="playLabel">Play</span>
+          </button>
+          <button id="stepFwd" class="btn" title="Step forward one tick (Right arrow)">
+            <span>Step</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.8 1.6v8.8L7.6 6zM8.7 1.6h1.7v8.8H8.7z"/></svg>
+          </button>
+        </div>
+        <div class="seg" role="group" aria-label="Play direction">
+          <button id="dirFwd" class="seg-btn active" title="Play forward in time">▶ Forward</button>
+          <button id="dirRev" class="seg-btn" title="Play backward in time">◀ Reverse</button>
+        </div>
+        <button id="resetBtn" class="btn wide subtle" title="Return to the initial configuration at tick 0">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6.5 1.5v9L1.8 6zM11 1.5v9L6.3 6z"/></svg><span>Return to origin</span>
+        </button>
+      </section>
+
+      <section class="panel-section">
+        <h2>Temporal drive</h2>
+        <input type="range" id="speed" min="0" max="1000" value="437" aria-label="Simulation speed">
+        <div class="readout" id="speedReadout">3.0 ticks/s · 333 ms/tick</div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Field</h2>
+        <label class="switch-row">
+          <input type="checkbox" id="partitionToggle">
+          <span class="switch" aria-hidden="true"></span>
+          <span>2×2 partition overlay</span>
+        </label>
+        <div class="track-row">
+          <span class="readout" id="trackReadout">No tile tracked</span>
+          <button id="clearTrack" class="btn tiny" disabled>Clear</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Field rules</h2>
+        <ul class="rules">
+          <li><canvas class="rule-icon" data-count="1" data-q="1" width="30" height="30" aria-hidden="true"></canvas><span><b>1 tile</b> — rotate 90° clockwise</span></li>
+          <li><canvas class="rule-icon" data-count="2" data-q="2" width="30" height="30" aria-hidden="true"></canvas><span><b>2 tiles</b> — rotate 180°</span></li>
+          <li><canvas class="rule-icon" data-count="3" data-q="-1" width="30" height="30" aria-hidden="true"></canvas><span><b>3 tiles</b> — rotate 90° counterclockwise</span></li>
+          <li><canvas class="rule-icon" data-count="4" data-q="0" width="30" height="30" aria-hidden="true"></canvas><span><b>0 or 4 tiles</b> — block stays still</span></li>
+        </ul>
+        <p class="note">Every block transforms simultaneously, according to its occupancy. Odd ticks anchor blocks at even coordinates (phase A); even ticks at odd coordinates (phase B), wrapping across the edges like a torus. Backward time applies the exact inverse rotations — no history is ever stored.</p>
+      </section>
+
+      <section class="panel-section">
+        <h2>Verification</h2>
+        <button id="testBtn" class="btn wide">Run reversibility test · 100 000 ⇄ 100 000</button>
+        <div class="test-result" id="testResult" hidden></div>
+        <div class="grids">
+          <div>
+            <div class="grid-label"><span>Initial</span></div>
+            <pre id="gridInitial"></pre>
+          </div>
+          <div>
+            <div class="grid-label"><span>Current</span><span class="badge" id="matchBadge">matches initial</span></div>
+            <pre id="gridCurrent"></pre>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="hint">Click a tile to track its path</span>
+    <span class="meta">O(1) memory · no state history · pure inverse kinematics</span>
+  </footer>
+</div>
+<script>
+(() => {
+'use strict';
+/* ==SIM-REGION-START== */
+/* =====================================================================
+   SIMULATION CORE — pure logic. No DOM, no rendering, no history.
+   The backward step is computed by mathematically inverting the rules
+   on the current grid; no previous state is ever stored.
+   ===================================================================== */
+const N = 8;
+const NCELLS = N * N;
+const EMPTY = -1;
+const LETTERS = 'ABCDEFGHIJKLMNO';
+const NTILES = LETTERS.length;
+
+const INITIAL_ROWS = [
+  'AB..C..D',
+  'E...F...',
+  '..GH....',
+  '..IJ....',
+  'K......L',
+  '........',
+  '....MN..',
+  '.......O',
+];
+
+const idx = (x, y) => y * N + x;
+const modN = (v) => ((v % N) + N) % N;
+
+function newGrid() { return new Array(NCELLS).fill(EMPTY); }
+
+function initialGrid() {
+  const g = newGrid();
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const ch = INITIAL_ROWS[y][x];
+      if (ch !== '.') g[idx(x, y)] = LETTERS.indexOf(ch);
+    }
+  }
+  return g;
+}
+
+/* Block anchors. Odd ticks anchor at even coordinates (phase A);
+   even ticks anchor at odd coordinates (phase B, blocks may wrap
+   across the torus edges). Stored flat: [ax0, ay0, ax1, ay1, ...]. */
+const ANCHORS_A = [];
+const ANCHORS_B = [];
+for (let ay = 0; ay < N; ay += 2) for (let ax = 0; ax < N; ax += 2) ANCHORS_A.push(ax, ay);
+for (let ay = 1; ay < N; ay += 2) for (let ax = 1; ax < N; ax += 2) ANCHORS_B.push(ax, ay);
+
+/* Signed quarter-turns per occupancy count. Positive = clockwise on
+   screen. The backward table is the exact inverse; note that 180
+   keeps its magnitude but flips sign so backward playback retraces
+   the very same arc. */
+const Q_FORWARD = [0, 1, 2, -1, 0];
+const Q_BACKWARD = [0, -1, -2, 1, 0];
+
+/* Scratch buffers (single-threaded, non-reentrant). */
+const _occTile = new Int8Array(4);
+const _occDx = new Int8Array(4);
+const _occDy = new Int8Array(4);
+
+/**
+ * Apply tick n to grid, writing the result into out.
+ * dir = +1 runs tick n forward; dir = -1 mathematically undoes tick n.
+ * motions (optional, length NTILES) receives per-tile arc data
+ *   { tile, x0, y0, x1, y1, cx, cy, r, a0, a1 } in unwrapped board
+ *   coordinates (values may lie outside [0,8); render modulo 8).
+ * active (optional) receives flat [ax, ay, q, ...] for rotating blocks.
+ */
+function computeTickInto(grid, n, dir, out, motions, active) {
+  out.fill(EMPTY);
+  const qTable = dir > 0 ? Q_FORWARD : Q_BACKWARD;
+  const anchors = (Math.abs(n) % 2 === 1) ? ANCHORS_A : ANCHORS_B;
+  for (let a = 0; a < anchors.length; a += 2) {
+    const ax = anchors[a], ay = anchors[a + 1];
+    let count = 0;
+    for (let dy = 0; dy < 2; dy++) {
+      for (let dx = 0; dx < 2; dx++) {
+        const t = grid[idx(modN(ax + dx), modN(ay + dy))];
+        if (t !== EMPTY) { _occTile[count] = t; _occDx[count] = dx; _occDy[count] = dy; count++; }
+      }
+    }
+    const q = qTable[count];
+    if (q !== 0 && active) active.push(ax, ay, q);
+    const cx = ax + 1, cy = ay + 1;
+    for (let i = 0; i < count; i++) {
+      const t = _occTile[i];
+      let dx = _occDx[i], dy = _occDy[i];
+      const x0 = ax + dx + 0.5, y0 = ay + dy + 0.5;
+      if (q !== 0) {
+        const m = ((q % 4) + 4) % 4;
+        for (let k = 0; k < m; k++) { const ndx = 1 - dy; dy = dx; dx = ndx; }
+      }
+      const nx = ax + dx, ny = ay + dy;
+      out[idx(modN(nx), modN(ny))] = t;
+      if (motions) {
+        const x1 = nx + 0.5, y1 = ny + 0.5;
+        if (q === 0) {
+          motions[t] = { tile: t, x0, y0, x1, y1, cx, cy, r: 0, a0: 0, a1: 0 };
+        } else {
+          const r = Math.hypot(x0 - cx, y0 - cy);
+          const a0 = Math.atan2(y0 - cy, x0 - cx);
+          motions[t] = { tile: t, x0, y0, x1, y1, cx, cy, r, a0, a1: a0 + (q * Math.PI) / 2 };
+        }
+      }
+    }
+  }
+}
+
+function stepState(grid, n, dir) {
+  const out = newGrid();
+  computeTickInto(grid, n, dir, out, null, null);
+  return out;
+}
+
+function planTick(grid, n, dir) {
+  const next = newGrid();
+  const motions = new Array(NTILES).fill(null);
+  const active = [];
+  computeTickInto(grid, n, dir, next, motions, active);
+  return { next, motions, active };
+}
+
+function gridToText(grid) {
+  const lines = [];
+  for (let y = 0; y < N; y++) {
+    let line = '';
+    for (let x = 0; x < N; x++) {
+      const t = grid[idx(x, y)];
+      line += t === EMPTY ? '.' : LETTERS[t];
+    }
+    lines.push(line);
+  }
+  return lines.join('\n');
+}
+
+function hashGrid(grid, tick) {
+  let h = 0x811c9dc5;
+  const mix = (v) => { h ^= v & 0xff; h = Math.imul(h, 0x01000193); };
+  mix(tick); mix(tick >> 8); mix(tick >> 16); mix(tick >> 24);
+  for (let i = 0; i < NCELLS; i++) mix(grid[i] + 1);
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function gridsEqual(a, b) {
+  for (let i = 0; i < NCELLS; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function locateTiles(grid) {
+  const loc = new Int8Array(NTILES).fill(-1);
+  for (let i = 0; i < NCELLS; i++) if (grid[i] !== EMPTY) loc[grid[i]] = i;
+  return loc;
+}
+
+/* =====================================================================
+   TRANSPORT STATE MACHINE — DOM-free. An "anim" is a single in-flight
+   transition between the committed state and its computed neighbour;
+   progress p in [0,1]. v = +1 advances toward the target, v = -1
+   retraces back to the committed state (used when direction flips
+   mid-tick). Only ever one target grid exists — constant memory.
+   ===================================================================== */
+const state = { grid: initialGrid(), tick: 0 };
+const transport = { active: false, dir: 1, once: false };
+let anim = null;
+let speedTps = 3;
+
+function tickMs() { return 1000 / speedTps; }
+function currentDuration() {
+  const ms = tickMs();
+  return transport.once ? Math.min(700, Math.max(300, ms)) : ms;
+}
+
+function makeAnim(dir) {
+  if (dir > 0) {
+    const n = state.tick + 1;
+    const plan = planTick(state.grid, n, 1);
+    return { n, naturalDir: 1, fromTick: state.tick, toTick: n, toGrid: plan.next, motions: plan.motions, active: plan.active, p: 0, v: 0, duration: currentDuration() };
+  }
+  if (state.tick <= 0) return null; // origin: time cannot run backward past tick 0
+  const n = state.tick;
+  const plan = planTick(state.grid, n, -1);
+  return { n, naturalDir: -1, fromTick: state.tick, toTick: n - 1, toGrid: plan.next, motions: plan.motions, active: plan.active, p: 0, v: 0, duration: currentDuration() };
+}
+
+function update(dtMs, hooks) {
+  const h = hooks || {};
+  let remaining = Math.min(Math.max(dtMs, 0), 120);
+  for (let guard = 0; guard < 64; guard++) {
+    if (!anim) {
+      if (!transport.active) return;
+      anim = makeAnim(transport.dir);
+      if (!anim) { transport.active = false; if (h.onOrigin) h.onOrigin(); return; }
+    }
+    anim.v = transport.active ? (anim.naturalDir === transport.dir ? 1 : -1) : 0;
+    if (anim.v === 0) return; // paused mid-tick: freeze
+    const np = anim.p + anim.v * (remaining / anim.duration);
+    if (anim.v > 0 && np >= 1) {
+      const overshoot = (np - 1) * anim.duration;
+      state.grid = anim.toGrid;
+      state.tick = anim.toTick;
+      anim = null;
+      if (h.onCommit) h.onCommit();
+      if (transport.once) { transport.active = false; return; }
+      remaining = overshoot;
+      if (!transport.active) return;
+      continue;
+    }
+    if (anim.v < 0 && np <= 0) {
+      anim = null; // retraced to the committed state (already current)
+      remaining = 0;
+      if (!transport.active) return;
+      continue;
+    }
+    anim.p = np;
+    return;
+  }
+}
+/* ==SIM-REGION-END== */
+
+/* =====================================================================
+   APP — DOM, renderer, UI. All simulation logic lives in the SIM region
+   above; this section only reads sim state and draws it.
+   ===================================================================== */
+
+// ---------- DOM ----------
+const $id = (id) => document.getElementById(id);
+const canvas = $id('board');
+const ctx = canvas.getContext('2d');
+const stageEl = $id('stage');
+const captionEl = $id('caption');
+const tickValueEl = $id('tickValue');
+const dirChipEl = $id('dirChip');
+const phaseChipEl = $id('phaseChip');
+const playBtn = $id('playBtn');
+const playLabelEl = $id('playLabel');
+const stepBackBtn = $id('stepBack');
+const stepFwdBtn = $id('stepFwd');
+const dirFwdBtn = $id('dirFwd');
+const dirRevBtn = $id('dirRev');
+const speedEl = $id('speed');
+const speedReadoutEl = $id('speedReadout');
+const partitionToggleEl = $id('partitionToggle');
+const trackReadoutEl = $id('trackReadout');
+const clearTrackBtn = $id('clearTrack');
+const testBtn = $id('testBtn');
+const testResultEl = $id('testResult');
+const gridInitialEl = $id('gridInitial');
+const gridCurrentEl = $id('gridCurrent');
+const matchBadgeEl = $id('matchBadge');
+const hintEl = $id('hint');
+const resetBtn = $id('resetBtn');
+
+// ---------- view state ----------
+let S = 0, dpr = 1, M = 0, BW = 0, BX = 0, BY = 0, BOARD = 0, CELL = 0;
+let ticksCache = [];
+let showPartition = false;
+let tracked = -1;
+const TRAIL_CAP = 128;                       // fixed-size ring buffer: constant memory
+const trailX = new Float32Array(TRAIL_CAP);
+const trailY = new Float32Array(TRAIL_CAP);
+let trailHead = 0, trailCount = 0;
+let drag = null;                             // { tile, x, y } while editing
+let pointerInfo = null;
+let hoverCellIdx = -1;
+let hoverTile = -1;
+let originFlashAt = -1e9;
+const INITIAL = initialGrid();
+const uiCache = {};
+let lastFrame = performance.now();
+
+// ---------- small helpers ----------
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+/* Path helper — does NOT call beginPath(); callers do. */
+function roundRectPath(x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function setText(el, s) { if (el.textContent !== s) el.textContent = s; }
+function setClass(el, cls, key) {
+  if (uiCache[key] === cls) return;
+  uiCache[key] = cls;
+  el.className = cls;
+}
+function setDisabled(el, dis, key) {
+  if (uiCache[key] === dis) return;
+  uiCache[key] = dis;
+  el.disabled = dis;
+}
+
+// ---------- derived display values ----------
+function displayTick() { return anim ? anim.n : state.tick + 1; }
+function isOddTick(n) { return Math.abs(n) % 2 === 1; }
+function phaseName(n) { return isOddTick(n) ? 'A' : 'B'; }
+function editEnabled() { return !transport.active && !anim; }
+
+function tilePos(t, loc) {
+  if (anim) {
+    const m = anim.motions[t];
+    if (!m) return null;
+    if (m.r === 0) return { x: m.x0, y: m.y0 };
+    const a = m.a0 + (m.a1 - m.a0) * anim.p;
+    return { x: m.cx + m.r * Math.cos(a), y: m.cy + m.r * Math.sin(a) };
+  }
+  const i = loc[t];
+  if (i < 0) return null;
+  return { x: (i % N) + 0.5, y: Math.floor(i / N) + 0.5 };
+}
+
+function blockInfoAt(cellIdx) {
+  const x = cellIdx % N, y = Math.floor(cellIdx / N);
+  const odd = isOddTick(displayTick());
+  let ax, ay;
+  if (odd) { ax = Math.floor(x / 2) * 2; ay = Math.floor(y / 2) * 2; }
+  else {
+    ax = modN(Math.floor((x + 1) / 2) * 2 - 1);
+    ay = modN(Math.floor((y + 1) / 2) * 2 - 1);
+  }
+  let count = 0;
+  for (let dy = 0; dy < 2; dy++)
+    for (let dx = 0; dx < 2; dx++)
+      if (state.grid[idx(modN(ax + dx), modN(ay + dy))] !== EMPTY) count++;
+  const rule = (count === 0 || count === 4) ? 'STILL'
+    : count === 1 ? '90° CW' : count === 2 ? '180°' : '90° CCW';
+  return { ax, ay, count, rule };
+}
+
+// ---------- layout ----------
+function perimeterTicks() {
+  const pts = [];
+  for (let i = 0; i <= 8; i++) pts.push({ x: BX + i * CELL, y: BY, nx: 0, ny: -1 });
+  for (let i = 1; i <= 8; i++) pts.push({ x: BX + BOARD, y: BY + i * CELL, nx: 1, ny: 0 });
+  for (let i = 7; i >= 0; i--) pts.push({ x: BX + i * CELL, y: BY + BOARD, nx: 0, ny: 1 });
+  for (let i = 7; i >= 1; i--) pts.push({ x: BX, y: BY + i * CELL, nx: -1, ny: 0 });
+  return pts; // 32 ticks, clockwise from the top-left corner, one per cell
+}
+
+function layout() {
+  const rect = stageEl.getBoundingClientRect();
+  if (rect.width < 10) return;
+  const mobile = window.matchMedia('(max-width: 980px)').matches;
+  const captionH = captionEl.offsetHeight || 42;
+  let size;
+  if (mobile) {
+    size = Math.min(rect.width, 560);
+  } else {
+    const availH = rect.height - captionH - 14;
+    size = Math.min(rect.width, Math.max(availH, 260), 780);
+  }
+  size = Math.max(240, Math.floor(size));
+  const newDpr = window.devicePixelRatio || 1;
+  if (size === S && newDpr === dpr && ticksCache.length) return;
+  S = size; dpr = newDpr;
+  canvas.width = Math.round(S * dpr);
+  canvas.height = Math.round(S * dpr);
+  canvas.style.width = S + 'px';
+  canvas.style.height = S + 'px';
+  M = Math.min(16, Math.max(6, S * 0.022));
+  BW = Math.min(54, Math.max(26, S * 0.078));
+  BX = M + BW; BY = M + BW;
+  BOARD = S - 2 * (M + BW);
+  CELL = BOARD / N;
+  ticksCache = perimeterTicks();
+}
+
+// ---------- bezel ----------
+function drawSpacedText(text, cx, cy, fs, color, spacing) {
+  ctx.save();
+  ctx.font = fs + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  const widths = [];
+  let total = 0;
+  for (const ch of text) { const w = ctx.measureText(ch).width; widths.push(w); total += w + spacing; }
+  total -= spacing;
+  let x = cx - total / 2;
+  let i = 0;
+  for (const ch of text) { ctx.fillText(ch, x, cy); x += widths[i] + spacing; i++; }
+  ctx.restore();
+}
+
+function drawLamp(x, y, label, active) {
+  const r = Math.max(3, BW * 0.11);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (active) {
+    ctx.shadowColor = 'rgba(236,208,138,0.9)';
+    ctx.shadowBlur = r * 2.6;
+    const g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    g.addColorStop(0, '#f6e0a4');
+    g.addColorStop(1, '#c9a24b');
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = '#0a0e13';
+  }
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = active ? 'rgba(236,208,138,0.9)' : 'rgba(201,162,75,0.30)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+  ctx.font = Math.max(7, S * 0.013) + 'px ui-monospace, Menlo, monospace';
+  ctx.fillStyle = active ? 'rgba(236,208,138,0.95)' : 'rgba(214,221,230,0.30)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y - r * 2.5);
+}
+
+function drawBezel() {
+  const nDisp = displayTick();
+  const phaseA = isOddTick(nDisp);
+
+  // instrument body
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = S * 0.04;
+  ctx.shadowOffsetY = S * 0.012;
+  ctx.beginPath();
+  roundRectPath(M, M, S - 2 * M, S - 2 * M, S * 0.05);
+  const g = ctx.createLinearGradient(0, M, 0, S - M);
+  g.addColorStop(0, '#1d2530');
+  g.addColorStop(0.45, '#141b23');
+  g.addColorStop(1, '#0c1117');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  roundRectPath(M + 0.5, M + 0.5, S - 2 * M - 1, S - 2 * M - 1, S * 0.05);
+  ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // machined grooves
+  const grooves = [[BW * 0.16, 'rgba(0,0,0,0.35)'], [BW * 0.16 + 1.5, 'rgba(255,255,255,0.035)'], [BW * 0.30, 'rgba(0,0,0,0.25)']];
+  for (const gr of grooves) {
+    const inset = gr[0];
+    ctx.beginPath();
+    roundRectPath(M + inset, M + inset, S - 2 * (M + inset), S - 2 * (M + inset), Math.max(2, S * 0.05 - inset));
+    ctx.strokeStyle = gr[1];
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // markings, clipped to the bezel ring
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(M, M, S - 2 * M, S - 2 * M, S * 0.05);
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip('evenodd');
+
+  // perimeter ticks — major ticks sit on even coordinates (phase A boundaries)
+  const sweep = anim ? (anim.v !== 0 ? anim.v * anim.naturalDir : anim.naturalDir) : 0;
+  const p = anim ? anim.p : 0;
+  for (let i = 0; i < ticksCache.length; i++) {
+    const t = ticksCache[i];
+    const major = i % 2 === 0;
+    const phaseTick = phaseA ? major : !major;
+    let col = phaseTick ? 'rgba(201,162,75,0.50)' : (major ? 'rgba(214,221,230,0.22)' : 'rgba(214,221,230,0.13)');
+    let len = (major ? 7 : 4) * (S / 640);
+    let lw = 1;
+    if (anim && sweep !== 0) {
+      const frac = i / ticksCache.length;
+      const lit = sweep > 0 ? frac <= p + 1e-9 : frac >= 1 - p - 1e-9;
+      const head = sweep > 0 ? Math.abs(frac - p) < 1 / ticksCache.length : Math.abs(frac - (1 - p)) < 1 / ticksCache.length;
+      if (lit) {
+        col = head ? 'rgba(236,208,138,0.95)' : 'rgba(236,208,138,0.55)';
+        len *= head ? 1.7 : 1.3;
+        lw = head ? 2 : 1.4;
+      }
+    }
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(t.x + t.nx * 2, t.y + t.ny * 2);
+    ctx.lineTo(t.x + t.nx * (2 + len), t.y + t.ny * (2 + len));
+    ctx.stroke();
+  }
+
+  // coordinate labels
+  const fs = Math.max(8, Math.round(S * 0.0155));
+  ctx.font = fs + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+  ctx.fillStyle = 'rgba(214,221,230,0.42)';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < N; i++) {
+    ctx.fillText(String(i), BX + (i + 0.5) * CELL, BY - BW * 0.40);
+    ctx.fillText(String(i), BX - BW * 0.40, BY + (i + 0.5) * CELL);
+  }
+
+  // engraved caption on the bottom band
+  const engraving = S < 430 ? 'FIELD 8×8 · WRAP' : 'FIELD 8×8 · EDGES WRAP · MK IV';
+  drawSpacedText(engraving, S / 2, S - M - BW * 0.42, Math.max(7, S * 0.013), 'rgba(201,162,75,0.55)', Math.max(1.5, S * 0.004));
+
+  // corner screws
+  const sr = Math.max(3, BW * 0.15);
+  const corners = [[M + BW * 0.5, M + BW * 0.5], [S - M - BW * 0.5, M + BW * 0.5], [M + BW * 0.5, S - M - BW * 0.5], [S - M - BW * 0.5, S - M - BW * 0.5]];
+  for (const c of corners) {
+    ctx.beginPath();
+    ctx.arc(c[0], c[1], sr, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0e13';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(c[0] - sr * 0.7, c[1] - sr * 0.7);
+    ctx.lineTo(c[0] + sr * 0.7, c[1] + sr * 0.7);
+    ctx.strokeStyle = 'rgba(201,162,75,0.40)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // phase lamps (drawn outside the ring clip so their glow is not cut)
+  const lampY = S - M - BW * 0.42;
+  drawLamp(M + BW * 1.15, lampY, 'A', phaseA);
+  drawLamp(S - M - BW * 1.15, lampY, 'B', !phaseA);
+
+  // inner bevel around the well
+  ctx.beginPath();
+  roundRectPath(BX - 2.5, BY - 2.5, BOARD + 5, BOARD + 5, 6);
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.beginPath();
+  roundRectPath(BX - 1, BY - 1, BOARD + 2, BOARD + 2, 5);
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+// ---------- well ----------
+function drawWell() {
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.fillStyle = '#04070a';
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+
+  // inner shadow along the four edges
+  const sh = CELL * 0.5;
+  let g = ctx.createLinearGradient(0, BY, 0, BY + sh);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(BX, BY, BOARD, sh);
+  g = ctx.createLinearGradient(0, BY + BOARD, 0, BY + BOARD - sh);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(BX, BY + BOARD - sh, BOARD, sh);
+  g = ctx.createLinearGradient(BX, 0, BX + sh, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(BX, BY, sh, BOARD);
+  g = ctx.createLinearGradient(BX + BOARD, 0, BX + BOARD - sh, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(BX + BOARD - sh, BY, sh, BOARD);
+
+  // faint cell grid
+  ctx.strokeStyle = 'rgba(214,221,230,0.045)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < N; i++) {
+    ctx.moveTo(BX + i * CELL, BY);
+    ctx.lineTo(BX + i * CELL, BY + BOARD);
+    ctx.moveTo(BX, BY + i * CELL);
+    ctx.lineTo(BX + BOARD, BY + i * CELL);
+  }
+  ctx.stroke();
+
+  // empty-cell dots (empty in both the committed and the in-flight state)
+  const from = state.grid;
+  const to = anim ? anim.toGrid : state.grid;
+  const dr = Math.max(1.1, CELL * 0.032);
+  ctx.fillStyle = 'rgba(214,221,230,0.17)';
+  ctx.beginPath();
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = idx(x, y);
+      if (from[i] === EMPTY && to[i] === EMPTY) {
+        const cx = BX + (x + 0.5) * CELL, cy = BY + (y + 0.5) * CELL;
+        ctx.moveTo(cx + dr, cy);
+        ctx.arc(cx, cy, dr, 0, Math.PI * 2);
+      }
+    }
+  }
+  ctx.fill();
+
+  // hovered cell (edit mode)
+  if (hoverCellIdx >= 0 && editEnabled() && !drag) {
+    const hx = hoverCellIdx % N, hy = Math.floor(hoverCellIdx / N);
+    ctx.fillStyle = 'rgba(201,162,75,0.07)';
+    ctx.fillRect(BX + hx * CELL, BY + hy * CELL, CELL, CELL);
+    ctx.strokeStyle = 'rgba(201,162,75,0.28)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(BX + hx * CELL + 0.5, BY + hy * CELL + 0.5, CELL - 1, CELL - 1);
+  }
+  ctx.restore();
+
+  ctx.beginPath();
+  roundRectPath(BX + 0.5, BY + 0.5, BOARD - 1, BOARD - 1, 4);
+  ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// ---------- partition overlay ----------
+function chevron(x, y, dx, dy) {
+  const s = Math.max(3, CELL * 0.09);
+  ctx.beginPath();
+  if (dx !== 0) {
+    ctx.moveTo(x - dx * s, y - s);
+    ctx.lineTo(x + dx * s * 0.4, y);
+    ctx.lineTo(x - dx * s, y + s);
+  } else {
+    ctx.moveTo(x - s, y - dy * s);
+    ctx.lineTo(x, y + dy * s * 0.4);
+    ctx.lineTo(x + s, y - dy * s);
+  }
+  ctx.stroke();
+}
+
+function drawPartitionOverlay() {
+  if (!showPartition && !anim) return;
+  const nDisp = displayTick();
+  const odd = isOddTick(nDisp);
+  const anchors = odd ? ANCHORS_A : ANCHORS_B;
+  const base = odd ? 0 : 1;
+
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+
+  if (showPartition) {
+    // block tints + boundaries, rendered modulo 8 so wrapping blocks
+    // appear on both sides of the seam
+    for (let a = 0; a < anchors.length; a += 2) {
+      const ax = anchors[a], ay = anchors[a + 1];
+      const parity = ((((ax - base) >> 1) + ((ay - base) >> 1)) & 1);
+      for (let kx = -1; kx <= 1; kx++) {
+        for (let ky = -1; ky <= 1; ky++) {
+          const x = ax + kx * N, y = ay + ky * N;
+          if (x + 2 <= 0 || y + 2 <= 0 || x >= N || y >= N) continue;
+          const sx = BX + x * CELL, sy = BY + y * CELL, sw = 2 * CELL;
+          if (parity === 0) {
+            ctx.fillStyle = 'rgba(201,162,75,0.05)';
+            ctx.fillRect(sx, sy, sw, sw);
+          }
+          ctx.strokeStyle = 'rgba(201,162,75,0.20)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(sx + 0.5, sy + 0.5, sw - 1, sw - 1);
+        }
+      }
+    }
+
+    // wrap indicators on the edges for blocks that span the seam
+    ctx.strokeStyle = 'rgba(236,208,138,0.55)';
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([3, 3]);
+    for (let a = 0; a < anchors.length; a += 2) {
+      const ax = anchors[a], ay = anchors[a + 1];
+      if (ax === N - 1) {
+        const y0 = BY + ay * CELL, y1 = BY + (ay + 2) * CELL;
+        ctx.beginPath(); ctx.moveTo(BX + BOARD - 1.5, y0); ctx.lineTo(BX + BOARD - 1.5, y1); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(BX + 1.5, y0); ctx.lineTo(BX + 1.5, y1); ctx.stroke();
+        chevron(BX + BOARD - 7, (y0 + y1) / 2, 1, 0);
+        chevron(BX + 7, (y0 + y1) / 2, -1, 0);
+      }
+      if (ay === N - 1) {
+        const x0 = BX + ax * CELL, x1 = BX + (ax + 2) * CELL;
+        ctx.beginPath(); ctx.moveTo(x0, BY + BOARD - 1.5); ctx.lineTo(x1, BY + BOARD - 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x0, BY + 1.5); ctx.lineTo(x1, BY + 1.5); ctx.stroke();
+        chevron((x0 + x1) / 2, BY + BOARD - 7, 0, 1);
+        chevron((x0 + x1) / 2, BY + 7, 0, -1);
+      }
+    }
+    ctx.setLineDash([]);
+  }
+
+  // glow + corner brackets on the blocks currently transforming
+  if (anim && anim.active && anim.active.length) {
+    const glow = 0.55 + 0.45 * Math.sin(Math.PI * clamp(anim.p, 0, 1));
+    for (let i = 0; i < anim.active.length; i += 3) {
+      const ax = anim.active[i], ay = anim.active[i + 1];
+      for (let kx = -1; kx <= 1; kx++) {
+        for (let ky = -1; ky <= 1; ky++) {
+          const x = ax + kx * N, y = ay + ky * N;
+          if (x + 2 <= 0 || y + 2 <= 0 || x >= N || y >= N) continue;
+          const cx = BX + (x + 1) * CELL, cy = BY + (y + 1) * CELL;
+          const rad = CELL * 1.75;
+          const g = ctx.createRadialGradient(cx, cy, CELL * 0.2, cx, cy, rad);
+          g.addColorStop(0, 'rgba(236,208,138,' + (0.13 * glow).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(236,208,138,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+          const bx0 = BX + x * CELL, by0 = BY + y * CELL, bs = 2 * CELL, bl = CELL * 0.32;
+          ctx.strokeStyle = 'rgba(236,208,138,' + (0.30 + 0.35 * glow).toFixed(3) + ')';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(bx0, by0 + bl); ctx.lineTo(bx0, by0); ctx.lineTo(bx0 + bl, by0);
+          ctx.moveTo(bx0 + bs - bl, by0); ctx.lineTo(bx0 + bs, by0); ctx.lineTo(bx0 + bs, by0 + bl);
+          ctx.moveTo(bx0 + bs, by0 + bs - bl); ctx.lineTo(bx0 + bs, by0 + bs); ctx.lineTo(bx0 + bs - bl, by0 + bs);
+          ctx.moveTo(bx0 + bl, by0 + bs); ctx.lineTo(bx0, by0 + bs); ctx.lineTo(bx0, by0 + bs - bl);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// ---------- edge glow while tiles touch or cross the seam ----------
+function drawEdgeGlow(loc) {
+  let crossX = false, crossY = false;
+  for (let t = 0; t < NTILES; t++) {
+    const pos = tilePos(t, loc);
+    if (!pos) continue;
+    const xm = modN(pos.x), ym = modN(pos.y);
+    if (xm > N - 0.42 || xm < 0.42) crossX = true;
+    if (ym > N - 0.42 || ym < 0.42) crossY = true;
+  }
+  if (!crossX && !crossY) return;
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+  const w = CELL * 0.55;
+  const a = 0.10 + (anim ? 0.06 * Math.sin(Math.PI * clamp(anim.p, 0, 1)) : 0);
+  if (crossX) {
+    let g = ctx.createLinearGradient(BX + BOARD, 0, BX + BOARD - w, 0);
+    g.addColorStop(0, 'rgba(236,208,138,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(236,208,138,0)');
+    ctx.fillStyle = g; ctx.fillRect(BX + BOARD - w, BY, w, BOARD);
+    g = ctx.createLinearGradient(BX, 0, BX + w, 0);
+    g.addColorStop(0, 'rgba(236,208,138,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(236,208,138,0)');
+    ctx.fillStyle = g; ctx.fillRect(BX, BY, w, BOARD);
+  }
+  if (crossY) {
+    let g = ctx.createLinearGradient(0, BY + BOARD, 0, BY + BOARD - w);
+    g.addColorStop(0, 'rgba(236,208,138,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(236,208,138,0)');
+    ctx.fillStyle = g; ctx.fillRect(BX, BY + BOARD - w, BOARD, w);
+    g = ctx.createLinearGradient(0, BY, 0, BY + w);
+    g.addColorStop(0, 'rgba(236,208,138,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(236,208,138,0)');
+    ctx.fillStyle = g; ctx.fillRect(BX, BY, BOARD, w);
+  }
+  ctx.restore();
+}
+
+// ---------- tracked-tile trail ----------
+function drawTrail() {
+  if (tracked < 0 || trailCount === 0) return;
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+  ctx.lineCap = 'round';
+  const oldest = (trailHead - trailCount + TRAIL_CAP) % TRAIL_CAP;
+  let prevX = 0, prevY = 0, hasPrev = false;
+  for (let j = 0; j < trailCount; j++) {
+    const i = (oldest + j) % TRAIL_CAP;
+    const x = trailX[i], y = trailY[i];
+    if (hasPrev) {
+      const d = Math.hypot(x - prevX, y - prevY);
+      if (d < 1.5) { // break the trail across the torus seam
+        const age = j / trailCount;
+        ctx.strokeStyle = 'rgba(236,208,138,' + (0.04 + 0.40 * age * age).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(1, CELL * 0.035);
+        ctx.beginPath();
+        ctx.moveTo(BX + prevX * CELL, BY + prevY * CELL);
+        ctx.lineTo(BX + x * CELL, BY + y * CELL);
+        ctx.stroke();
+      }
+    }
+    prevX = x; prevY = y; hasPrev = true;
+  }
+  ctx.restore();
+}
+
+function sampleTrail() {
+  if (tracked < 0) { trailCount = 0; return; }
+  const loc = locateTiles(state.grid);
+  const pos = tilePos(tracked, loc);
+  if (!pos) return;
+  const x = modN(pos.x), y = modN(pos.y);
+  if (trailCount > 0) {
+    const li = (trailHead - 1 + TRAIL_CAP) % TRAIL_CAP;
+    if (Math.hypot(x - trailX[li], y - trailY[li]) < 0.01) return;
+  }
+  trailX[trailHead] = x; trailY[trailHead] = y;
+  trailHead = (trailHead + 1) % TRAIL_CAP;
+  if (trailCount < TRAIL_CAP) trailCount++;
+}
+
+// ---------- tiles ----------
+function drawOneTile(px, py, ts, t, opts) {
+  const x0 = px - ts / 2, y0 = py - ts / 2;
+  const r = ts * 0.18;
+  const lift = opts.lift || 0;
+
+  if (opts.tracked || lift > 0.01 || opts.dragging) {
+    const gl = ctx.createRadialGradient(px, py, ts * 0.15, px, py, ts * 1.05);
+    const a = opts.tracked ? 0.22 : 0.10 + 0.10 * lift;
+    gl.addColorStop(0, 'rgba(236,208,138,' + a.toFixed(3) + ')');
+    gl.addColorStop(1, 'rgba(236,208,138,0)');
+    ctx.fillStyle = gl;
+    ctx.fillRect(px - ts * 1.1, py - ts * 1.1, ts * 2.2, ts * 2.2);
+  }
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = ts * (0.16 + 0.22 * lift + (opts.dragging ? 0.20 : 0));
+  ctx.shadowOffsetY = ts * (0.06 + 0.10 * lift + (opts.dragging ? 0.08 : 0));
+  ctx.beginPath();
+  roundRectPath(x0, y0, ts, ts, r);
+  const fg = ctx.createLinearGradient(0, y0, 0, y0 + ts);
+  fg.addColorStop(0, '#f5efe1');
+  fg.addColorStop(0.55, '#e7ddc7');
+  fg.addColorStop(1, '#cec2a6');
+  ctx.fillStyle = fg;
+  ctx.fill();
+  ctx.restore();
+
+  ctx.beginPath();
+  roundRectPath(x0 + 0.75, y0 + 0.75, ts - 1.5, ts - 1.5, Math.max(1, r - 0.75));
+  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.beginPath();
+  roundRectPath(x0 + 0.5, y0 + 0.5, ts - 1, ts - 1, r);
+  ctx.strokeStyle = 'rgba(72,60,40,0.55)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  ctx.font = '600 ' + (ts * 0.46).toFixed(1) + 'px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.fillText(LETTERS[t], px, py + ts * 0.055);
+  ctx.fillStyle = '#2e2617';
+  ctx.fillText(LETTERS[t], px, py + ts * 0.015);
+
+  if (opts.tracked) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(236,208,138,0.95)';
+    ctx.lineWidth = Math.max(1.5, CELL * 0.032);
+    ctx.shadowColor = 'rgba(236,208,138,0.8)';
+    ctx.shadowBlur = CELL * 0.22;
+    const b = ts * 0.78, len = ts * 0.24;
+    const hx = b / 2, hy = b / 2;
+    ctx.beginPath();
+    ctx.moveTo(px - hx, py - hy + len); ctx.lineTo(px - hx, py - hy); ctx.lineTo(px - hx + len, py - hy);
+    ctx.moveTo(px + hx - len, py - hy); ctx.lineTo(px + hx, py - hy); ctx.lineTo(px + hx, py - hy + len);
+    ctx.moveTo(px + hx, py + hy - len); ctx.lineTo(px + hx, py + hy); ctx.lineTo(px + hx - len, py + hy);
+    ctx.moveTo(px - hx + len, py + hy); ctx.lineTo(px - hx, py + hy); ctx.lineTo(px - hx, py + hy - len);
+    ctx.stroke();
+    ctx.restore();
+  } else if (opts.hovered) {
+    ctx.beginPath();
+    roundRectPath(x0 - 2, y0 - 2, ts + 4, ts + 4, r + 2);
+    ctx.strokeStyle = 'rgba(236,208,138,0.45)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+function drawTileAt(x, y, t, opts) {
+  const scale = 1 + 0.09 * (opts.lift || 0) + (opts.dragging ? 0.12 : 0);
+  const ts = CELL * 0.80 * scale;
+  for (let kx = -1; kx <= 1; kx++) {
+    for (let ky = -1; ky <= 1; ky++) {
+      const ux = x + kx * N, uy = y + ky * N;
+      if (ux < -1 || ux > N + 1 || uy < -1 || uy > N + 1) continue;
+      const px = BX + ux * CELL, py = BY + uy * CELL;
+      if (px + ts < BX || px - ts > BX + BOARD || py + ts < BY || py - ts > BY + BOARD) continue;
+      drawOneTile(px, py, ts, t, opts);
+    }
+  }
+}
+
+function drawTiles(loc) {
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+  for (let pass = 0; pass < 2; pass++) {
+    for (let t = 0; t < NTILES; t++) {
+      if (drag && drag.tile === t) continue;
+      const isTracked = t === tracked;
+      if ((pass === 1) !== isTracked) continue;
+      const pos = tilePos(t, loc);
+      if (!pos) continue;
+      const m = anim ? anim.motions[t] : null;
+      const moving = !!(m && m.r > 0 && anim.p > 0 && anim.p < 1);
+      const lift = moving ? Math.sin(Math.PI * anim.p) : 0;
+      drawTileAt(pos.x, pos.y, t, {
+        tracked: isTracked,
+        lift: lift,
+        hovered: hoverTile === t && !drag,
+      });
+    }
+  }
+  ctx.restore();
+}
+
+function drawDragLayer(loc) {
+  if (!drag) return;
+  ctx.save();
+  ctx.beginPath();
+  roundRectPath(BX, BY, BOARD, BOARD, 4);
+  ctx.clip();
+  const fromIdx = loc[drag.tile];
+  if (fromIdx >= 0) {
+    const fx = fromIdx % N, fy = Math.floor(fromIdx / N);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = 'rgba(236,208,138,0.40)';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(BX + fx * CELL + 2, BY + fy * CELL + 2, CELL - 4, CELL - 4);
+    ctx.setLineDash([]);
+  }
+  const tx = clamp(Math.floor(drag.x), 0, N - 1), ty = clamp(Math.floor(drag.y), 0, N - 1);
+  ctx.fillStyle = 'rgba(236,208,138,0.13)';
+  ctx.fillRect(BX + tx * CELL, BY + ty * CELL, CELL, CELL);
+  ctx.strokeStyle = 'rgba(236,208,138,0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(BX + tx * CELL + 1, BY + ty * CELL + 1, CELL - 2, CELL - 2);
+  drawTileAt(clamp(drag.x, 0.3, N - 0.3), clamp(drag.y, 0.3, N - 0.3), drag.tile, { dragging: true, lift: 1 });
+  ctx.restore();
+}
+
+// ---------- frame ----------
+function render() {
+  if (!S) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, S, S);
+  const loc = locateTiles(state.grid);
+
+  const bg = ctx.createRadialGradient(S / 2, S * 0.44, S * 0.1, S / 2, S * 0.44, S * 0.75);
+  bg.addColorStop(0, 'rgba(201,162,75,0.055)');
+  bg.addColorStop(1, 'rgba(201,162,75,0)');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, S, S);
+
+  drawBezel();
+  drawWell();
+  drawPartitionOverlay();
+  drawEdgeGlow(loc);
+  drawTrail();
+  drawTiles(loc);
+  drawDragLayer(loc);
+}
+
+// ---------- UI sync ----------
+function captionText() {
+  const now = performance.now();
+  if (now - originFlashAt < 1800) return 'AT ORIGIN · TICK 0 · TIME CANNOT RUN BACKWARD PAST THE ORIGIN · DRIVE RESET TO FORWARD';
+  if (anim) {
+    const ph = phaseName(anim.n);
+    return anim.naturalDir > 0
+      ? 'APPLYING TICK ' + anim.n + ' · PHASE ' + ph + ' PARTITION · ALL BLOCKS TRANSFORM SIMULTANEOUSLY'
+      : 'UNDOING TICK ' + anim.n + ' · INVERSE ROTATIONS · PHASE ' + ph + ' PARTITION';
+  }
+  if (transport.active) return 'ENGAGING TEMPORAL DRIVE…';
+  if (editEnabled()) {
+    if (hoverCellIdx >= 0) {
+      const info = blockInfoAt(hoverCellIdx);
+      if (info) return 'BLOCK (' + info.ax + ',' + info.ay + ') · ' + info.count + (info.count === 1 ? ' TILE' : ' TILES') + ' → ' + info.rule + ' · DRAG TILES TO REARRANGE';
+    }
+    return 'HALTED AT TICK ' + state.tick + ' · DRAG TILES TO REARRANGE · CLICK A TILE TO TRACK · NEXT FORWARD TICK ' + (state.tick + 1) + ' USES PHASE ' + phaseName(state.tick + 1);
+  }
+  return 'HALTED AT TICK ' + state.tick;
+}
+
+function syncUI() {
+  setText(tickValueEl, String(state.tick).padStart(6, '0'));
+
+  let dirText, dirCls;
+  if (transport.active) { dirText = transport.dir > 0 ? '▶ Forward' : '◀ Reverse'; dirCls = 'chip live'; }
+  else if (anim) { dirText = '❚❚ Paused'; dirCls = 'chip'; }
+  else { dirText = '■ Halted'; dirCls = 'chip'; }
+  setText(dirChipEl, dirText);
+  setClass(dirChipEl, dirCls, 'dirChip');
+
+  const ph = phaseName(displayTick());
+  setText(phaseChipEl, anim ? 'Phase ' + ph : 'Phase ' + ph + ' · next');
+
+  const playing = transport.active;
+  setText(playLabelEl, playing ? 'Pause' : 'Play');
+  setClass(playBtn, 'btn primary' + (playing ? ' playing' : ''), 'playBtn');
+  setClass(dirFwdBtn, 'seg-btn' + (transport.dir > 0 ? ' active' : ''), 'dirFwd');
+  setClass(dirRevBtn, 'seg-btn' + (transport.dir < 0 ? ' active' : ''), 'dirRev');
+  setDisabled(stepBackBtn, state.tick === 0 && !anim, 'stepBack');
+
+  const tps = speedTps;
+  setText(speedReadoutEl, (tps < 10 ? tps.toFixed(1) : String(Math.round(tps))) + ' ticks/s · ' + Math.round(1000 / tps) + ' ms/tick');
+
+  if (tracked >= 0) {
+    const loc = locateTiles(state.grid);
+    const i = loc[tracked];
+    setText(trackReadoutEl, i >= 0
+      ? 'Tile ' + LETTERS[tracked] + ' · cell (' + (i % N) + ',' + Math.floor(i / N) + ')'
+      : 'Tile ' + LETTERS[tracked] + ' · in motion');
+  } else {
+    setText(trackReadoutEl, 'No tile tracked');
+  }
+  setDisabled(clearTrackBtn, tracked < 0, 'clearTrack');
+
+  setText(gridCurrentEl, gridToText(state.grid));
+  const match = gridsEqual(state.grid, INITIAL);
+  setText(matchBadgeEl, match ? 'matches initial' : 'differs');
+  setClass(matchBadgeEl, 'badge' + (match ? ' good' : ''), 'matchBadge');
+
+  setText(captionEl, captionText());
+  setText(hintEl, editEnabled()
+    ? 'Drag tiles to rearrange · click a tile to track its path · space plays'
+    : 'Click a tile to track its path · space plays · arrow keys step');
+}
+
+// ---------- transport actions ----------
+function cancelDrag() { drag = null; pointerInfo = null; }
+
+function togglePlay() {
+  cancelDrag();
+  if (transport.active) {
+    transport.active = false;
+  } else {
+    transport.active = true;
+    transport.once = false;
+  }
+  syncUI();
+}
+
+function doStep(d) {
+  if (d < 0 && state.tick === 0 && !anim) return;
+  cancelDrag();
+  transport.active = true;
+  transport.dir = d;
+  transport.once = true;
+  syncUI();
+}
+
+function applySpeed() {
+  const v = Number(speedEl.value) / 1000;
+  speedTps = 0.5 * Math.pow(60, v);
+  syncUI();
+}
+
+function onReset() {
+  if (!window.confirm('Return the field to its initial configuration and reset the tick counter to 0?')) return;
+  cancelDrag();
+  state.grid = initialGrid();
+  state.tick = 0;
+  anim = null;
+  transport.active = false;
+  transport.once = false;
+  transport.dir = 1;
+  tracked = -1;
+  trailCount = 0;
+  originFlashAt = -1e9;
+  syncUI();
+}
+
+function onTest() {
+  testBtn.disabled = true;
+  testResultEl.hidden = false;
+  testResultEl.className = 'test-result running';
+  testResultEl.textContent = 'Running 100 000 ticks forward, then 100 000 backward…';
+  setTimeout(() => {
+    const T0 = state.tick;
+    const g0 = state.grid.slice();
+    const h0 = hashGrid(g0, T0);
+    const FWD = 100000;
+    const t0 = performance.now();
+    let g = g0.slice();
+    for (let k = 1; k <= FWD; k++) g = stepState(g, T0 + k, 1);
+    const hMid = hashGrid(g, T0 + FWD);
+    for (let k = FWD; k >= 1; k--) g = stepState(g, T0 + k, -1);
+    const h1 = hashGrid(g, T0);
+    const ms = performance.now() - t0;
+    const pass = gridsEqual(g, g0);
+    testResultEl.className = 'test-result ' + (pass ? 'pass' : 'fail');
+    testResultEl.textContent =
+      (pass ? '✓ REVERSIBILITY VERIFIED\n' : '✗ TEST FAILED\n') +
+      'start    tick ' + T0 + ' · hash ' + h0 + '\n' +
+      'forward  ' + FWD.toLocaleString('en-US') + ' ticks → hash ' + hMid + '\n' +
+      'back     ' + FWD.toLocaleString('en-US') + ' ticks → hash ' + h1 + '\n' +
+      'recovered exact original state: ' + (pass ? 'YES' : 'NO') + '\n' +
+      'elapsed ' + ms.toFixed(0) + ' ms · no states stored';
+    testBtn.disabled = false;
+  }, 50);
+}
+
+// ---------- pointer interaction ----------
+function eventCell(e) {
+  const r = canvas.getBoundingClientRect();
+  const scale = r.width ? S / r.width : 1;
+  const px = (e.clientX - r.left) * scale;
+  const py = (e.clientY - r.top) * scale;
+  return {
+    x: (px - BX) / CELL,
+    y: (py - BY) / CELL,
+    inside: px >= BX && px <= BX + BOARD && py >= BY && py <= BY + BOARD,
+  };
+}
+
+function hitTile(cx, cy) {
+  if (cx < 0 || cx >= N || cy < 0 || cy >= N) return -1;
+  const loc = locateTiles(state.grid);
+  let best = -1, bestD = 1e9;
+  for (let t = 0; t < NTILES; t++) {
+    const pos = tilePos(t, loc);
+    if (!pos) continue;
+    const px = modN(pos.x), py = modN(pos.y);
+    const dx = Math.min(Math.abs(cx - px), Math.abs(cx - px + N), Math.abs(cx - px - N));
+    const dy = Math.min(Math.abs(cy - py), Math.abs(cy - py + N), Math.abs(cy - py - N));
+    if (dx <= 0.42 && dy <= 0.42) {
+      const d = dx + dy;
+      if (d < bestD) { bestD = d; best = t; }
+    }
+  }
+  return best;
+}
+
+function updateCursor() {
+  let cur = 'default';
+  if (drag) cur = 'grabbing';
+  else if (hoverTile >= 0) cur = editEnabled() ? 'grab' : 'pointer';
+  else if (hoverCellIdx >= 0 && editEnabled()) cur = 'crosshair';
+  if (canvas.style.cursor !== cur) canvas.style.cursor = cur;
+}
+
+function onPointerDown(e) {
+  const c = eventCell(e);
+  const t = c.inside ? hitTile(c.x, c.y) : -1;
+  pointerInfo = { sx: e.clientX, sy: e.clientY, tile: t, moved: false, id: e.pointerId };
+  if (t >= 0) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  }
+  e.preventDefault();
+}
+
+function onPointerMove(e) {
+  const c = eventCell(e);
+  if (pointerInfo) {
+    if (Math.hypot(e.clientX - pointerInfo.sx, e.clientY - pointerInfo.sy) > 6) pointerInfo.moved = true;
+    if (pointerInfo.moved && pointerInfo.tile >= 0 && editEnabled()) {
+      drag = { tile: pointerInfo.tile, x: clamp(c.x, 0.3, N - 0.3), y: clamp(c.y, 0.3, N - 0.3) };
+    }
+  }
+  if (c.inside) {
+    hoverCellIdx = idx(clamp(Math.floor(c.x), 0, N - 1), clamp(Math.floor(c.y), 0, N - 1));
+    hoverTile = hitTile(c.x, c.y);
+  } else {
+    hoverCellIdx = -1;
+    hoverTile = -1;
+  }
+  updateCursor();
+}
+
+function onPointerUp() {
+  if (!pointerInfo) return;
+  const info = pointerInfo;
+  pointerInfo = null;
+  if (!info.moved) {
+    // click: toggle tracking
+    if (info.tile >= 0) {
+      tracked = tracked === info.tile ? -1 : info.tile;
+    } else {
+      tracked = -1;
+    }
+    trailCount = 0;
+  } else if (drag && editEnabled()) {
+    // drop: move or swap
+    const tx = clamp(Math.floor(drag.x), 0, N - 1);
+    const ty = clamp(Math.floor(drag.y), 0, N - 1);
+    const targetIdx = idx(tx, ty);
+    const loc = locateTiles(state.grid);
+    const fromIdx = loc[drag.tile];
+    if (fromIdx >= 0 && targetIdx !== fromIdx) {
+      const other = state.grid[targetIdx];
+      state.grid[targetIdx] = drag.tile;
+      state.grid[fromIdx] = other;
+      trailCount = 0;
+    }
+  }
+  drag = null;
+  syncUI();
+}
+
+function onPointerCancel() {
+  pointerInfo = null;
+  drag = null;
+}
+
+function onKeyDown(e) {
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.code === 'ArrowRight') { e.preventDefault(); doStep(1); }
+  else if (e.code === 'ArrowLeft') { e.preventDefault(); doStep(-1); }
+}
+
+// ---------- wiring ----------
+playBtn.addEventListener('click', togglePlay);
+stepFwdBtn.addEventListener('click', () => doStep(1));
+stepBackBtn.addEventListener('click', () => doStep(-1));
+dirFwdBtn.addEventListener('click', () => { transport.dir = 1; syncUI(); });
+dirRevBtn.addEventListener('click', () => { transport.dir = -1; syncUI(); });
+speedEl.addEventListener('input', applySpeed);
+partitionToggleEl.addEventListener('change', () => { showPartition = partitionToggleEl.checked; syncUI(); });
+clearTrackBtn.addEventListener('click', () => { tracked = -1; trailCount = 0; syncUI(); });
+resetBtn.addEventListener('click', onReset);
+testBtn.addEventListener('click', onTest);
+canvas.addEventListener('pointerdown', onPointerDown);
+canvas.addEventListener('pointermove', onPointerMove);
+window.addEventListener('pointerup', onPointerUp);
+window.addEventListener('pointercancel', onPointerCancel);
+window.addEventListener('keydown', onKeyDown);
+
+// ---------- rule icons + grain ----------
+function drawRuleIcons() {
+  const icons = document.querySelectorAll('canvas.rule-icon');
+  icons.forEach((cv) => {
+    const count = Number(cv.dataset.count) || 0;
+    const q = Number(cv.dataset.q) || 0;
+    const size = 30;
+    const d = window.devicePixelRatio || 1;
+    cv.width = Math.round(size * d);
+    cv.height = Math.round(size * d);
+    cv.style.width = size + 'px';
+    cv.style.height = size + 'px';
+    const c = cv.getContext('2d');
+    c.setTransform(d, 0, 0, d, 0, 0);
+    c.clearRect(0, 0, size, size);
+    const pad = 3.5;
+    const cs = (size - pad * 2) / 2;
+    c.strokeStyle = 'rgba(214,221,230,0.20)';
+    c.lineWidth = 1;
+    for (let dy = 0; dy < 2; dy++) {
+      for (let dx = 0; dx < 2; dx++) {
+        c.strokeRect(pad + dx * cs + 0.5, pad + dy * cs + 0.5, cs - 1, cs - 1);
+      }
+    }
+    c.fillStyle = '#e9e2d0';
+    for (let i = 0; i < count && i < 4; i++) {
+      const dx = i % 2, dy = Math.floor(i / 2);
+      c.beginPath();
+      c.arc(pad + (dx + 0.5) * cs, pad + (dy + 0.5) * cs, 2.2, 0, Math.PI * 2);
+      c.fill();
+    }
+    if (q !== 0) {
+      const cx = size / 2, cy = size / 2, r = size * 0.37;
+      const a0 = -Math.PI * 0.75;
+      const a1 = a0 + (q * Math.PI) / 2;
+      c.strokeStyle = 'rgba(236,208,138,0.85)';
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.arc(cx, cy, r, a0, a1, q < 0);
+      c.stroke();
+      const ex = cx + r * Math.cos(a1), ey = cy + r * Math.sin(a1);
+      const sgn = q > 0 ? 1 : -1;
+      const tx = -Math.sin(a1) * sgn, ty = Math.cos(a1) * sgn;
+      const px2 = -ty, py2 = tx;
+      const hs = 3.4;
+      c.fillStyle = 'rgba(236,208,138,0.9)';
+      c.beginPath();
+      c.moveTo(ex + tx * hs, ey + ty * hs);
+      c.lineTo(ex - tx * hs * 0.3 + px2 * hs * 0.75, ey - ty * hs * 0.3 + py2 * hs * 0.75);
+      c.lineTo(ex - tx * hs * 0.3 - px2 * hs * 0.75, ey - ty * hs * 0.3 - py2 * hs * 0.75);
+      c.closePath();
+      c.fill();
+    }
+  });
+}
+
+function buildGrain() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const g = c.getContext('2d');
+  const img = g.createImageData(128, 128);
+  let seed = 987654321;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor(rnd() * 255);
+    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const grainEl = document.querySelector('.grain');
+  if (grainEl) grainEl.style.backgroundImage = 'url(' + c.toDataURL() + ')';
+}
+
+// ---------- main loop ----------
+function frame(now) {
+  const dt = now - lastFrame;
+  lastFrame = now;
+  update(dt, {
+    onCommit: syncUI,
+    onOrigin: () => { originFlashAt = performance.now(); transport.dir = 1; syncUI(); },
+  });
+  sampleTrail();
+  render();
+  syncUI();
+  requestAnimationFrame(frame);
+}
+
+function init() {
+  buildGrain();
+  drawRuleIcons();
+  setText(gridInitialEl, gridToText(INITIAL));
+  speedEl.value = '437';
+  applySpeed();
+  layout();
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(() => layout());
+    ro.observe(stageEl);
+    ro.observe(captionEl);
+  }
+  window.addEventListener('resize', layout);
+  syncUI();
+  requestAnimationFrame(frame);
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "slug": "reversible-machine-flash",
+  "title": "The Reversible Machine",
+  "subtitle": "Mistral 5 Flash \u00b7 Max",
+  "summary": "Turn time forward and backward on a toroidal clockwork grid. Inspect the rotating blocks, track an individual tile and test whether 100,000 reverse ticks recover the original board.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Simulation",
+  "tags": [
+    "Canvas 2D",
+    "Reversible Computing",
+    "Cellular Automata",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "model": {
+    "name": "Mistral 5 Flash",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash"
+  },
+  "runtime": {
+    "harness": "Mistral Vibe",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "wall_time_s": 591.2,
+    "tokens_generated": 206944,
+    "tokens_prompt_total": 5005516,
+    "tokens_cache_read": 4838912,
+    "note": "First build request through the final delivery reply. Vibe checkpoint totals exclude subsequent preview requests. Output includes any reasoning counted by Vibe."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 1,
+    "total_lines": 1780,
+    "total_bytes": 65715,
+    "files": [
+      "index.html"
+    ]
+  }
+}

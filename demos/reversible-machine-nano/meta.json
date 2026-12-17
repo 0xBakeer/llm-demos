@@ -1,0 +1,51 @@
+{
+  "slug": "reversible-machine-nano",
+  "title": "The Reversible Machine",
+  "subtitle": "Mistral 5 Nano \u00b7 Max",
+  "summary": "Follow lettered tiles through an 8 \u00d7 8 grid with wraparound edges. Step in either direction, swap tiles while paused, or run the built-in 100,000-tick round trip.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Simulation",
+  "tags": [
+    "Canvas 2D",
+    "Reversible Computing",
+    "Cellular Automata",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "model": {
+    "name": "Mistral 5 Nano",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-nano"
+  },
+  "runtime": {
+    "harness": "Mistral Vibe",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "tokens_generated": 169471,
+    "tokens_prompt_total": 4015449,
+    "tokens_cache_read": 3971328,
+    "wall_time_s": 498.1,
+    "note": "Vibe reports combined output usage. A separate reasoning count and generation speed were unavailable."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 1,
+    "total_lines": 1928,
+    "total_bytes": 55320,
+    "files": [
+      "index.html"
+    ]
+  }
+}

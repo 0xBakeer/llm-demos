@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reversible Machine</title>
+<style>
+  :root {
+    --bg: #05080c;
+    --bg-2: #0a1118;
+    --panel: rgba(13, 22, 31, 0.86);
+    --panel-border: rgba(120, 200, 255, 0.12);
+    --text: #d7e3ec;
+    --muted: #7f94a5;
+    --accent: #5eead4;
+    --accent-2: #2dd4bf;
+    --amber: #fbbf24;
+    --danger: #f87171;
+    --success: #4ade80;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', 'Courier New', monospace;
+    --font-serif: Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    overflow-x: hidden;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 18% 0%, rgba(20, 50, 65, 0.28), transparent 42%),
+      radial-gradient(circle at 82% 100%, rgba(40, 25, 10, 0.18), transparent 45%),
+      var(--bg);
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  #header {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid rgba(120, 200, 255, 0.1);
+    background: linear-gradient(180deg, rgba(8, 15, 22, 0.75), rgba(5, 8, 12, 0.2));
+    backdrop-filter: blur(8px);
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #eaf4f8;
+    text-shadow: 0 0 24px rgba(94, 234, 212, 0.12);
+  }
+
+  .title-block .subtitle {
+    margin: 5px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  #main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    padding: 18px;
+    min-height: 0;
+    height: calc(100vh - 82px);
+  }
+
+  #stage {
+    position: relative;
+    min-height: 420px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(22, 45, 62, 0.65), rgba(5, 9, 14, 0.96) 72%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 3px),
+      #05090d;
+    box-shadow:
+      inset 0 0 80px rgba(0, 0, 0, 0.65),
+      0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  #stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(0, 0, 0, 0.28) 100%);
+    z-index: 1;
+  }
+
+  #machine-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    z-index: 0;
+  }
+
+  #stage-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    align-content: space-between;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
+
+  .overlay-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .overlay-label {
+    font-size: 0.55rem;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
+  .overlay-value {
+    font-size: 0.82rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .top-left { grid-column: 1; grid-row: 1; }
+  .top-right { grid-column: 2; grid-row: 1; align-items: flex-end; text-align: right; }
+  .bottom-left { grid-column: 1; grid-row: 2; align-self: end; }
+  .bottom-right { grid-column: 2; grid-row: 2; align-items: flex-end; text-align: right; align-self: end; }
+
+  #panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    overflow-y: auto;
+    max-height: calc(100vh - 118px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  #panel::-webkit-scrollbar { width: 8px; }
+  #panel::-webkit-scrollbar-track { background: transparent; }
+  #panel::-webkit-scrollbar-thumb {
+    background: rgba(120, 200, 255, 0.14);
+    border-radius: 4px;
+  }
+
+  .panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(120, 200, 255, 0.08);
+  }
+
+  .panel-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(120, 200, 255, 0.16), transparent);
+  }
+
+  .tick-readout {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tick-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tick-value {
+    font-family: var(--font-mono);
+    font-size: 2rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 16px rgba(94, 234, 212, 0.28);
+  }
+
+  .progress-track {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to right, var(--accent-2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.04s linear;
+  }
+
+  .transport-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .transport-grid.secondary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  button {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(120, 200, 255, 0.15);
+    border-radius: 5px;
+    padding: 10px 7px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    user-select: none;
+  }
+
+  button:hover:not(:disabled) {
+    background: rgba(94, 234, 212, 0.07);
+    border-color: rgba(94, 234, 212, 0.38);
+    color: var(--accent);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  button:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+  }
+
+  button.primary {
+    background: linear-gradient(180deg, rgba(94, 234, 212, 0.16), rgba(94, 234, 212, 0.045));
+    border-color: rgba(94, 234, 212, 0.4);
+    color: var(--accent);
+    padding: 12px 10px;
+  }
+
+  button.active {
+    background: rgba(94, 234, 212, 0.14);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 14px rgba(94, 234, 212, 0.16);
+  }
+
+  button.small {
+    padding: 8px 5px;
+    font-size: 0.6rem;
+  }
+
+  .button-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+
+  .button-row.three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .speed-control {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(94, 234, 212, 0.55);
+    cursor: pointer;
+    border: none;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(94, 234, 212, 0.55);
+    cursor: pointer;
+    border: none;
+  }
+
+  #speed-value {
+    color: var(--accent);
+    min-width: 48px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .switch-row input {
+    display: none;
+  }
+
+  .switch {
+    position: relative;
+    width: 36px;
+    height: 18px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(120, 200, 255, 0.12);
+    transition: background 0.15s ease, border-color 0.15s ease;
+    flex: none;
+  }
+
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .switch-row input:checked + .switch {
+    background: rgba(94, 234, 212, 0.2);
+    border-color: rgba(94, 234, 212, 0.5);
+  }
+
+  .switch-row input:checked + .switch::after {
+    transform: translateX(18px);
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(94, 234, 212, 0.5);
+  }
+
+  .info-line {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .info-line strong {
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .hint {
+    font-family: var(--font-ui);
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--muted);
+    padding: 8px 10px;
+    background: rgba(94, 234, 212, 0.045);
+    border-left: 2px solid rgba(94, 234, 212, 0.55);
+    border-radius: 3px;
+  }
+
+  .test-result {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 9px 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(120, 200, 255, 0.06);
+    line-height: 1.4;
+  }
+
+  .test-result.running { color: var(--accent); }
+  .test-result.pass { color: var(--success); border-color: rgba(74, 222, 128, 0.18); }
+  .test-result.fail { color: var(--danger); border-color: rgba(248, 113, 113, 0.18); }
+
+  .grid-display {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(120, 200, 255, 0.08);
+    border-radius: 5px;
+  }
+
+  .grid-display .cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    border-radius: 3px;
+    line-height: 1;
+  }
+
+  .grid-display .cell.tile {
+    background: linear-gradient(180deg, #eef4f7, #b9c7d1);
+    color: #0a0e14;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  .grid-display .cell.empty {
+    background: rgba(255, 255, 255, 0.025);
+    color: rgba(127, 148, 165, 0.45);
+  }
+
+  .law-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 5px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .law-grid span:nth-child(odd) {
+    color: var(--accent);
+  }
+
+  .panel-note {
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    line-height: 1.5;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(127, 148, 165, 0.65);
+    padding-top: 2px;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 980px) {
+    #main {
+      grid-template-columns: 1fr;
+      height: auto;
+      min-height: 0;
+    }
+    #stage {
+      min-height: 62vh;
+    }
+    #panel {
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  @media (max-width: 620px) {
+    #header {
+      padding: 14px 16px 12px;
+      align-items: flex-start;
+    }
+    .header-meta { display: none; }
+    #main {
+      padding: 10px;
+      gap: 10px;
+    }
+    #panel {
+      padding: 12px;
+    }
+    .tick-value {
+      font-size: 1.6rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="header">
+    <div class="title-block">
+      <h1>The Reversible Machine</h1>
+      <p class="subtitle">An instrument for perfectly undoing time</p>
+    </div>
+    <div class="header-meta">
+      <span>Fictional law of physics</span>
+      <span>8 × 8 torus</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <section id="stage" aria-label="Reversible machine simulation">
+      <canvas id="machine-canvas" aria-label="Interactive 8 by 8 grid of the reversible machine"></canvas>
+      <div id="stage-overlay">
+        <div class="overlay-block top-left">
+          <span class="overlay-label">Tick</span>
+          <span id="overlay-tick" class="overlay-value">000000</span>
+        </div>
+        <div class="overlay-block top-right">
+          <span class="overlay-label">Partition</span>
+          <span id="overlay-partition" class="overlay-value">0,0 · NEXT FWD</span>
+        </div>
+        <div class="overlay-block bottom-left">
+          <span class="overlay-label">Tracked</span>
+          <span id="overlay-tracked" class="overlay-value">—</span>
+        </div>
+        <div class="overlay-block bottom-right">
+          <span class="overlay-label">Speed</span>
+          <span id="overlay-speed" class="overlay-value">1.00×</span>
+        </div>
+      </div>
+    </section>
+
+    <aside id="panel">
+      <section class="panel-section">
+        <div class="section-label">Transport</div>
+        <div class="tick-readout">
+          <span class="tick-label">Committed tick</span>
+          <span id="tick-value" class="tick-value">000000</span>
+        </div>
+        <div class="progress-track"><div id="progress-fill" class="progress-fill"></div></div>
+        <div class="transport-grid">
+          <button id="btn-reverse" class="btn" aria-label="Play backward">◀ REV</button>
+          <button id="btn-pause" class="btn" aria-label="Pause">❚❚ PAUSE</button>
+          <button id="btn-forward" class="btn" aria-label="Play forward">FWD ▶</button>
+        </div>
+        <div class="transport-grid secondary">
+          <button id="btn-step-back" class="btn small" aria-label="Step backward">◀ STEP</button>
+          <button id="btn-step-fwd" class="btn small" aria-label="Step forward">STEP ▶</button>
+        </div>
+        <div class="speed-control">
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0.25" max="8" step="0.25" value="1">
+          <span id="speed-value">1.00×</span>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Instrument</div>
+        <label class="switch-row">
+          <span>Show partitions</span>
+          <input id="partition-toggle" type="checkbox" checked>
+          <span class="switch"></span>
+        </label>
+        <div id="partition-info" class="info-line">PARTITION: 0,0 · NEXT FWD</div>
+        <div class="button-row three">
+          <button id="btn-clear-track" class="btn small">CLEAR TRACK</button>
+          <button id="btn-edit" class="btn small">EDIT MODE</button>
+          <button id="btn-reset" class="btn small">RESET</button>
+        </div>
+        <div id="track-info" class="info-line">TRACKED: <strong id="track-letter">—</strong></div>
+        <div id="edit-hint" class="hint hidden">EDIT: click a cell, then another to swap. Editing is available only while paused.</div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Reversibility</div>
+        <button id="btn-test" class="btn primary">RUN 100K TEST</button>
+        <div id="test-progress" class="progress-track hidden"><div id="test-progress-fill" class="progress-fill"></div></div>
+        <div id="test-result" class="test-result">NOT RUN</div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Grid readout</div>
+        <div id="grid-display" class="grid-display"></div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-label">Law</div>
+        <div class="law-grid">
+          <span>0 / 4</span><span>Still</span>
+          <span>1</span><span>90° CW</span>
+          <span>2</span><span>180°</span>
+          <span>3</span><span>90° CCW</span>
+          <span>Odd</span><span>Origin 0,0</span>
+          <span>Even</span><span>Shift +1</span>
+        </div>
+        <div class="panel-note">Backward time uses the inverse rotation. No grid states or movement histories are stored.</div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ============================================================
+  // SIMULATION LOGIC
+  // ============================================================
+  const N = 8;
+  const INITIAL_STR = `AB..C..D
+E...F...
+..GH....
+..IJ....
+K......L
+........
+....MN..
+.......O`;
+  const INITIAL_GRID = INITIAL_STR.replace(/\n/g, '').split('');
+
+  function createEmptyGrid() {
+    return new Array(N * N).fill('.');
+  }
+
+  function cloneGrid(grid) {
+    return grid.slice();
+  }
+
+  function idx(row, col) {
+    row = ((row % N) + N) % N;
+    col = ((col % N) + N) % N;
+    return row * N + col;
+  }
+
+  function isOdd(tick) {
+    return ((tick % 2) + 2) % 2 === 1;
+  }
+
+  function partitionOrigin(tick) {
+    return isOdd(tick) ? 0 : 1;
+  }
+
+  function getPartitionOrigins(tick) {
+    const origin = partitionOrigin(tick);
+    const origins = [];
+    for (let r = origin; r < N; r += 2) {
+      for (let c = origin; c < N; c += 2) {
+        origins.push({ r, c });
+      }
+    }
+    return origins;
+  }
+
+  function angleForCount(count) {
+    if (count === 1) return 90;
+    if (count === 2) return 180;
+    if (count === 3) return -90;
+    return 0;
+  }
+
+  function rotateLocal(r, c, degrees) {
+    if (degrees === 90) return [c, 1 - r];
+    if (degrees === 180 || degrees === -180) return [1 - r, 1 - c];
+    if (degrees === -90) return [1 - c, r];
+    return [r, c];
+  }
+
+  // Applies one reversible tick. Reads from `grid`, writes into `out`.
+  // The inverse step is the same operation with fromTick/toTick swapped.
+  function stepGrid(grid, fromTick, toTick, out) {
+    const maxTick = Math.max(fromTick, toTick);
+    const origins = getPartitionOrigins(maxTick);
+    const forward = toTick > fromTick;
+
+    for (let i = 0; i < out.length; i++) out[i] = '.';
+
+    for (const { r: r0, c: c0 } of origins) {
+      const localCells = [
+        [0, 0], // TL
+        [0, 1], // TR
+        [1, 0], // BL
+        [1, 1]  // BR
+      ];
+
+      let count = 0;
+      for (const [lr, lc] of localCells) {
+        if (grid[idx(r0 + lr, c0 + lc)] !== '.') count++;
+      }
+
+      const fwdAngle = angleForCount(count);
+      const animAngle = forward ? fwdAngle : -fwdAngle;
+
+      for (const [lr, lc] of localCells) {
+        const val = grid[idx(r0 + lr, c0 + lc)];
+        if (val === '.') continue;
+        const [nr, nc] = rotateLocal(lr, lc, animAngle);
+        out[idx(r0 + nr, c0 + nc)] = val;
+      }
+    }
+
+    return out;
+  }
+
+  function gridToString(grid) {
+    let s = '';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        s += grid[idx(r, c)];
+      }
+      if (r < N - 1) s += '\n';
+    }
+    return s;
+  }
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  const state = {
+    grid: cloneGrid(INITIAL_GRID),
+    nextGrid: createEmptyGrid(),
+    tick: 0,
+    playing: false,
+    direction: 1,
+    singleStep: null,
+    anim: null,
+    speed: 1,
+    showPartitions: true,
+    trackedLetter: null,
+    editMode: false,
+    editSelection: null,
+    hoverCell: null,
+    pauseRequested: false,
+    pauseProgressDir: 0,
+    test: null,
+    gridVersion: 0,
+    lastRenderedGridVersion: -1,
+    uiDirty: true
+  };
+
+  // ============================================================
+  // DOM REFERENCES
+  // ============================================================
+  const el = {
+    canvas: document.getElementById('machine-canvas'),
+    stage: document.getElementById('stage'),
+    tickValue: document.getElementById('tick-value'),
+    overlayTick: document.getElementById('overlay-tick'),
+    overlayPartition: document.getElementById('overlay-partition'),
+    overlayTracked: document.getElementById('overlay-tracked'),
+    overlaySpeed: document.getElementById('overlay-speed'),
+    partitionInfo: document.getElementById('partition-info'),
+    btnReverse: document.getElementById('btn-reverse'),
+    btnForward: document.getElementById('btn-forward'),
+    btnPause: document.getElementById('btn-pause'),
+    btnStepBack: document.getElementById('btn-step-back'),
+    btnStepFwd: document.getElementById('btn-step-fwd'),
+    speed: document.getElementById('speed'),
+    speedValue: document.getElementById('speed-value'),
+    partitionToggle: document.getElementById('partition-toggle'),
+    btnClearTrack: document.getElementById('btn-clear-track'),
+    btnEdit: document.getElementById('btn-edit'),
+    btnReset: document.getElementById('btn-reset'),
+    editHint: document.getElementById('edit-hint'),
+    trackLetter: document.getElementById('track-letter'),
+    btnTest: document.getElementById('btn-test'),
+    testProgress: document.getElementById('test-progress'),
+    testProgressFill: document.getElementById('test-progress-fill'),
+    testResult: document.getElementById('test-result'),
+    gridDisplay: document.getElementById('grid-display'),
+    progressFill: document.getElementById('progress-fill')
+  };
+
+  const ctx = el.canvas.getContext('2d');
+
+  // ============================================================
+  // CANVAS LAYOUT
+  // ============================================================
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  let dpr = 1;
+  let worldRect = { x: 0, y: 0, size: 0 };
+  let cellSize = 0;
+  let tileSizePx = 0;
+  let visualTileRects = [];
+  let worldBgGradient = null;
+  let vignetteGradient = null;
+
+  function resizeCanvas() {
+    const rect = el.canvas.getBoundingClientRect();
+    const width = Math.max(1, rect.width);
+    const height = Math.max(1, rect.height);
+    dpr = window.devicePixelRatio || 1;
+
+    el.canvas.width = Math.round(width * dpr);
+    el.canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    canvasWidth = width;
+    canvasHeight = height;
+
+    const padding = Math.max(32, Math.min(width, height) * 0.07);
+    const worldSize = Math.max(1, Math.min(width, height) - padding * 2);
+    worldRect = {
+      x: (width - worldSize) / 2,
+      y: (height - worldSize) / 2,
+      size: worldSize
+    };
+    cellSize = worldSize / N;
+    tileSizePx = cellSize * 0.86;
+
+    const cx = worldRect.x + worldRect.size / 2;
+    const cy = worldRect.y + worldRect.size / 2;
+
+    worldBgGradient = ctx.createRadialGradient(cx, cy, worldRect.size * 0.08, cx, cy, worldRect.size * 0.78);
+    worldBgGradient.addColorStop(0, 'rgba(16, 32, 44, 0.95)');
+    worldBgGradient.addColorStop(1, 'rgba(4, 8, 12, 0.98)');
+
+    vignetteGradient = ctx.createRadialGradient(cx, cy, worldRect.size * 0.32, cx, cy, worldRect.size * 0.76);
+    vignetteGradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vignetteGradient.addColorStop(1, 'rgba(0, 0, 0, 0.36)');
+  }
+
+  // ============================================================
+  // ANIMATION / SIMULATION CONTROL
+  // ============================================================
+  function getAnimationDuration() {
+    const base = 650;
+    return Math.max(70, Math.min(1600, base / state.speed));
+  }
+
+  function startTransition(direction) {
+    if (state.anim) return;
+    const fromTick = state.tick;
+    const toTick = fromTick + direction;
+    state.anim = {
+      fromTick,
+      toTick,
+      direction,
+      progress: 0,
+      duration: getAnimationDuration(),
+      progressDir: 1
+    };
+    markDirty();
+  }
+
+  function commitCurrentTransition() {
+    const anim = state.anim;
+    if (!anim) return;
+    stepGrid(state.grid, anim.fromTick, anim.toTick, state.nextGrid);
+    const tmp = state.grid;
+    state.grid = state.nextGrid;
+    state.nextGrid = tmp;
+    state.tick = anim.toTick;
+    state.anim = null;
+    state.gridVersion++;
+    markDirty();
+  }
+
+  function updateSimulation(dt) {
+    if (state.anim) {
+      let desired = 0;
+      if (state.pauseRequested) {
+        desired = state.pauseProgressDir;
+      } else if (state.playing) {
+        desired = state.direction;
+      } else if (state.singleStep) {
+        desired = state.singleStep.direction;
+      }
+
+      if (desired !== 0) {
+        if (state.pauseRequested) {
+          state.anim.progressDir = state.pauseProgressDir;
+        } else {
+          state.anim.progressDir = (desired === state.anim.direction) ? 1 : -1;
+        }
+
+        state.anim.progress += state.anim.progressDir * dt / state.anim.duration;
+
+        if (state.anim.progress >= 1) {
+          state.anim.progress = 1;
+          commitCurrentTransition();
+
+          if (state.pauseRequested) {
+            state.pauseRequested = false;
+            state.playing = false;
+            state.singleStep = null;
+            state.pauseProgressDir = 0;
+            markDirty();
+          } else if (state.singleStep) {
+            state.singleStep = null;
+            markDirty();
+          } else if (state.playing) {
+            startTransition(state.direction);
+            markDirty();
+          }
+        } else if (state.anim.progress <= 0) {
+          state.anim.progress = 0;
+          state.anim = null;
+
+          if (state.pauseRequested) {
+            state.pauseRequested = false;
+            state.playing = false;
+            state.singleStep = null;
+            state.pauseProgressDir = 0;
+            markDirty();
+          } else if (state.singleStep) {
+            state.singleStep = null;
+            markDirty();
+          } else if (state.playing) {
+            startTransition(state.direction);
+            markDirty();
+          }
+        }
+      }
+    } else {
+      if (state.playing) {
+        startTransition(state.direction);
+        markDirty();
+      } else if (state.singleStep) {
+        startTransition(state.singleStep.direction);
+        markDirty();
+      } else if (state.pauseRequested) {
+        state.pauseRequested = false;
+        state.pauseProgressDir = 0;
+        markDirty();
+      }
+    }
+  }
+
+  function play(direction) {
+    state.editMode = false;
+    state.editSelection = null;
+    state.hoverCell = null;
+    state.playing = true;
+    state.direction = direction;
+    state.singleStep = null;
+    state.pauseRequested = false;
+    state.pauseProgressDir = 0;
+    if (!state.anim) startTransition(direction);
+    markDirty();
+  }
+
+  function requestPause() {
+    if (state.anim) {
+      state.pauseRequested = true;
+      state.pauseProgressDir = state.anim.progressDir || 1;
+      state.playing = false;
+      state.singleStep = null;
+    } else {
+      state.playing = false;
+      state.singleStep = null;
+      state.pauseRequested = false;
+      state.pauseProgressDir = 0;
+    }
+    markDirty();
+  }
+
+  function stepOnce(direction) {
+    if (state.playing || state.singleStep || state.anim || state.pauseRequested) return;
+    state.editMode = false;
+    state.editSelection = null;
+    state.hoverCell = null;
+    state.singleStep = { direction };
+    state.playing = false;
+    startTransition(direction);
+    markDirty();
+  }
+
+  function toggleEditMode() {
+    if (state.playing || state.singleStep || state.anim || state.pauseRequested) return;
+    state.editMode = !state.editMode;
+    if (!state.editMode) {
+      state.editSelection = null;
+      state.hoverCell = null;
+    }
+    markDirty();
+  }
+
+  function resetMachine() {
+    state.grid = cloneGrid(INITIAL_GRID);
+    state.nextGrid = createEmptyGrid();
+    state.tick = 0;
+    state.playing = false;
+    state.direction = 1;
+    state.singleStep = null;
+    state.anim = null;
+    state.pauseRequested = false;
+    state.pauseProgressDir = 0;
+    state.trackedLetter = null;
+    state.editMode = false;
+    state.editSelection = null;
+    state.hoverCell = null;
+    state.test = null;
+    state.gridVersion++;
+    state.showPartitions = true;
+    state.speed = 1;
+    el.partitionToggle.checked = true;
+    el.speed.value = '1';
+    el.speedValue.textContent = '1.00×';
+    updateTestUI();
+    markDirty();
+  }
+
+  // ============================================================
+  // REVERSIBILITY TEST
+  // ============================================================
+  function testStepForward(test) {
+    stepGrid(test.gridA, test.tick, test.tick + 1, test.gridB);
+    const tmp = test.gridA;
+    test.gridA = test.gridB;
+    test.gridB = tmp;
+    test.tick++;
+  }
+
+  function testStepBackward(test) {
+    stepGrid(test.gridA, test.tick, test.tick - 1, test.gridB);
+    const tmp = test.gridA;
+    test.gridA = test.gridB;
+    test.gridB = tmp;
+    test.tick--;
+  }
+
+  function startReversibilityTest() {
+    if (state.test && state.test.running) return;
+
+    if (state.playing || state.singleStep || state.anim) {
+      requestPause();
+    }
+
+    const original = cloneGrid(state.grid);
+    state.test = {
+      running: true,
+      finished: false,
+      passed: false,
+      phase: 'forward',
+      steps: 0,
+      gridA: cloneGrid(state.grid),
+      gridB: createEmptyGrid(),
+      tick: state.tick,
+      original,
+      startTick: state.tick
+    };
+
+    el.testProgress.classList.remove('hidden');
+    el.testProgressFill.style.width = '0%';
+    el.testResult.textContent = 'RUNNING…';
+    el.testResult.className = 'test-result running';
+    el.btnTest.disabled = true;
+    markDirty();
+  }
+
+  function finishTest(test) {
+    test.running = false;
+    test.finished = true;
+    test.passed = gridToString(test.gridA) === gridToString(test.original);
+
+    if (test.passed) {
+      el.testResult.textContent = 'PASS · 100K FWD + 100K REV';
+      el.testResult.className = 'test-result pass';
+    } else {
+      el.testResult.textContent = 'FAIL · CONFIGURATION DID NOT RESTORE';
+      el.testResult.className = 'test-result fail';
+    }
+    el.testProgressFill.style.width = '100%';
+    el.btnTest.disabled = false;
+    markDirty();
+  }
+
+  function updateTest() {
+    const test = state.test;
+    if (!test || !test.running) return;
+
+    const batch = 10000;
+    if (test.phase === 'forward') {
+      for (let i = 0; i < batch; i++) {
+        testStepForward(test);
+        test.steps++;
+        if (test.steps >= 100000) {
+          test.phase = 'backward';
+          test.steps = 0;
+          break;
+        }
+      }
+    } else {
+      for (let i = 0; i < batch; i++) {
+        testStepBackward(test);
+        test.steps++;
+        if (test.steps >= 100000) {
+          finishTest(test);
+          return;
+        }
+      }
+    }
+    updateTestUI();
+  }
+
+  function updateTestUI() {
+    const test = state.test;
+    if (!test) {
+      el.testProgress.classList.add('hidden');
+      el.testProgressFill.style.width = '0%';
+      el.testResult.textContent = 'NOT RUN';
+      el.testResult.className = 'test-result';
+      el.btnTest.disabled = false;
+      return;
+    }
+
+    el.testProgress.classList.remove('hidden');
+    if (test.running) {
+      const phaseLabel = test.phase === 'forward' ? 'FORWARD' : 'BACKWARD';
+      const progress = test.steps / 100000;
+      el.testProgressFill.style.width = (progress * 100) + '%';
+      el.testResult.textContent = `RUNNING · ${phaseLabel} ${test.steps.toLocaleString()} / 100,000`;
+      el.testResult.className = 'test-result running';
+      el.btnTest.disabled = true;
+    } else {
+      el.testProgressFill.style.width = '100%';
+      if (test.finished) {
+        if (test.passed) {
+          el.testResult.textContent = 'PASS · 100K FWD + 100K REV';
+          el.testResult.className = 'test-result pass';
+        } else {
+          el.testResult.textContent = 'FAIL · CONFIGURATION DID NOT RESTORE';
+          el.testResult.className = 'test-result fail';
+        }
+      }
+      el.btnTest.disabled = false;
+    }
+  }
+
+  // ============================================================
+  // VISUAL TILE COMPUTATION
+  // ============================================================
+  function computeVisualTiles() {
+    const staticTiles = [];
+    const movingTiles = [];
+    let activePartition = null;
+    const anim = state.anim;
+
+    if (anim) {
+      const maxTick = Math.max(anim.fromTick, anim.toTick);
+      const origins = getPartitionOrigins(maxTick);
+      const origin = partitionOrigin(maxTick);
+      activePartition = { tick: maxTick, origins, origin, label: 'ACTIVE' };
+
+      const forward = anim.toTick > anim.fromTick;
+      const progress = anim.progress;
+
+      for (const { r: r0, c: c0 } of origins) {
+        const localCells = [
+          [0, 0], [0, 1], [1, 0], [1, 1]
+        ];
+
+        let count = 0;
+        for (const [lr, lc] of localCells) {
+          if (state.grid[idx(r0 + lr, c0 + lc)] !== '.') count++;
+        }
+
+        const fwdAngle = angleForCount(count);
+        const animAngle = forward ? fwdAngle : -fwdAngle;
+
+        if (animAngle === 0) {
+          for (const [lr, lc] of localCells) {
+            const val = state.grid[idx(r0 + lr, c0 + lc)];
+            if (val !== '.') {
+              const gr = ((r0 + lr) % N + N) % N;
+              const gc = ((c0 + lc) % N + N) % N;
+              staticTiles.push({ letter: val, x: gc + 0.5, y: gr + 0.5 });
+            }
+          }
+        } else {
+          const cx = c0 + 1;
+          const cy = r0 + 1;
+
+          for (const [lr, lc] of localCells) {
+            const val = state.grid[idx(r0 + lr, c0 + lc)];
+            if (val === '.') continue;
+
+            const startX = c0 + lc + 0.5;
+            const startY = r0 + lr + 0.5;
+            const vx = startX - cx;
+            const vy = startY - cy;
+            const radius = Math.hypot(vx, vy);
+            const startAngle = Math.atan2(vy, vx);
+            const currentAngle = startAngle + (animAngle * Math.PI / 180) * progress;
+            const x = cx + radius * Math.cos(currentAngle);
+            const y = cy + radius * Math.sin(currentAngle);
+            const endAngle = startAngle + (animAngle * Math.PI / 180);
+            const endX = cx + radius * Math.cos(endAngle);
+            const endY = cy + radius * Math.sin(endAngle);
+
+            movingTiles.push({
+              letter: val,
+              x, y,
+              startX, startY, endX, endY,
+              cx, cy, radius,
+              startAngle, currentAngle, endAngle, animAngle
+            });
+          }
+        }
+      }
+    } else {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const val = state.grid[idx(r, c)];
+          if (val !== '.') {
+            staticTiles.push({ letter: val, x: c + 0.5, y: r + 0.5 });
+          }
+        }
+      }
+
+      const nextTick = state.tick + 1;
+      const origins = getPartitionOrigins(nextTick);
+      const origin = partitionOrigin(nextTick);
+      activePartition = { tick: nextTick, origins, origin, label: 'NEXT FWD' };
+    }
+
+    return { staticTiles, movingTiles, activePartition };
+  }
+
+  // ============================================================
+  // DRAWING HELPERS
+  // ============================================================
+  function roundedRectPath(context, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.arcTo(x + w, y, x + w, y + h, radius);
+    context.arcTo(x + w, y + h, x, y + h, radius);
+    context.arcTo(x, y + h, x, y, radius);
+    context.arcTo(x, y, x + w, y, radius);
+    context.closePath();
+  }
+
+  function getWrapOffsets(minX, maxX, minY, maxY) {
+    const xs = [];
+    const ys = [];
+    for (const dx of [-8, 0, 8]) {
+      if (maxX + dx > 0 && minX + dx < N) xs.push(dx);
+    }
+    for (const dy of [-8, 0, 8]) {
+      if (maxY + dy > 0 && minY + dy < N) ys.push(dy);
+    }
+    const offsets = [];
+    for (const dx of xs) {
+      for (const dy of ys) offsets.push([dx, dy]);
+    }
+    return offsets;
+  }
+
+  function drawTileAt(letter, px, py, size, isTracked) {
+    ctx.save();
+    ctx.translate(px - size / 2, py - size / 2);
+
+    // drop shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    roundedRectPath(ctx, size * 0.04, size * 0.06, size, size, size * 0.16);
+    ctx.fill();
+
+    // body
+    const grad = ctx.createLinearGradient(0, 0, 0, size);
+    grad.addColorStop(0, '#f4f7f9');
+    grad.addColorStop(1, '#b8c6d1');
+    ctx.fillStyle = grad;
+    roundedRectPath(ctx, 0, 0, size, size, size * 0.16);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = Math.max(1, size * 0.015);
+    ctx.stroke();
+
+    // bevel
+    ctx.beginPath();
+    ctx.moveTo(size * 0.18, size * 0.07);
+    ctx.lineTo(size * 0.82, size * 0.07);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+    ctx.lineWidth = Math.max(1, size * 0.012);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(size * 0.18, size * 0.93);
+    ctx.lineTo(size * 0.82, size * 0.93);
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+    ctx.stroke();
+
+    // letter
+    ctx.fillStyle = '#0a0e14';
+    ctx.font = `bold ${Math.round(size * 0.52)}px Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(letter, size / 2, size / 2 + size * 0.02);
+
+    // tracked ring
+    if (isTracked) {
+      const pad = size * 0.08;
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = Math.max(1.5, size * 0.035);
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = size * 0.25;
+      roundedRectPath(ctx, -pad, -pad, size + pad * 2, size + pad * 2, size * 0.2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.restore();
+
+    visualTileRects.push({
+      letter,
+      x: px - size / 2,
+      y: py - size / 2,
+      w: size,
+      h: size
+    });
+  }
+
+  function drawStaticTile(tile) {
+    const px = worldRect.x + tile.x * cellSize;
+    const py = worldRect.y + tile.y * cellSize;
+    drawTileAt(tile.letter, px, py, tileSizePx, tile.letter === state.trackedLetter);
+  }
+
+  function drawMovingTile(tile) {
+    const half = 0.43;
+    const offsets = getWrapOffsets(tile.x - half, tile.x + half, tile.y - half, tile.y + half);
+    for (const [dx, dy] of offsets) {
+      const px = worldRect.x + (tile.x + dx) * cellSize;
+      const py = worldRect.y + (tile.y + dy) * cellSize;
+      drawTileAt(tile.letter, px, py, tileSizePx, tile.letter === state.trackedLetter);
+    }
+  }
+
+  function drawRotationArcs(tile) {
+    const minX = tile.cx - tile.radius;
+    const maxX = tile.cx + tile.radius;
+    const minY = tile.cy - tile.radius;
+    const maxY = tile.cy + tile.radius;
+    const offsets = getWrapOffsets(minX, maxX, minY, maxY);
+    const anticlockwise = tile.animAngle < 0;
+
+    for (const [dx, dy] of offsets) {
+      const cxPx = worldRect.x + (tile.cx + dx) * cellSize;
+      const cyPx = worldRect.y + (tile.cy + dy) * cellSize;
+      const radiusPx = tile.radius * cellSize;
+
+      // full path
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cxPx, cyPx, radiusPx, tile.startAngle, tile.endAngle, anticlockwise);
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.12)';
+      ctx.lineWidth = Math.max(1, cellSize * 0.015);
+      ctx.setLineDash([cellSize * 0.08, cellSize * 0.08]);
+      ctx.stroke();
+      ctx.restore();
+
+      // traveled path
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cxPx, cyPx, radiusPx, tile.startAngle, tile.currentAngle, anticlockwise);
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.45)';
+      ctx.lineWidth = Math.max(1.5, cellSize * 0.025);
+      ctx.setLineDash([]);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawPartitionOverlay(partition) {
+    for (const { r, c } of partition.origins) {
+      const minX = c;
+      const maxX = c + 2;
+      const minY = r;
+      const maxY = r + 2;
+      const offsets = getWrapOffsets(minX, maxX, minY, maxY);
+
+      for (const [dx, dy] of offsets) {
+        const px = worldRect.x + (c + dx) * cellSize;
+        const py = worldRect.y + (r + dy) * cellSize;
+        const w = 2 * cellSize;
+        const h = 2 * cellSize;
+        const inset = cellSize * 0.06;
+        const rad = cellSize * 0.1;
+
+        ctx.fillStyle = 'rgba(94, 234, 212, 0.035)';
+        roundedRectPath(ctx, px + inset, py + inset, w - inset * 2, h - inset * 2, rad);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(94, 234, 212, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([cellSize * 0.08, cellSize * 0.06]);
+        roundedRectPath(ctx, px + inset, py + inset, w - inset * 2, h - inset * 2, rad);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+  }
+
+  function drawCellHighlight(row, col, color, lineWidth, dashed = false) {
+    const gap = cellSize * 0.045;
+    const x = worldRect.x + col * cellSize + gap;
+    const y = worldRect.y + row * cellSize + gap;
+    const s = cellSize - gap * 2;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    if (dashed) ctx.setLineDash([cellSize * 0.08, cellSize * 0.06]);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = dashed ? 10 : 0;
+    roundedRectPath(ctx, x, y, s, s, cellSize * 0.08);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFrame() {
+    const { x, y, size } = worldRect;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(120, 200, 255, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.shadowColor = 'rgba(94, 234, 212, 0.2)';
+    ctx.shadowBlur = 12;
+    roundedRectPath(ctx, x - 4, y - 4, size + 8, size + 8, 6);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(120, 200, 255, 0.1)';
+    ctx.lineWidth = 1;
+    roundedRectPath(ctx, x - 1, y - 1, size + 2, size + 2, 2);
+    ctx.stroke();
+
+    const bracket = Math.min(18, cellSize * 0.8);
+    ctx.strokeStyle = 'rgba(94, 234, 212, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    // top-left
+    ctx.moveTo(x - 10, y - 10 + bracket);
+    ctx.lineTo(x - 10, y - 10);
+    ctx.lineTo(x - 10 + bracket, y - 10);
+    // top-right
+    ctx.moveTo(x + size + 10 - bracket, y - 10);
+    ctx.lineTo(x + size + 10, y - 10);
+    ctx.lineTo(x + size + 10, y - 10 + bracket);
+    // bottom-right
+    ctx.moveTo(x + size + 10, y + size + 10 - bracket);
+    ctx.lineTo(x + size + 10, y + size + 10);
+    ctx.lineTo(x + size + 10 - bracket, y + size + 10);
+    // bottom-left
+    ctx.moveTo(x - 10 + bracket, y + size + 10);
+    ctx.lineTo(x - 10, y + size + 10);
+    ctx.lineTo(x - 10, y + size + 10 - bracket);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(127, 148, 165, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const tx = x + i * cellSize;
+      ctx.moveTo(tx, y - 6);
+      ctx.lineTo(tx, y - 2);
+      const ty = y + i * cellSize;
+      ctx.moveTo(x - 6, ty);
+      ctx.lineTo(x - 2, ty);
+    }
+    ctx.stroke();
+  }
+
+  function drawAxisLabels() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(127, 148, 165, 0.8)';
+    ctx.font = `${Math.max(9, Math.round(cellSize * 0.18))}px 'SFMono-Regular', Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let c = 0; c < N; c++) {
+      ctx.fillText(c, worldRect.x + (c + 0.5) * cellSize, worldRect.y - 14);
+    }
+    for (let r = 0; r < N; r++) {
+      ctx.fillText(r, worldRect.x - 14, worldRect.y + (r + 0.5) * cellSize);
+    }
+    ctx.restore();
+  }
+
+  // ============================================================
+  // RENDER
+  // ============================================================
+  function render() {
+    visualTileRects = [];
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const visual = computeVisualTiles();
+
+    // world background
+    if (worldBgGradient) {
+      ctx.fillStyle = worldBgGradient;
+      ctx.fillRect(worldRect.x, worldRect.y, worldRect.size, worldRect.size);
+    }
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(worldRect.x, worldRect.y, worldRect.size, worldRect.size);
+    ctx.clip();
+
+    // cell sockets
+    const gap = cellSize * 0.045;
+    const socketSize = cellSize - gap * 2;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const x = worldRect.x + c * cellSize + gap;
+        const y = worldRect.y + r * cellSize + gap;
+        roundedRectPath(ctx, x, y, socketSize, socketSize, cellSize * 0.08);
+        ctx.fillStyle = 'rgba(8, 16, 24, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 200, 255, 0.06)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // empty-cell dots
+    ctx.fillStyle = 'rgba(120, 200, 255, 0.1)';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        ctx.beginPath();
+        ctx.arc(
+          worldRect.x + (c + 0.5) * cellSize,
+          worldRect.y + (r + 0.5) * cellSize,
+          cellSize * 0.035,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      }
+    }
+
+    // partitions
+    if (state.showPartitions && visual.activePartition) {
+      drawPartitionOverlay(visual.activePartition);
+    }
+
+    // rotation arcs
+    for (const tile of visual.movingTiles) {
+      drawRotationArcs(tile);
+    }
+
+    // static tiles
+    for (const tile of visual.staticTiles) {
+      drawStaticTile(tile);
+    }
+
+    // moving tiles
+    for (const tile of visual.movingTiles) {
+      drawMovingTile(tile);
+    }
+
+    // editor highlights
+    if (state.editMode) {
+      if (state.hoverCell) {
+        drawCellHighlight(state.hoverCell.row, state.hoverCell.col, 'rgba(94, 234, 212, 0.25)', 1);
+      }
+      if (state.editSelection) {
+        drawCellHighlight(state.editSelection.row, state.editSelection.col, '#5eead4', 2, true);
+      }
+    }
+
+    // vignette
+    if (vignetteGradient) {
+      ctx.fillStyle = vignetteGradient;
+      ctx.fillRect(worldRect.x, worldRect.y, worldRect.size, worldRect.size);
+    }
+
+    ctx.restore();
+
+    drawFrame();
+    drawAxisLabels();
+  }
+
+  // ============================================================
+  // UI
+  // ============================================================
+  function formatTick(tick) {
+    if (tick === 0) return '000000';
+    const sign = tick > 0 ? '+' : '-';
+    const abs = Math.abs(tick).toString().padStart(6, '0');
+    return sign + abs;
+  }
+
+  function markDirty() {
+    state.uiDirty = true;
+  }
+
+  function rebuildGridDisplay() {
+    el.gridDisplay.innerHTML = '';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const val = state.grid[idx(r, c)];
+        const span = document.createElement('span');
+        span.className = 'cell ' + (val === '.' ? 'empty' : 'tile');
+        span.textContent = val;
+        el.gridDisplay.appendChild(span);
+      }
+    }
+  }
+
+  function updateUI() {
+    const tickText = formatTick(state.tick);
+    el.tickValue.textContent = tickText;
+    el.overlayTick.textContent = tickText;
+    el.overlayTracked.textContent = state.trackedLetter || '—';
+    el.overlaySpeed.textContent = state.speed.toFixed(2) + '×';
+    el.speedValue.textContent = state.speed.toFixed(2) + '×';
+
+    let partitionTick;
+    let partitionLabel;
+    if (state.anim) {
+      partitionTick = Math.max(state.anim.fromTick, state.anim.toTick);
+      partitionLabel = 'ACTIVE';
+    } else {
+      partitionTick = state.tick + 1;
+      partitionLabel = 'NEXT FWD';
+    }
+    const origin = partitionOrigin(partitionTick);
+    const partitionText = `${origin},${origin} · ${partitionLabel}`;
+    el.overlayPartition.textContent = partitionText;
+    el.partitionInfo.textContent = `PARTITION: ${partitionText}`;
+
+    el.btnReverse.classList.toggle('active', state.playing && state.direction === -1);
+    el.btnForward.classList.toggle('active', state.playing && state.direction === 1);
+
+    const canStep = !state.playing && !state.singleStep && !state.anim && !state.pauseRequested;
+    el.btnStepBack.disabled = !canStep;
+    el.btnStepFwd.disabled = !canStep;
+    el.btnEdit.disabled = !canStep;
+    el.btnEdit.classList.toggle('active', state.editMode);
+    el.btnPause.disabled = !state.playing && !state.singleStep && !state.pauseRequested && !state.anim;
+    el.btnClearTrack.disabled = !state.trackedLetter;
+
+    el.editHint.classList.toggle('hidden', !state.editMode);
+    el.trackLetter.textContent = state.trackedLetter || '—';
+
+    if (state.lastRenderedGridVersion !== state.gridVersion) {
+      rebuildGridDisplay();
+      state.lastRenderedGridVersion = state.gridVersion;
+    }
+
+    updateTestUI();
+  }
+
+  function updateProgressBar() {
+    if (state.anim) {
+      el.progressFill.style.width = (state.anim.progress * 100) + '%';
+    } else {
+      el.progressFill.style.width = '0%';
+    }
+  }
+
+  // ============================================================
+  // INTERACTION
+  // ============================================================
+  function handleEditClick(px, py) {
+    const col = Math.floor((px - worldRect.x) / cellSize);
+    const row = Math.floor((py - worldRect.y) / cellSize);
+    if (row < 0 || row >= N || col < 0 || col >= N) return;
+
+    if (!state.editSelection) {
+      state.editSelection = { row, col };
+      markDirty();
+      return;
+    }
+
+    const sel = state.editSelection;
+    if (sel.row === row && sel.col === col) {
+      state.editSelection = null;
+      markDirty();
+      return;
+    }
+
+    const i = idx(sel.row, sel.col);
+    const j = idx(row, col);
+    const temp = state.grid[i];
+    state.grid[i] = state.grid[j];
+    state.grid[j] = temp;
+    state.editSelection = null;
+    state.gridVersion++;
+    markDirty();
+  }
+
+  function handleTrackClick(px, py) {
+    for (let i = visualTileRects.length - 1; i >= 0; i--) {
+      const rect = visualTileRects[i];
+      if (px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h) {
+        state.trackedLetter = rect.letter;
+        markDirty();
+        return;
+      }
+    }
+
+    if (state.trackedLetter !== null) {
+      state.trackedLetter = null;
+      markDirty();
+    }
+  }
+
+  el.canvas.addEventListener('click', (event) => {
+    const rect = el.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+    if (
+      px < worldRect.x || px > worldRect.x + worldRect.size ||
+      py < worldRect.y || py > worldRect.y + worldRect.size
+    ) return;
+
+    const canEdit = state.editMode &&
+      !state.playing && !state.singleStep && !state.anim && !state.pauseRequested;
+
+    if (canEdit) {
+      handleEditClick(px, py);
+    } else {
+      handleTrackClick(px, py);
+    }
+  });
+
+  el.canvas.addEventListener('mousemove', (event) => {
+    if (!state.editMode) {
+      if (state.hoverCell) {
+        state.hoverCell = null;
+        markDirty();
+      }
+      return;
+    }
+
+    const rect = el.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+    if (
+      px < worldRect.x || px > worldRect.x + worldRect.size ||
+      py < worldRect.y || py > worldRect.y + worldRect.size
+    ) {
+      if (state.hoverCell) {
+        state.hoverCell = null;
+        markDirty();
+      }
+      return;
+    }
+
+    const col = Math.floor((px - worldRect.x) / cellSize);
+    const row = Math.floor((py - worldRect.y) / cellSize);
+    if (row >= 0 && row < N && col >= 0 && col < N) {
+      if (!state.hoverCell || state.hoverCell.row !== row || state.hoverCell.col !== col) {
+        state.hoverCell = { row, col };
+        markDirty();
+      }
+    }
+  });
+
+  el.canvas.addEventListener('mouseleave', () => {
+    if (state.hoverCell) {
+      state.hoverCell = null;
+      markDirty();
+    }
+  });
+
+  el.btnForward.addEventListener('click', () => play(1));
+  el.btnReverse.addEventListener('click', () => play(-1));
+  el.btnPause.addEventListener('click', requestPause);
+  el.btnStepFwd.addEventListener('click', () => stepOnce(1));
+  el.btnStepBack.addEventListener('click', () => stepOnce(-1));
+  el.btnEdit.addEventListener('click', toggleEditMode);
+  el.btnClearTrack.addEventListener('click', () => {
+    state.trackedLetter = null;
+    markDirty();
+  });
+  el.btnReset.addEventListener('click', resetMachine);
+  el.btnTest.addEventListener('click', startReversibilityTest);
+
+  el.speed.addEventListener('input', () => {
+    state.speed = parseFloat(el.speed.value);
+    if (state.anim) state.anim.duration = getAnimationDuration();
+    markDirty();
+  });
+
+  el.partitionToggle.addEventListener('change', () => {
+    state.showPartitions = el.partitionToggle.checked;
+    markDirty();
+  });
+
+  window.addEventListener('keydown', (event) => {
+    const tag = event.target.tagName;
+    if (tag === 'INPUT' || tag === 'BUTTON' || tag === 'TEXTAREA') return;
+
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (state.playing || state.pauseRequested) requestPause();
+      else play(state.direction);
+    } else if (event.code === 'ArrowRight') {
+      event.preventDefault();
+      if (!state.playing && !state.singleStep && !state.anim && !state.pauseRequested) stepOnce(1);
+    } else if (event.code === 'ArrowLeft') {
+      event.preventDefault();
+      if (!state.playing && !state.singleStep && !state.anim && !state.pauseRequested) stepOnce(-1);
+    }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => resizeCanvas());
+    ro.observe(el.stage);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  // ============================================================
+  // MAIN LOOP
+  // ============================================================
+  let lastTime = performance.now();
+
+  function loop(now) {
+    const dt = Math.min(100, now - lastTime);
+    lastTime = now;
+
+    updateTest();
+    updateSimulation(dt);
+
+    if (state.uiDirty) {
+      updateUI();
+      state.uiDirty = false;
+    }
+
+    updateProgressBar();
+    render();
+
+    requestAnimationFrame(loop);
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  resizeCanvas();
+  updateUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

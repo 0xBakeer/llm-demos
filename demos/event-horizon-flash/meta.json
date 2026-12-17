@@ -1,0 +1,58 @@
+{
+  "slug": "event-horizon-flash",
+  "title": "Event Horizon",
+  "subtitle": "Mistral 5 Flash \u00b7 Max",
+  "summary": "Orbit a spinning black hole and launch a star toward the accretion disk. Switch between four cosmic events or adjust the lensing, jets and Doppler beaming.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Astrophysics",
+  "tags": [
+    "WebGL2",
+    "GLSL",
+    "Astrophysics",
+    "Raymarching",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "model": {
+    "name": "Mistral 5 Flash",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash"
+  },
+  "runtime": {
+    "harness": "Mistral Vibe",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "tokens_generated": 113074,
+    "tokens_prompt_total": 2968469,
+    "tokens_cache_read": 2811904,
+    "wall_time_s": 604.7,
+    "note": "Vibe reports combined output usage. A separate reasoning count and generation speed were unavailable."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 2075,
+    "total_bytes": 71502,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/main.js",
+      "js/renderer.js",
+      "js/shaders.js",
+      "js/simulation.js",
+      "js/ui.js"
+    ]
+  }
+}
