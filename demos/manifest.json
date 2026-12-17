@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 16,
-    "model_count": 7,
+    "demo_count": 17,
+    "model_count": 8,
     "hardware_count": 3,
     "total_tokens_generated": 2759825,
     "total_tokens_output": 468544,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 28231.0,
     "weighted_avg_pure_tok_s": 73.0,
     "weighted_avg_all_turns_tok_s": 65.8,
-    "total_lines": 346203,
-    "total_files": 146
+    "total_lines": 351142,
+    "total_files": 159
   },
   "facets": {
     "models": [
@@ -20,6 +20,7 @@
       "HY4 Flash",
       "Lyria 4",
       "Mistral 5 Flash",
+      "Mistral 5 Flash (Preview)",
       "Mistral 5 Nano",
       "Nemotron 3.5 Decision 8B (BF16 & NVFP4) vs Gemini Decision 1 & 2",
       "Qwen4-35B-A3B"
@@ -43,23 +44,31 @@
       "Fluid & Field Simulation",
       "Interactive Instrument",
       "Kinematics & Geometry",
+      "Procedural 3D",
       "Procedural Animation",
       "Rigid-Body Physics",
       "Simulation",
       "Structural Physics"
     ],
     "tags": [
+      "Aerial Tour",
       "Astrophysics",
       "Audio Forensics",
+      "Aurora",
       "Canvas 2D",
       "Cellular Automata",
+      "Cloud Sea",
+      "Courier Run",
       "DGX Spark",
       "Decision Models",
       "Destruction",
+      "Dragon Ride",
       "Dragons",
       "Eclipse",
       "Education",
       "Flight",
+      "Floating Islands",
+      "Free Flight",
       "GLSL",
       "Gemini Decision 2",
       "Geometry",
@@ -76,12 +85,15 @@
       "Particles",
       "Physics",
       "Procedural",
+      "Procedural Geometry",
       "Raymarching",
       "Reversible Computing",
       "Rigid Body",
       "Shaders",
       "Single Pass",
+      "Sky Chart",
       "Three.js",
+      "Voxels",
       "Water",
       "Web Audio",
       "WebGL2",
@@ -1530,6 +1542,103 @@
         "files": [
           "index.html"
         ]
+      }
+    },
+    {
+      "slug": "skyward-marches",
+      "title": "The Skyward Marches",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max thinking",
+      "summary": "Explore 34 procedural voxel islands with a terraced ivory capital, alpine citadel, copper-domed port, sculpted cloud banks, distant crags, and blue-hour aurora, then fly the eleven-shot 136-second tour, pilot free flight or an articulated dragon, race a six-gate courier, navigate a terrain-safe illustrated Atlas, and discover the hidden Rootstar cavern.",
+      "featured": false,
+      "created_at": "2026-12-17T21:02:41.450Z",
+      "category": "Procedural 3D",
+      "tags": [
+        "WebGL2",
+        "Voxels",
+        "Floating Islands",
+        "Free Flight",
+        "Aerial Tour",
+        "Dragon Ride",
+        "Courier Run",
+        "Sky Chart",
+        "Aurora",
+        "Cloud Sea",
+        "Procedural Geometry",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash"
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 7
+      },
+      "audit": {
+        "browser": "Chrome 159.0.8154.108 (headless, SwiftShader)",
+        "viewport": "1280x720 opening, blue hour and desktop modes; 375x812 touch",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 59,
+        "preview": "Actual Chrome golden-hour t=0 frame with UI hidden; 1280x720 WebP, 114674 bytes"
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 13,
+        "total_lines": 4939,
+        "total_bytes": 206581,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/atlas.js",
+          "js/construction.js",
+          "js/dragon.js",
+          "js/gl.js",
+          "js/main.js",
+          "js/math.js",
+          "js/models.js",
+          "js/near.js",
+          "js/shaders.js",
+          "js/voxel.js",
+          "js/world.js"
+        ]
+      },
+      "highlights": [
+        "34 batched island grids with the terraced ivory capital, sprawling alpine citadel, copper-domed green port, arched skybridge, Cloudfall, six distant crag islets, and nine routed flying vessels plus a moored airship.",
+        "Warm sunlit ivory, enriched blue roofs and green terraces, scarlet and golden bridge-approach groves, and 12 cached sculpted cloud banks with sunlit caps, cool pockets, and smooth drift.",
+        "An eleven-shot, 136-second looping tour: Ivory Crown \u2192 The Skybridge \u2192 The Ivory Stair \u2192 Cloudfall \u2192 The Hanging Gardens \u2192 Highreach Citadel \u2192 Crown Beyond Clouds \u2192 Westwood Orchards \u2192 The Ruined Observatory \u2192 Copperhaven \u2192 The Atlas Revealed.",
+        "Collision-aware free flight and an optional articulated emerald sky dragon with scalloped membrane wings, banking, lift, diving, boost wakes, and a collision-aware chase camera.",
+        "A six-gate dragon courier with directional guidance, gate flashes, elapsed timing, colored streamers, replay, and keyboard or touch exits.",
+        "A real-layout illustrated Atlas with compass, live position, direct named destinations, 0.5 m terrain-clearance sampling, cancellable cloud passages, and the hidden Rootstar crystal cavern revealed only on discovery.",
+        "Four daylight presets, including blue-hour turquoise aurora curtains and occasional shooting stars behind the silhouettes.",
+        "Exposed-face voxel chunks, cached cloud meshes, vertex ambient occlusion, frustum and distance culling, instanced animation, and adaptive resolution."
+      ],
+      "follow_ups_file": "follow-ups.txt",
+      "controls": {
+        "move": "WASD to fly, arrow keys to steer, drag to look; touch drag cruises",
+        "climb_dive": "Space / C, touch CLIMB / DIVE, or two-finger drag",
+        "boost": "Shift, mouse wheel, double-click/double-tap, or touch BOOST",
+        "free_flight": "F or movement during the tour; dragon dismount uses G",
+        "tour": "R resumes the eleven-shot tour",
+        "dragon": "G mounts or dismounts the sky dragon",
+        "courier": "J starts, leaves, or replays; the button appears while riding",
+        "atlas": "M or the Atlas button; select a marker or named destination",
+        "landmarks": "L cycles; 1\u20137 select directly; 8 works after Rootstar discovery",
+        "cancel": "Escape, movement, touch drag, or Cancel journey",
+        "daylight": "N cycles Golden hour, High day, Blue hour, and Rose dawn",
+        "hide_ui": "H; double-click or double-tap restores the interface"
       }
     }
   ],

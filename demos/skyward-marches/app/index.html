@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Skyward Marches</title>
+<meta name="description" content="An original real-time voxel atlas of floating kingdoms, ivory castles, skybridges, airships, and hidden places beneath the world. Native WebGL2, zero dependencies.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="The Skyward Marches, an interactive real-time 3D voxel world"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+
+<header id="title" class="ui">
+  <h1>The Skyward Marches</h1>
+  <p>An illustrated atlas of the upper air</p>
+</header>
+
+<nav id="controls" aria-label="World controls">
+  <button id="tour-button" type="button" title="Resume the aerial tour (R)">Tour <span>R</span></button>
+  <button id="ride-button" type="button" title="Ride the sky dragon (G)" aria-pressed="false">Ride <span>G</span></button>
+  <button id="courier-button" type="button" title="Start the dragon courier run (J)" aria-pressed="false">Courier <span>J</span></button>
+  <button id="atlas-button" type="button" title="Open the illustrated sky chart (M)" aria-haspopup="dialog" aria-expanded="false">Atlas <span>M</span></button>
+  <button id="light-button" type="button" title="Change daylight (N)">Light <span>N</span></button>
+  <button id="hide-button" type="button" title="Hide all interface elements (H)">Hide UI <span>H</span></button>
+</nav>
+
+<div id="mode" class="ui" aria-live="polite">
+  <span id="mode-name">Aerial tour</span>
+  <span id="place-name">Ivory Crown</span>
+</div>
+<div id="altimeter" class="ui">ALT <span id="altitude">108</span></div>
+<div id="courier-hud" class="ui" aria-live="polite">
+  <span id="courier-arrow" aria-hidden="true"></span>
+  <span id="courier-text"></span>
+</div>
+
+<div id="hint" class="ui" aria-hidden="true">
+  Drag to look &nbsp;·&nbsp; WASD to fly &nbsp;·&nbsp; Space / C climb / dive &nbsp;·&nbsp; Shift boost<br>
+  R tour &nbsp;·&nbsp; G ride &nbsp;·&nbsp; J courier &nbsp;·&nbsp; M atlas &nbsp;·&nbsp; L cycle &nbsp;·&nbsp; N daylight &nbsp;·&nbsp; H hide UI
+</div>
+
+<div id="touch-controls" class="ui" aria-label="Touch flight controls">
+  <button type="button" data-touch="climb">CLIMB</button>
+  <button type="button" data-touch="dive">DIVE</button>
+  <button type="button" data-touch="boost">BOOST</button>
+</div>
+
+<div id="toast" class="ui" role="status" aria-live="polite"></div>
+<div id="discovery" class="ui" role="status" aria-live="polite">
+  <span>Discovery</span>
+  <strong>Rootstar Hollow</strong>
+  <p>The atlas has a second sky beneath its roots.</p>
+</div>
+
+<section id="atlas-panel" class="ui" role="dialog" aria-modal="true" aria-labelledby="atlas-title" hidden>
+  <div class="atlas-frame">
+    <header class="atlas-header">
+      <div>
+        <span class="atlas-eyebrow">The cartographer’s chart</span>
+        <h2 id="atlas-title">The Skyward Marches</h2>
+      </div>
+      <button id="atlas-close" type="button" title="Close the atlas (M or Escape)">Close <span>×</span></button>
+    </header>
+    <div class="atlas-content">
+      <div id="atlas-map" aria-label="Interactive chart of the real island layout"></div>
+      <aside class="atlas-sidebar">
+        <h3>Named destinations</h3>
+        <div id="atlas-destinations"></div>
+        <p>Select a marker or name to travel. L cycles landmarks; 1–7 use their chart numbers.</p>
+      </aside>
+    </div>
+    <footer class="atlas-footer">
+      <div><span id="atlas-position"></span><small>Uncharted places stay hidden until discovered.</small></div>
+      <button id="atlas-cancel" type="button" hidden>Cancel journey</button>
+    </footer>
+  </div>
+</section>
+
+<div id="cloud-transition" aria-hidden="true">
+  <div><strong>Cloud passage</strong><span>A safe path through the weather</span><small>Move or press Escape to cancel</small></div>
+</div>
+
+<div id="fallback">
+  <p>This atlas needs WebGL2. Please open it in a current browser with hardware acceleration enabled.</p>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
