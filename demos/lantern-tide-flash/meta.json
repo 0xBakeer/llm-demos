@@ -1,0 +1,64 @@
+{
+  "slug": "lantern-tide-flash",
+  "title": "The Lantern Tide",
+  "subtitle": "Mistral 5 Flash \u00b7 Max",
+  "summary": "A humpback made of paper lanterns swims above a stone bridge. Sweep through the lights, tap the canal to send up a new stream or wait for the calf to appear.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Procedural Animation",
+  "tags": [
+    "WebGL2",
+    "Particles",
+    "Whale",
+    "Water",
+    "Shaders",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "model": {
+    "name": "Mistral 5 Flash",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash"
+  },
+  "runtime": {
+    "harness": "Mistral Vibe",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 5,
+    "tokens_generated": 221447,
+    "tokens_prompt_total": 33017536,
+    "tokens_cache_read": 31548416,
+    "wall_time_s": 1721.9,
+    "note": "Vibe reports combined output usage. A separate reasoning count and generation speed were unavailable."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 8,
+    "total_lines": 2730,
+    "total_bytes": 93039,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/glutil.js",
+      "js/main.js",
+      "js/particles.js",
+      "js/scenery.js",
+      "js/shaders.js",
+      "js/whale.js"
+    ]
+  },
+  "comparison_note": "Flash started from scratch. The shared prompt names the earlier HY4 Flash setup.",
+  "highlights": [
+    "Flash started from scratch. The shared prompt names the earlier HY4 Flash setup."
+  ]
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a1426">
+<link rel="icon" href="data:,">
+<title>The Lantern Tide</title>
+<style>
+  :root {
+    --ink: #f3e6cf;
+    --dim: rgba(243, 230, 207, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0a1426;
+    color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  #ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+  }
+  body.clean #ui { opacity: 0; pointer-events: none; }
+  body.clean #hide { pointer-events: none; }
+  #title {
+    position: absolute;
+    top: clamp(20px, 4.2vh, 46px);
+    left: clamp(20px, 4.2vw, 58px);
+    user-select: none;
+  }
+  #title h1 {
+    margin: 0;
+    font-size: clamp(17px, 2.1vw, 27px);
+    font-weight: 400;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-shadow: 0 1px 18px rgba(0, 0, 0, 0.55);
+  }
+  #title p {
+    margin: 8px 0 0;
+    font-size: clamp(10px, 1.05vw, 13px);
+    font-style: italic;
+    letter-spacing: 0.10em;
+    color: var(--dim);
+  }
+  #hint {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(26px, 5.5vh, 58px);
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    text-align: center;
+    font-size: clamp(10px, 1.15vw, 14px);
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7);
+    transition: opacity 1.6s ease;
+    user-select: none;
+  }
+  #hint span { opacity: 0.45; margin: 0 0.5em; }
+  #hint.gone { opacity: 0; }
+  #hide {
+    position: absolute;
+    right: clamp(18px, 3.6vw, 48px);
+    bottom: clamp(20px, 4.2vh, 44px);
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(243, 230, 207, 0.28);
+    border-radius: 50%;
+    background: rgba(10, 20, 38, 0.25);
+    color: var(--dim);
+    font: 400 12px/1 "Iowan Old Style", Georgia, serif;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 0.3s, border-color 0.3s, background 0.3s;
+  }
+  #hide:hover, #hide:focus-visible {
+    color: var(--ink);
+    border-color: rgba(243, 230, 207, 0.6);
+    background: rgba(10, 20, 38, 0.5);
+    outline: none;
+  }
+  @media (max-width: 560px) {
+    #title h1 { letter-spacing: 0.14em; }
+    #hint { font-size: 10px; letter-spacing: 0.07em; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A whale made of glowing paper lanterns above a flooded canal. Press and sweep to part the lights; tap the water to summon more."></canvas>
+<div id="ui">
+  <header id="title">
+    <h1>The Lantern Tide</h1>
+    <p>a blue-hour passage</p>
+  </header>
+  <div id="hint">press &amp; sweep <span>·</span> tap water <span>·</span> H hides UI</div>
+  <button id="hide" type="button" aria-label="Hide interface" title="Hide interface (H); tap the scene to restore on touch">H</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

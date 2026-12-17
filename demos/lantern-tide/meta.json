@@ -1,0 +1,62 @@
+{
+  "slug": "lantern-tide",
+  "title": "The Lantern Tide",
+  "subtitle": "Mistral 5 Nano \u00b7 Max",
+  "summary": "Mistral 5 Nano reworked the HY4 Flash whale, its motion and the canal lighting. Sweep through the lanterns to part them or tap the water to lift new lights into the air.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Procedural Animation",
+  "tags": [
+    "WebGL2",
+    "Particles",
+    "Whale",
+    "Water",
+    "Shaders",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "model": {
+    "name": "Mistral 5 Nano",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-nano"
+  },
+  "runtime": {
+    "harness": "Mistral Vibe",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 5,
+    "wall_time_s": 1731.8,
+    "tokens_generated": 191696,
+    "tokens_prompt_total": 65751078,
+    "tokens_cache_read": 63721728,
+    "note": "First build request through the final delivery reply. Vibe checkpoint totals exclude subsequent preview requests. Output includes any reasoning counted by Vibe."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 6,
+    "total_lines": 1887,
+    "total_bytes": 65397,
+    "files": [
+      "effects.js",
+      "environment.js",
+      "gl.js",
+      "index.html",
+      "main.js",
+      "whale.js"
+    ]
+  },
+  "comparison_note": "Nano refined an existing HY4 Flash build. The shared prompt names the earlier setup.",
+  "highlights": [
+    "Nano refined an existing HY4 Flash build. The shared prompt names the earlier setup."
+  ]
+}
