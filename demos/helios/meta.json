@@ -1,0 +1,66 @@
+{
+  "slug": "helios",
+  "title": "HELIOS",
+  "subtitle": "A playable mechanical eclipse",
+  "summary": "A monumental brass iris diaphragm set in midnight petrol-blue enamel. Twelve swept blades close over an incandescent apricot sun, a hairline of fire races around the rim and a delicate corona blossoms at totality. Drag the machined rim in either direction to scrub the entire eclipse, or let it run its slow repeating cycle.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Interactive Instrument",
+  "tags": [
+    "Canvas 2D",
+    "Procedural",
+    "Iris",
+    "Eclipse",
+    "Machined Metal",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "highlights": [
+    "Twelve curved, overlapping blades with swept seams, polished lips, contact shadows and a continuous cyclic overlap including the last blade over the first.",
+    "A single master phase drives ring rotation, blade pivot, aperture, fire and corona, so every part of the eclipse is scrubbable and reversible in either direction.",
+    "At totality a hairline of fire races around the rim, a delicate radial corona traces the closed iris and one diamond of light flares on the bezel.",
+    "Cached enamel, knurl, scale and machining textures with directional champagne-brass lighting, sliding reflections and a boiling apricot sun.",
+    "Works identically from file:// and static HTTP; drag the rim, coast with weight, catch at totality, or press H to hide the overlay."
+  ],
+  "model": {
+    "name": "HY4 Flash",
+    "deployment": "local",
+    "provider": "TandemLLM",
+    "quantization": "EXL3 3.56 bpw"
+  },
+  "runtime": {
+    "engine": "TandemLLM",
+    "harness": "OpenCode"
+  },
+  "hardware": {
+    "name": "NVIDIA DGX Spark",
+    "chip": "GB10",
+    "memory": "128 GB Unified",
+    "gpu_count": 1
+  },
+  "generation": {
+    "passes_count": 4,
+    "note": "One initial build pass and three local visual refinement passes in a single OpenCode session. Token counts and wall times were not measured."
+  },
+  "code": {
+    "files_count": 1,
+    "total_lines": 610,
+    "total_bytes": 24109,
+    "files": [
+      "index.html"
+    ]
+  },
+  "audit": {
+    "browser": "Google Chrome headless (chrome-devtools)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 1
+  }
+}

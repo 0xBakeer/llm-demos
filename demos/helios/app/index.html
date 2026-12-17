@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>HELIOS — A Mechanical Eclipse</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #06121a; overflow: hidden; }
+  body { touch-action: none; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #hint {
+    position: fixed; left: 50%; bottom: 5.5%; transform: translateX(-50%);
+    font: 500 clamp(10px, 1.35vw, 14px)/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: .22em; text-transform: uppercase; color: rgba(240, 214, 166, .72);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .7); pointer-events: none;
+    transition: opacity 1.4s ease; white-space: nowrap;
+  }
+  #hint.hidden { opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">Drag the rim to turn time</div>
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const hint = document.getElementById('hint');
+
+  const TAU = Math.PI * 2;
+  const N = 12;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const wrap = a => { a %= TAU; return a < 0 ? a + TAU : a; };
+  const shortest = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
+  // Light from ten o'clock (upper-left) in screen coordinates.
+  const LX = -0.866, LY = -0.5;
+  const LIGHT_ANGLE = Math.atan2(LY, LX);
+
+  let W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 0;
+  let bgCanvas = null, ringDetail = null;
+
+  // Master state. `phase` is the single clock: ring rotation, blade pivot,
+  // aperture, fire and corona are all pure functions of it, so every part of
+  // the eclipse is scrubbable and reversible.
+  let phase = 0;
+  let phaseVel = 0;
+  let dragging = false;
+  let lastPointerAngle = 0;
+  let lastMoveTime = 0;
+  let dragVel = 0;
+  let autoResumeAt = 0;
+  let paused = false;
+  let simTime = 0;
+  let hintFaded = false;
+  let overlayHidden = false;
+
+  const polar = (r, a) => ({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+
+  function closure(ph) { return 0.5 + 0.5 * Math.sin(ph); }
+  function apertureR(m) {
+    const aMin = R * 0.006, aMax = R * 0.42;
+    return aMin + (aMax - aMin) * Math.pow(1 - m, 0.9);
+  }
+  function apertureRot(ph) { return ph * 0.30; }
+  function totalityAmt(m) { return smoothstep(0.90, 0.995, m); }
+  function fireAmt(ph) {
+    const d = shortest(ph, Math.PI / 2);
+    return clamp((d + 0.13) / 0.26, 0, 1);
+  }
+  function autoSpeed(ph) {
+    const d = Math.abs(shortest(ph, Math.PI / 2));
+    const base = phase < TAU ? 0.78 : 0.34;
+    return base * (0.30 + 0.70 * smoothstep(0, 0.42, d));
+  }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx = W / 2; cy = H / 2;
+    R = Math.min(W, H) * 0.46;
+    buildBackground();
+    buildRingDetail();
+  }
+
+  function buildBackground() {
+    bgCanvas = document.createElement('canvas');
+    bgCanvas.width = Math.round(W * DPR); bgCanvas.height = Math.round(H * DPR);
+    const b = bgCanvas.getContext('2d');
+    b.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const g = b.createRadialGradient(cx + R * 0.12, cy - R * 0.18, R * 0.1, cx, cy, Math.max(W, H) * 0.78);
+    g.addColorStop(0, '#12313e');
+    g.addColorStop(0.45, '#0c222e');
+    g.addColorStop(1, '#05111a');
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+    const s = b.createLinearGradient(0, 0, W, H);
+    s.addColorStop(0, 'rgba(130,180,190,0.055)');
+    s.addColorStop(0.5, 'rgba(0,0,0,0)');
+    s.addColorStop(1, 'rgba(0,0,0,0.20)');
+    b.fillStyle = s; b.fillRect(0, 0, W, H);
+    b.globalAlpha = 0.035;
+    for (let i = 0; i < 1600; i++) {
+      b.fillStyle = Math.random() < 0.5 ? '#a8c6ce' : '#000';
+      b.fillRect(Math.random() * W, Math.random() * H, 1, 1);
+    }
+    b.globalAlpha = 1;
+  }
+
+  function buildRingDetail() {
+    const size = Math.ceil(2 * R * DPR);
+    ringDetail = document.createElement('canvas');
+    ringDetail.width = size; ringDetail.height = size;
+    const b = ringDetail.getContext('2d');
+    b.setTransform(DPR, 0, 0, DPR, 0, 0);
+    b.translate(R, R);
+
+    // Knurled grip band.
+    const kn = 440;
+    for (let i = 0; i < kn; i++) {
+      const a = i * TAU / kn, r1 = R * 0.806, r2 = R * 0.866;
+      b.beginPath();
+      b.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      b.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      b.strokeStyle = i % 2 ? 'rgba(255,236,192,0.30)' : 'rgba(38,26,10,0.40)';
+      b.lineWidth = Math.max(0.6, R * 0.0016);
+      b.stroke();
+    }
+    // Engraved scale with numerals.
+    for (let i = 0; i < 120; i++) {
+      const a = i * TAU / 120, major = i % 10 === 0;
+      const r1 = R * 0.752, r2 = R * (major ? 0.796 : 0.774);
+      b.beginPath();
+      b.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      b.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      b.strokeStyle = major ? 'rgba(28,18,8,0.78)' : 'rgba(40,28,12,0.46)';
+      b.lineWidth = major ? Math.max(1, R * 0.003) : Math.max(0.6, R * 0.0015);
+      b.stroke();
+      if (major) {
+        b.save();
+        b.translate(Math.cos(a) * R * 0.733, Math.sin(a) * R * 0.733);
+        b.rotate(a + Math.PI / 2);
+        b.fillStyle = 'rgba(26,17,8,0.82)';
+        b.font = Math.max(7, R * 0.026) + 'px Georgia, serif';
+        b.textAlign = 'center'; b.textBaseline = 'middle';
+        b.fillText(String(i / 10), 0, 0);
+        b.restore();
+      }
+    }
+    // Concentric machining marks.
+    for (let k = 0; k < 28; k++) {
+      const rr = R * (0.744 + k * (0.152 / 28));
+      b.beginPath(); b.arc(0, 0, rr, 0, TAU);
+      b.strokeStyle = k % 2 ? 'rgba(255,240,205,0.05)' : 'rgba(0,0,0,0.06)';
+      b.lineWidth = Math.max(0.5, R * 0.001);
+      b.stroke();
+    }
+  }
+
+  function annulusPath(ro, ri) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * ro, 0, TAU);
+    ctx.arc(cx, cy, R * ri, 0, TAU, true);
+    ctx.closePath();
+  }
+
+  function update(dt, now) {
+    if (dragging) return;
+    if (now < autoResumeAt) {
+      phase += phaseVel * dt;
+      const m = closure(phase);
+      const friction = m > 0.93 ? 5.5 : 1.8;
+      phaseVel *= Math.exp(-friction * dt);
+      if (Math.abs(phaseVel) < 0.002) phaseVel = 0;
+    } else {
+      const target = autoSpeed(phase);
+      phaseVel += (target - phaseVel) * Math.min(1, dt * 2.5);
+      phase += phaseVel * dt;
+    }
+  }
+
+  function drawInstrumentShadow() {
+    const sx = cx - LX * R * 0.05, sy = cy - LY * R * 0.05;
+    const g = ctx.createRadialGradient(sx, sy, R * 0.7, sx, sy, R * 1.2);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.6, 'rgba(0,0,0,0.26)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(sx, sy, R * 1.2, 0, TAU); ctx.fill();
+  }
+
+  function drawSun(a, t) {
+    const sunR = R * 0.34;
+    const halo = ctx.createRadialGradient(cx, cy, sunR * 0.5, cx, cy, sunR * 2.6);
+    halo.addColorStop(0, 'rgba(255,176,96,0.42)');
+    halo.addColorStop(0.35, 'rgba(255,140,70,0.14)');
+    halo.addColorStop(1, 'rgba(255,120,60,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - sunR * 2.7, cy - sunR * 2.7, sunR * 5.4, sunR * 5.4);
+
+    const g = ctx.createRadialGradient(cx - sunR * 0.16, cy - sunR * 0.16, sunR * 0.04, cx, cy, sunR);
+    g.addColorStop(0, '#fff8e8');
+    g.addColorStop(0.18, '#ffecb8');
+    g.addColorStop(0.42, '#ffc06a');
+    g.addColorStop(0.70, '#ff8f3e');
+    g.addColorStop(1, '#e85f22');
+    ctx.beginPath(); ctx.arc(cx, cy, sunR, 0, TAU); ctx.fillStyle = g; ctx.fill();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, sunR * 0.995, 0, TAU); ctx.clip();
+    for (let k = 0; k < 14; k++) {
+      const ang = t * 0.14 + k * 2.399;
+      const rr = sunR * (0.16 + 0.20 * Math.abs(Math.sin(t * 0.27 + k * 1.7)));
+      const bx = cx + Math.cos(ang) * sunR * (0.18 + 0.34 * ((k * 7 % 11) / 11));
+      const by = cy + Math.sin(ang) * sunR * (0.18 + 0.34 * ((k * 7 % 11) / 11));
+      const bg = ctx.createRadialGradient(bx, by, 0, bx, by, rr);
+      bg.addColorStop(0, k % 3 ? 'rgba(255,248,220,0.30)' : 'rgba(210,90,30,0.22)');
+      bg.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(bx - rr, by - rr, rr * 2, rr * 2);
+    }
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(cx, cy, sunR * 0.99, 0, TAU);
+    ctx.strokeStyle = 'rgba(255,253,242,0.95)';
+    ctx.lineWidth = Math.max(1.2, sunR * 0.045); ctx.stroke();
+  }
+
+  function bladeGeom(i, a, rot) {
+    const step = TAU / N;
+    const th0 = rot + i * step, th1 = th0 + step;
+    const rV = a / Math.cos(step / 2);
+    const rOut = R * 0.90;
+    const rMid = (rV + rOut) * 0.55;
+    const leadEnd = th0 + 0.18, trailEnd = th1 + 0.42;
+    const leadCtrl = th0 + 0.44, trailCtrl = th1 + 0.66;
+    return {
+      th0, th1, rV, rOut, rMid, leadEnd, trailEnd, leadCtrl, trailCtrl,
+      v0: polar(rV, th0), v1: polar(rV, th1),
+      c: polar(rV * 0.88, (th0 + th1) / 2),
+      w1: polar(rOut, trailEnd), w0: polar(rOut, leadEnd),
+      sc1: polar(rMid, trailCtrl), sc0: polar(rMid, leadCtrl)
+    };
+  }
+
+  function bladePath(i, a, rot) {
+    const g = bladeGeom(i, a, rot);
+    ctx.beginPath();
+    ctx.moveTo(g.v0.x, g.v0.y);
+    ctx.quadraticCurveTo(g.c.x, g.c.y, g.v1.x, g.v1.y);
+    ctx.quadraticCurveTo(g.sc1.x, g.sc1.y, g.w1.x, g.w1.y);
+    ctx.arc(cx, cy, g.rOut, g.trailEnd, g.leadEnd, true);
+    ctx.quadraticCurveTo(g.sc0.x, g.sc0.y, g.v0.x, g.v0.y);
+    ctx.closePath();
+  }
+
+  function drawBladeEdge(i, a, rot, tot) {
+    const g = bladeGeom(i, a, rot);
+    // Leading seam: a dark contact line with a polished lip on top.
+    ctx.beginPath(); ctx.moveTo(g.v0.x, g.v0.y); ctx.quadraticCurveTo(g.sc0.x, g.sc0.y, g.w0.x, g.w0.y);
+    ctx.strokeStyle = 'rgba(10,8,5,0.62)';
+    ctx.lineWidth = Math.max(1.4, R * 0.006); ctx.stroke();
+    const eg = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    eg.addColorStop(0, 'rgba(255,250,232,0.92)');
+    eg.addColorStop(0.5, 'rgba(238,208,150,0.55)');
+    eg.addColorStop(1, 'rgba(110,82,42,0.30)');
+    ctx.strokeStyle = eg;
+    ctx.lineWidth = Math.max(0.9, R * 0.0022); ctx.stroke();
+    // Aperture edge: fine polished bevel, kept delicate so the sun stays clean.
+    ctx.beginPath(); ctx.moveTo(g.v0.x, g.v0.y); ctx.quadraticCurveTo(g.c.x, g.c.y, g.v1.x, g.v1.y);
+    ctx.strokeStyle = 'rgba(20,14,7,0.35)';
+    ctx.lineWidth = Math.max(0.8, R * 0.0025); ctx.stroke();
+    ctx.strokeStyle = eg;
+    ctx.lineWidth = Math.max(0.7, R * 0.0016); ctx.stroke();
+    if (tot > 0) {
+      ctx.strokeStyle = 'rgba(255,190,120,' + (tot * 0.45) + ')';
+      ctx.lineWidth = Math.max(0.8, R * 0.0022); ctx.stroke();
+    }
+  }
+
+  function drawBladesAndSun(a, rot, tot) {
+    drawSun(a, simTime);
+    const grad = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    grad.addColorStop(0, '#f4dda8');
+    grad.addColorStop(0.22, '#dcbc7c');
+    grad.addColorStop(0.5, '#b28f52');
+    grad.addColorStop(0.78, '#7c6034');
+    grad.addColorStop(1, '#48371d');
+
+    for (let i = 0; i < N; i++) {
+      const gm = bladeGeom(i, a, rot);
+      const mid = (gm.th0 + gm.th1) / 2;
+      const facing = Math.cos(mid - LIGHT_ANGLE);
+      ctx.save();
+      bladePath(i, a, rot);
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = R * 0.03;
+      ctx.shadowOffsetX = -LX * R * 0.010;
+      ctx.shadowOffsetY = -LY * R * 0.010;
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+      // Satin sheen that slides along each blade as the mechanism turns.
+      const band = clamp(0.42 + 0.26 * facing, 0.12, 0.78);
+      const p1 = polar(gm.rV, mid), p2 = polar(gm.rOut, mid);
+      const sg = ctx.createLinearGradient(p1.x, p1.y, p2.x, p2.y);
+      sg.addColorStop(0, 'rgba(255,242,210,0)');
+      sg.addColorStop(clamp(band - 0.20, 0.01, 0.97), 'rgba(255,242,210,0)');
+      sg.addColorStop(clamp(band, 0.02, 0.98), 'rgba(255,246,218,' + (0.09 + 0.15 * Math.max(0, facing)) + ')');
+      sg.addColorStop(clamp(band + 0.20, 0.03, 0.99), 'rgba(255,242,210,0)');
+      sg.addColorStop(1, 'rgba(255,242,210,0)');
+      ctx.fillStyle = sg; ctx.fill();
+
+      if (facing > 0) { ctx.fillStyle = 'rgba(255,238,205,' + (facing * 0.14) + ')'; ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(6,14,22,' + (-facing * 0.30) + ')'; ctx.fill(); }
+
+      // Ambient occlusion where the blades slip under the bezel.
+      const ao = ctx.createRadialGradient(cx, cy, R * 0.42, cx, cy, R * 0.92);
+      ao.addColorStop(0, 'rgba(0,0,0,0)');
+      ao.addColorStop(1, 'rgba(0,0,0,0.30)');
+      ctx.fillStyle = ao; ctx.fill();
+
+      ctx.clip();
+      ctx.lineWidth = Math.max(0.5, R * 0.0012);
+      for (let k = 0; k < 12; k++) {
+        const rr = a + (R * 0.72 - a) * (k + 0.5) / 12;
+        ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
+        ctx.strokeStyle = k % 2 ? 'rgba(255,240,210,0.04)' : 'rgba(0,0,0,0.055)';
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawBladeEdge(i, a, rot, tot);
+    }
+
+    // Close the cycle: blade 0's leading edge lies over blade 11, matching
+    // every other seam so the overlap reads as continuous all the way round.
+    const th0 = rot;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R * 0.92, th0 - 0.03, th0 + 0.30);
+    ctx.closePath(); ctx.clip();
+    bladePath(0, a, rot);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.restore();
+    drawBladeEdge(0, a, rot, tot);
+  }
+
+  function drawBevel(frac, outer) {
+    const rr = R * frac;
+    ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU);
+    const g = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    g.addColorStop(0, 'rgba(255,248,225,0.9)');
+    g.addColorStop(0.35, 'rgba(220,190,135,0.5)');
+    g.addColorStop(0.6, 'rgba(60,42,20,0.5)');
+    g.addColorStop(1, 'rgba(20,14,8,0.85)');
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(1.5, R * 0.012); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, rr + (outer ? R * 0.008 : -R * 0.008), 0, TAU);
+    ctx.strokeStyle = 'rgba(8,10,12,0.7)';
+    ctx.lineWidth = Math.max(0.8, R * 0.0025); ctx.stroke();
+  }
+
+  function drawRing(phaseVal, tot) {
+    const g = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    g.addColorStop(0, '#f6e2b4');
+    g.addColorStop(0.18, '#dcbd80');
+    g.addColorStop(0.42, '#b9955a');
+    g.addColorStop(0.62, '#96743f');
+    g.addColorStop(0.82, '#6d5229');
+    g.addColorStop(1, '#46341a');
+    annulusPath(0.895, 0.735); ctx.fillStyle = g; ctx.fill();
+
+    ctx.save();
+    annulusPath(0.895, 0.735); ctx.clip();
+    ctx.translate(cx, cy); ctx.rotate(phaseVal);
+    ctx.drawImage(ringDetail, -R, -R, 2 * R, 2 * R);
+    ctx.restore();
+
+    drawBevel(0.895, true);
+    drawBevel(0.735, false);
+
+    // A reflection that slides over the metal as the ring turns.
+    const sa = phaseVal * 0.7 + 0.6;
+    ctx.save();
+    annulusPath(0.89, 0.74); ctx.clip();
+    const sg = ctx.createLinearGradient(cx + Math.cos(sa) * R, cy + Math.sin(sa) * R, cx - Math.cos(sa) * R, cy - Math.sin(sa) * R);
+    sg.addColorStop(0, 'rgba(255,250,230,0.22)');
+    sg.addColorStop(0.35, 'rgba(255,240,200,0.05)');
+    sg.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = sg; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    ctx.restore();
+
+    if (tot > 0) {
+      ctx.save();
+      annulusPath(0.895, 0.735); ctx.clip();
+      const wg = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+      wg.addColorStop(0, 'rgba(255,190,110,' + (tot * 0.28) + ')');
+      wg.addColorStop(1, 'rgba(255,150,70,0)');
+      ctx.fillStyle = wg; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+      ctx.restore();
+    }
+  }
+
+  function drawScrew(p, a) {
+    const s = R * 0.012;
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU);
+    const g = ctx.createLinearGradient(-s, -s, s, s);
+    g.addColorStop(0, '#8a9aa2'); g.addColorStop(1, '#2a3840');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.lineWidth = Math.max(0.5, R * 0.0015); ctx.stroke();
+    ctx.rotate(a + 0.6);
+    ctx.beginPath(); ctx.moveTo(-s * 0.6, 0); ctx.lineTo(s * 0.6, 0);
+    ctx.strokeStyle = 'rgba(10,16,20,0.9)'; ctx.lineWidth = Math.max(0.8, R * 0.0025); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawInnerBezel() {
+    const g = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    g.addColorStop(0, '#3c4d57');
+    g.addColorStop(0.5, '#22323c');
+    g.addColorStop(1, '#101c23');
+    annulusPath(0.735, 0.695); ctx.fillStyle = g; ctx.fill();
+
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.695, 0, TAU);
+    ctx.strokeStyle = 'rgba(8,12,16,0.9)'; ctx.lineWidth = Math.max(1, R * 0.005); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.701, 0, TAU);
+    ctx.strokeStyle = 'rgba(160,190,200,0.25)'; ctx.lineWidth = Math.max(0.8, R * 0.002); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy - R * 0.716);
+    ctx.font = '600 ' + Math.max(8, R * 0.032) + 'px Georgia, serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(8,14,18,0.92)'; ctx.fillText('HELIOS', 0, 0);
+    ctx.fillStyle = 'rgba(214,184,134,0.38)'; ctx.fillText('HELIOS', 0, -Math.max(0.7, R * 0.0015));
+    ctx.restore();
+
+    for (let i = 0; i < 8; i++) {
+      const a = i * TAU / 8 + Math.PI / 8;
+      drawScrew(polar(R * 0.716, a), a);
+    }
+  }
+
+  function drawOuterBezel() {
+    const g = ctx.createLinearGradient(cx + LX * R, cy + LY * R, cx - LX * R, cy - LY * R);
+    g.addColorStop(0, '#4a5c66');
+    g.addColorStop(0.3, '#2e3e48');
+    g.addColorStop(0.7, '#1a2830');
+    g.addColorStop(1, '#0d171d');
+    annulusPath(1.0, 0.895); ctx.fillStyle = g; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.995, 0, TAU);
+    ctx.strokeStyle = 'rgba(150,180,190,0.35)'; ctx.lineWidth = Math.max(1, R * 0.003); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.897, 0, TAU);
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)'; ctx.lineWidth = Math.max(1, R * 0.004); ctx.stroke();
+  }
+
+  function drawCorona(tot, fire) {
+    if (tot < 0.002) return;
+    const start = LIGHT_ANGLE;
+    const rim = R * 0.70;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    if (fire > 0.01 && fire < 0.999) {
+      const sweep = fire * TAU;
+      ctx.beginPath(); ctx.arc(cx, cy, rim, start, start + sweep);
+      ctx.strokeStyle = 'rgba(255,180,95,' + (tot * 0.85) + ')';
+      ctx.lineWidth = Math.max(1.5, R * 0.006);
+      ctx.shadowColor = '#ff9a48'; ctx.shadowBlur = R * 0.05; ctx.stroke();
+      ctx.shadowBlur = 0;
+      const p = polar(rim, start + sweep);
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(2, R * 0.008), 0, TAU);
+      ctx.fillStyle = '#fff6e2'; ctx.fill();
+    }
+
+    const amt = smoothstep(0.45, 1, fire) * tot;
+    if (amt > 0.002) {
+      // Delicate radial corona sweeping across the closed blades.
+      for (let k = 0; k < 168; k++) {
+        const ang = k * TAU / 168 + Math.sin(k * 17.3) * 0.010;
+        const inner = R * (0.018 + 0.02 * Math.abs(Math.sin(k * 5.1)));
+        const len = R * (0.16 + 0.34 * Math.abs(Math.sin(k * 9.7 + simTime * 0.6)));
+        const p1 = polar(inner, ang), p2 = polar(inner + len, ang);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = 'rgba(255,' + (188 + ((k * 37) % 52)) + ',132,' + (amt * 0.26) + ')';
+        ctx.lineWidth = Math.max(0.5, R * 0.0016); ctx.stroke();
+      }
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.01, cx, cy, R * 0.52);
+      glow.addColorStop(0, 'rgba(255,214,150,' + (amt * 0.20) + ')');
+      glow.addColorStop(0.5, 'rgba(255,170,90,' + (amt * 0.06) + ')');
+      glow.addColorStop(1, 'rgba(255,150,70,0)');
+      ctx.fillStyle = glow; ctx.fillRect(cx - R * 0.55, cy - R * 0.55, R * 1.1, R * 1.1);
+      ctx.beginPath(); ctx.arc(cx, cy, rim, 0, TAU);
+      ctx.strokeStyle = 'rgba(255,170,90,' + (amt * 0.22) + ')';
+      ctx.lineWidth = R * 0.018; ctx.shadowColor = '#ff8a3a'; ctx.shadowBlur = R * 0.05; ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    if (fire > 0.85) {
+      const dAmt = smoothstep(0.85, 1, fire) * tot;
+      const p = polar(rim, start);
+      ctx.save(); ctx.translate(p.x, p.y);
+      ctx.fillStyle = 'rgba(255,250,235,' + dAmt + ')';
+      ctx.shadowColor = '#ffd9a0'; ctx.shadowBlur = R * 0.09;
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.012, 0, TAU); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,240,210,' + (dAmt * 0.8) + ')';
+      ctx.lineWidth = Math.max(0.8, R * 0.002);
+      ctx.beginPath();
+      ctx.moveTo(-R * 0.06, 0); ctx.lineTo(R * 0.06, 0);
+      ctx.moveTo(0, -R * 0.06); ctx.lineTo(0, R * 0.06); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+    const m = closure(phase);
+    const a = apertureR(m);
+    const rot = apertureRot(phase);
+    const tot = totalityAmt(m);
+    const fire = fireAmt(phase);
+    drawInstrumentShadow();
+    drawBladesAndSun(a, rot, tot);
+    drawInnerBezel();
+    drawRing(phase, tot);
+    drawOuterBezel();
+    drawCorona(tot, fire);
+  }
+
+  let last = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
+    if (!paused) update(dt, now);
+    simTime += dt;
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function pointerAngle(e) {
+    const rect = canvas.getBoundingClientRect();
+    return Math.atan2(e.clientY - rect.top - cy, e.clientX - rect.left - cx);
+  }
+  function pointerRadius(e) {
+    const rect = canvas.getBoundingClientRect();
+    return Math.hypot(e.clientX - rect.left - cx, e.clientY - rect.top - cy);
+  }
+  function fadeHint() { if (hintFaded) return; hintFaded = true; hint.classList.add('hidden'); }
+
+  canvas.addEventListener('pointerdown', e => {
+    const r = pointerRadius(e);
+    if (r < R * 0.68 || r > R * 1.06) return;
+    dragging = true;
+    lastPointerAngle = pointerAngle(e);
+    lastMoveTime = performance.now();
+    dragVel = 0; phaseVel = 0;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    fadeHint();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const a = pointerAngle(e);
+    const d = shortest(a, lastPointerAngle);
+    phase += d;
+    const now = performance.now();
+    const dt = Math.max(1, now - lastMoveTime) / 1000;
+    dragVel = dragVel * 0.6 + (d / dt) * 0.4;
+    lastPointerAngle = a; lastMoveTime = now;
+  });
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    phaseVel = clamp(dragVel, -4, 4);
+    autoResumeAt = performance.now() + 5200;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'h' || e.key === 'H') {
+      overlayHidden = !overlayHidden;
+      hint.style.display = overlayHidden ? 'none' : '';
+    }
+  });
+  window.addEventListener('resize', resize);
+
+  // Small, harmless inspection hook used for local verification.
+  window.__helios = {
+    setPhase(p) { phase = p; phaseVel = 0; autoResumeAt = performance.now() + 1e9; },
+    getState() { return { phase, m: closure(phase), a: apertureR(closure(phase)), tot: totalityAmt(closure(phase)), fire: fireAmt(phase) }; },
+    pause() { paused = true; },
+    resume() { paused = false; autoResumeAt = 0; },
+    nudge(d) { phase += d; }
+  };
+
+  resize();
+  setTimeout(fadeHint, 5200);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

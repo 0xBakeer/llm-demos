@@ -8,7 +8,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-10 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 335,193 lines of zero-dependency code.
+11 demos, 1.86M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 335,803 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Last Dragon](demos/the-last-dragon/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 5 | - | - | - | 87,958 LOC | [app](demos/the-last-dragon/app/index.html), [meta](demos/the-last-dragon/meta.json), [prompt](demos/the-last-dragon/prompt.txt) |
 | [Lyria 4 Forensic Studio Lab](demos/lyria-4-forensic-lab/README.md) | `Lyria 4` | `Cloud API` | Cloud API | 7 | 3m 04s | - | - | 5,103 LOC | [app](demos/lyria-4-forensic-lab/app/index.html), [meta](demos/lyria-4-forensic-lab/meta.json), [prompt](demos/lyria-4-forensic-lab/prompt.txt) |
 | [Decision Models Arena](demos/decision-models-arena/README.md) | `Nemotron 3.5 Decision 8B (BF16 & NVFP4) vs Gemini Decision 1 & 2` | `BF16 & ModelOpt NVFP4/FP8 (Blackwell)` | NVIDIA DGX Spark (GB10, 128 GB Unified) + Cloud API | 1 | - | - | - | 52,511 LOC | [app](demos/decision-models-arena/app/index.html), [meta](demos/decision-models-arena/meta.json), [prompt](demos/decision-models-arena/prompt.txt) |
+| [HELIOS](demos/helios/README.md) | `HY4 Flash` | `EXL3 3.56 bpw` | NVIDIA DGX Spark | 4 | - | - | - | 610 LOC | [app](demos/helios/app/index.html), [meta](demos/helios/meta.json), [prompt](demos/helios/prompt.txt) |
 
 <!-- CATALOG:END -->
 
