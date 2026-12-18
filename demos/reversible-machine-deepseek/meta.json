@@ -1,0 +1,63 @@
+{
+  "slug": "reversible-machine-deepseek",
+  "title": "The Reversible Machine",
+  "subtitle": "DeepSeek V4.1 Flash 1214 \u00b7 OpenCode",
+  "summary": "Step through a toroidal observatory instrument where porcelain tiles orbit across a wrap-around 10\u00d710 window, track any tile in gold, rearrange the field while paused, and run a self-checking 100,000-tick forward and backward trial.",
+  "featured": false,
+  "created_at": "2026-12-17",
+  "category": "Simulation",
+  "tags": [
+    "Canvas 2D",
+    "Reversible Computing",
+    "Cellular Automata",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "highlights": [
+    "Observatory-style 10\u00d710 torus window: a brass frame marks the 8\u00d78 field while a one-cell fringe repeats the opposite edges, so every seam-crossing turn is drawn as a continuous orbit around the wrap point with wrapped copies on both sides.",
+    "Operating Law panel, live \u03b1/\u03b2 lattice readout, mini-map and per-block occupancy pins; toggling partitions reveals the active 16 blocks (25 on the shifted wrap lattice).",
+    "Play and pause, queued \u00b11 steps, 0.25\u20138 ticks/s tempo, a signed tick counter, and live direction reversal that rewinds an in-flight turn before stepping the other way.",
+    "Click any tile or choose from the A\u2013O picker to track it with a gold reticle across wrapped copies, a bounded footprint trail and live next-turn, move-count and degrees-swept telemetry.",
+    "Field arrangement while paused: drag a tile onto another to swap or onto an empty cell to move it, or click a source then a destination. Scatter and Initial reset the tick to 0 and invalidate the previous trial.",
+    "Built-in 100,000-forward / 100,000-back trial runs on a scratch field using the inverse rule tick by tick, with live progress bars, a 64-byte comparison check, FNV-1a field print and exact 64/64 return.",
+    "Physics matched an independent coordinate-rotation reference at the 100,000-tick peak and on the return; 71/71 interaction checks and 25/25 edge-case checks passed, with responsive captures from 390\u00d7844 to 1920\u00d71080. Single build pass; no throughput measurements."
+  ],
+  "model": {
+    "name": "DeepSeek-V4.1-Flash-1214",
+    "deployment": "cloud",
+    "provider": "DeepSeek",
+    "quantization": "Cloud API",
+    "revision": "deepseek-flash alias on 2026-12-17"
+  },
+  "runtime": {
+    "harness": "OpenCode"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "pass_notes": "Single build pass from the verbatim prompt in OpenCode, including internal self-checks and visual/layout refinements before delivery. Packaged into the catalog in a separate repository pass. Token counts and wall-clock throughput were not measured."
+  },
+  "audit": {
+    "browser": "Google Chrome (Playwright, headless, macOS)",
+    "viewport": "1440x900, 1280x720, 1920x1080, 1024x768, 768x1024, 390x844",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  },
+  "code": {
+    "files_count": 1,
+    "total_lines": 3094,
+    "total_bytes": 125938,
+    "external_dependencies": 0,
+    "files": [
+      "index.html"
+    ]
+  }
+}

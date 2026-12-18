@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reversible Machine</title>
+<style>
+/* ============================================================
+   THE REVERSIBLE MACHINE — instrument styling
+   ============================================================ */
+:root{
+  --bg:#050b0d;
+  --ink:#f0e8d6;
+  --ink-soft:#d0d1c3;
+  --ink-dim:#9fada6;
+  --ink-faint:#6f807b;
+  --brass:#c9a25d;
+  --brass-hi:#f0d79e;
+  --brass-lo:#7e6031;
+  --mint:#7eddc5;
+  --amber:#e9b75f;
+  --gold:#ffcc70;
+  --coral:#ef9274;
+  --line:rgba(202,169,104,.18);
+  --line-soft:rgba(165,198,188,.105);
+  --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --pad:15px;
+}
+*,*::before,*::after{box-sizing:border-box;}
+html{background:var(--bg); color-scheme:dark;}
+body{
+  margin:0; min-height:100vh; color:var(--ink); background:var(--bg);
+  font-family:var(--font-sans); font-size:13px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+[hidden]{display:none !important;}
+button{font:inherit; color:inherit; background:none; border:0; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+button:disabled{cursor:not-allowed;}
+button:focus-visible, input:focus-visible{outline:2px solid var(--brass-hi); outline-offset:2px;}
+p{margin-top:0;}
+
+/* atmospheric backdrop */
+.backdrop{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(1100px 760px at 16% -10%, rgba(48,118,108,.36), transparent 62%),
+    radial-gradient(900px 680px at 104% 106%, rgba(166,118,52,.17), transparent 62%),
+    radial-gradient(720px 520px at 55% 44%, rgba(18,52,52,.42), transparent 72%),
+    linear-gradient(180deg,#081416 0%,#050c0e 55%,#04090b 100%);
+}
+.backdrop::before{
+  content:""; position:absolute; inset:0; opacity:.045; mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxODAnIGhlaWdodD0nMTgwJyB2aWV3Qm94PScwIDAgMTgwIDE4MCc+PGZpbHRlciBpZD0nbic+PGZlVHVyYnVsZW5jZSB0eXBlPSdmcmFjdGFsTm9pc2UnIGJhc2VGcmVxdWVuY3k9Jy44NicgbnVtT2N0YXZlcz0nMicgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPScxODAnIGhlaWdodD0nMTgwJyBmaWx0ZXI9J3VybCgjbiknIG9wYWNpdHk9Jy43NScvPjwvc3ZnPg==");
+  background-size:180px 180px;
+}
+.backdrop::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 45%, transparent 48%, rgba(1,5,6,.58) 100%);
+}
+
+.app{
+  position:relative; z-index:1;
+  width:100%; max-width:1560px; margin:0 auto;
+  padding:13px 26px 14px;
+}
+
+/* ============================================================
+   Masthead
+   ============================================================ */
+.masthead{
+  display:flex; align-items:center; gap:24px;
+  padding:0 2px 12px; border-bottom:1px solid var(--line);
+  position:relative;
+}
+.masthead::after{
+  content:""; position:absolute; left:0; bottom:-1px; width:160px; height:1px;
+  background:linear-gradient(90deg,var(--brass-hi),rgba(201,162,93,0));
+}
+.brand{display:flex; align-items:center; gap:14px; min-width:0;}
+.sigil{width:46px; height:46px; flex:0 0 auto; filter:drop-shadow(0 0 11px rgba(201,162,93,.22));}
+.brand-copy{min-width:0;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:9px; font-weight:500; letter-spacing:.21em;
+  text-transform:uppercase; color:var(--brass); margin-bottom:4px; white-space:nowrap;
+}
+h1{
+  margin:0; font-family:var(--font-display); font-weight:500;
+  font-size:clamp(23px,2.05vw,31px); line-height:1; letter-spacing:.065em;
+  text-transform:uppercase; color:#f4ebd9; white-space:nowrap;
+  text-shadow:0 2px 20px rgba(0,0,0,.35);
+}
+h1 em{
+  font-style:italic; font-weight:400; text-transform:none; letter-spacing:.015em;
+  color:var(--brass-hi);
+}
+.motto{
+  margin-left:auto; margin-right:auto; text-align:center; line-height:1.25;
+  padding-left:12px; border-left:1px solid var(--line-soft);
+}
+.motto-latin{
+  display:block; font-family:var(--font-display); font-style:italic; font-size:15px;
+  letter-spacing:.06em; color:#cbbd9f;
+}
+.motto-en{
+  display:block; margin-top:3px; font-family:var(--font-mono); font-size:8px;
+  letter-spacing:.18em; text-transform:uppercase; color:var(--ink-faint);
+}
+.chronometer{display:flex; align-items:center; gap:18px; margin-left:auto; flex:0 0 auto;}
+.chrono-block{display:flex; flex-direction:column; gap:5px;}
+.micro-label{
+  font-family:var(--font-mono); font-size:8.4px; font-weight:500; letter-spacing:.19em;
+  text-transform:uppercase; color:var(--ink-faint); line-height:1.2;
+}
+.tick-readout{
+  display:flex; align-items:baseline; gap:5px;
+  font-family:var(--font-mono); font-size:clamp(24px,2.25vw,33px); font-weight:500;
+  line-height:1; letter-spacing:.025em; color:#f6ecd5;
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+  text-shadow:0 0 22px rgba(240,215,158,.18);
+}
+.tick-sign{font-size:.6em; font-weight:400; color:var(--brass); transform:translateY(-.14em);}
+.chrono-rule{width:1px; height:42px; background:linear-gradient(180deg,transparent,rgba(201,162,93,.34),transparent);}
+.status-block{min-width:198px;}
+.status-line{
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--font-mono); font-size:11.5px; font-weight:600; letter-spacing:.115em;
+  text-transform:uppercase; color:var(--ink); white-space:nowrap; line-height:1.15;
+}
+.status-dot{
+  width:7px; height:7px; border-radius:50%; flex:0 0 auto;
+  background:var(--brass); box-shadow:0 0 0 3px rgba(201,162,93,.13);
+}
+.status-dot.fwd{background:var(--mint); box-shadow:0 0 10px rgba(126,221,197,.65), 0 0 0 3px rgba(126,221,197,.13); animation:breathe 1.5s ease-in-out infinite;}
+.status-dot.rev{background:var(--coral); box-shadow:0 0 10px rgba(239,146,116,.65), 0 0 0 3px rgba(239,146,116,.13); animation:breathe 1.5s ease-in-out infinite;}
+.status-dot.edit{background:var(--amber); box-shadow:0 0 10px rgba(233,183,95,.55), 0 0 0 3px rgba(233,183,95,.12);}
+.status-dot.test{background:var(--mint); box-shadow:0 0 10px rgba(126,221,197,.65), 0 0 0 3px rgba(126,221,197,.13); animation:blink .55s steps(2,end) infinite;}
+.status-sub{
+  font-family:var(--font-mono); font-size:9.2px; letter-spacing:.035em;
+  color:var(--ink-faint); white-space:nowrap; line-height:1.3;
+}
+@keyframes breathe{0%,100%{transform:scale(1); opacity:1;} 50%{transform:scale(.78); opacity:.68;}}
+@keyframes blink{0%,100%{opacity:1;} 50%{opacity:.25;}}
+
+/* ============================================================
+   Workspace + panels
+   ============================================================ */
+.workspace{
+  display:grid; grid-template-columns:252px minmax(0,1fr) 356px;
+  gap:16px; align-items:start; padding-top:13px;
+}
+.rail{display:flex; flex-direction:column; gap:12px; min-width:0;}
+.stage{
+  width:100%; max-width:clamp(410px, calc(100vh - 278px), 840px);
+  justify-self:center; min-width:0; display:flex; flex-direction:column; gap:10px;
+}
+.panel{
+  position:relative; padding:13px 14px;
+  background:linear-gradient(158deg, rgba(16,35,38,.84) 0%, rgba(8,20,22,.9) 62%, rgba(6,15,17,.94) 100%);
+  border:1px solid rgba(190,163,106,.17); border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035), 0 18px 42px -24px rgba(0,0,0,.85);
+}
+.panel::before{
+  content:""; position:absolute; top:-1px; left:13px; width:38px; height:1px;
+  background:var(--brass); opacity:.85; pointer-events:none;
+}
+.panel::after{
+  content:""; position:absolute; inset:4px; border:1px solid rgba(201,162,93,.05);
+  border-radius:1px; pointer-events:none;
+}
+.panel-head{
+  display:flex; align-items:center; gap:9px; margin:0 0 9px; padding-bottom:7px;
+  border-bottom:1px solid rgba(201,162,93,.125); position:relative; z-index:1;
+}
+.panel-num{
+  font-family:var(--font-mono); font-size:8px; line-height:1; letter-spacing:.06em;
+  color:var(--brass-hi); border:1px solid rgba(201,162,93,.36); padding:3px 4px 2px; border-radius:2px;
+}
+.panel-head h2{
+  margin:0; font-family:var(--font-mono); font-size:9.8px; font-weight:600;
+  letter-spacing:.19em; text-transform:uppercase; color:var(--ink); white-space:nowrap;
+}
+.panel-orn{margin-left:auto; font-size:11px; color:var(--brass); opacity:.7; line-height:1;}
+.copy{
+  font-family:var(--font-display); font-size:12.8px; line-height:1.46;
+  color:#c8c9bb; margin:0 0 9px;
+}
+.copy.small{font-size:11.8px; line-height:1.44; color:var(--ink-dim); margin-bottom:8px;}
+.copy strong{color:var(--ink); font-weight:600;}
+
+/* ============================================================
+   Law panel
+   ============================================================ */
+.lede{
+  font-family:var(--font-display); font-size:13.8px; line-height:1.45;
+  color:#dedacb; margin:0 0 8px;
+}
+.formula{
+  display:flex; align-items:center; gap:8px; padding:6px 9px; margin:0 0 8px;
+  border:1px solid rgba(201,162,93,.17); border-radius:2px; background:rgba(2,9,11,.38);
+  box-shadow:inset 0 1px 5px rgba(0,0,0,.25);
+}
+.formula-main{
+  font-family:var(--font-mono); font-size:11.2px; letter-spacing:.02em; color:var(--brass-hi);
+  white-space:nowrap;
+}
+.formula-main .cw{color:var(--mint); margin-left:1px; font-size:12px;}
+.formula-side{
+  margin-left:auto; text-align:right; font-family:var(--font-mono); font-size:6.9px;
+  line-height:1.35; letter-spacing:.045em; text-transform:uppercase; color:var(--ink-faint);
+  white-space:nowrap;
+}
+.law-list{display:flex; flex-direction:column; margin:0 0 8px;}
+.law-item{
+  display:grid; grid-template-columns:24px 43px 1fr; align-items:center; gap:7px;
+  padding:3.5px 0; border-top:1px solid rgba(165,198,188,.085);
+}
+.law-item:last-child{border-bottom:1px solid rgba(165,198,188,.085);}
+.mini{
+  width:24px; height:24px; display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+  gap:1.5px; padding:2px; border:1px solid rgba(201,162,93,.17); border-radius:3px;
+  background:rgba(2,9,11,.4);
+}
+.mini i{border-radius:1.5px; background:rgba(170,200,190,.075);}
+.mini i.on{
+  background:linear-gradient(145deg,#fbf3e2,#d0bc97);
+  box-shadow:0 1px 2px rgba(0,0,0,.5), inset 0 0 0 1px rgba(116,84,39,.42);
+}
+.law-count{
+  font-family:var(--font-mono); font-size:8.3px; color:var(--ink-dim);
+  letter-spacing:.01em; white-space:nowrap;
+}
+.law-count b{font-size:9.6px; color:var(--ink); font-weight:600; margin-right:1px;}
+.law-move{
+  font-family:var(--font-sans); font-size:10.3px; font-weight:500; letter-spacing:-.005em;
+  color:var(--brass-hi); white-space:nowrap;
+}
+.law-move.rest{color:var(--ink-faint); font-weight:400;}
+.law-move .arr{font-size:12px; margin-right:1px; color:var(--mint);}
+.law-move.rest .arr{color:var(--ink-faint);}
+.law-note{
+  margin:0 0 8px; padding:7px 9px 7px 10px;
+  background:rgba(126,221,197,.052); border-left:2px solid rgba(126,221,197,.55);
+  border-radius:0 2px 2px 0; font-size:10.9px; line-height:1.44; color:#b5c3bc;
+}
+.law-note strong{
+  display:inline; margin-right:3px; font-family:var(--font-mono); font-size:7.9px;
+  font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--mint);
+}
+.lattice-box{
+  display:flex; align-items:center; gap:9px; padding-top:9px;
+  border-top:1px solid var(--line-soft);
+}
+.lattice-mini{
+  width:50px; height:50px; flex:0 0 auto; padding:2.5px; display:grid;
+  grid-template-columns:repeat(8,1fr); grid-template-rows:repeat(8,1fr); gap:1px;
+  background:rgba(2,9,11,.55); border:1px solid rgba(201,162,93,.22); border-radius:2px;
+}
+.lattice-mini i{display:block; border-radius:.5px; transition:background .22s ease;}
+.lattice-mini i.a{background:rgba(126,221,197,.065);}
+.lattice-mini i.b{background:rgba(126,221,197,.24);}
+.lattice-copy{min-width:0;}
+.lattice-title{display:flex; align-items:baseline; gap:6px; margin:2px 0 2px;}
+.lattice-letter{
+  font-family:var(--font-display); font-size:18px; line-height:.8; color:var(--brass-hi);
+}
+#latticeName{
+  font-family:var(--font-mono); font-size:9px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink);
+}
+.lattice-copy p{
+  margin:0; font-family:var(--font-sans); font-size:9.8px; line-height:1.38;
+  color:var(--ink-dim);
+}
+
+/* ============================================================
+   Tracker
+   ============================================================ */
+.tracker-empty{display:flex; gap:9px; align-items:flex-start; margin-bottom:8px;}
+.tracker-empty svg{width:27px; height:27px; flex:0 0 auto; color:var(--brass); opacity:.82; margin-top:1px;}
+.tracker-empty p{margin:0; font-family:var(--font-display); font-size:12.4px; line-height:1.4; color:var(--ink-dim);}
+.tracker-active{margin-bottom:8px;}
+.tracker-top{display:flex; align-items:center; gap:9px; margin-bottom:6px;}
+.tracker-medallion{
+  width:38px; height:38px; flex:0 0 auto; border-radius:6px; display:grid; place-items:center;
+  font-family:var(--font-display); font-size:22px; font-weight:700; line-height:1; color:#172a2c;
+  background:linear-gradient(145deg,#fbf3e2 0%,#ecdcc0 52%,#cab68f 100%);
+  border:1.5px solid #b28c4e;
+  box-shadow:0 0 0 3px rgba(255,204,112,.15), 0 0 18px rgba(255,188,88,.22), 0 2px 5px rgba(0,0,0,.45);
+}
+.tracker-id{flex:1; min-width:0;}
+.tracker-name{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:3px;}
+#trackerName{
+  font-family:var(--font-mono); font-size:9.6px; font-weight:600; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--gold);
+}
+.tracker-coords{font-family:var(--font-mono); font-size:8.8px; color:var(--ink-dim); letter-spacing:.03em;}
+.tracker-move{font-family:var(--font-sans); font-size:10.8px; line-height:1.42; color:#c5c9ba;}
+.tracker-move b{color:var(--mint); font-weight:600;}
+.icon-clear{
+  width:22px; height:22px; flex:0 0 auto; align-self:flex-start; display:grid; place-items:center;
+  border:1px solid rgba(165,198,188,.16); border-radius:50%; color:var(--ink-dim); font-size:14px; line-height:1;
+}
+.icon-clear:hover{color:var(--ink); border-color:rgba(240,215,158,.5); background:rgba(255,255,255,.04);}
+.tracker-stats{
+  display:flex; justify-content:space-between; align-items:baseline; gap:8px;
+  border-top:1px solid var(--line-soft); padding-top:6px;
+}
+.tracker-stats .micro-label{font-size:7.8px; letter-spacing:.15em;}
+#trackerStats{font-family:var(--font-mono); font-size:9px; color:var(--brass-hi); white-space:nowrap;}
+.picker-wrap{
+  display:flex; align-items:flex-start; gap:8px; border-top:1px solid var(--line-soft); padding-top:7px;
+}
+.picker-wrap > .micro-label{flex:0 0 auto; padding-top:5px; font-size:7.8px; letter-spacing:.14em;}
+.tile-picker{flex:1; display:grid; grid-template-columns:repeat(8,1fr); gap:2.5px; min-width:0;}
+.pick{
+  height:21px; display:grid; place-items:center; border-radius:2px;
+  border:1px solid rgba(201,162,93,.18); background:rgba(244,234,215,.055);
+  color:var(--ink-dim); font-family:var(--font-display); font-size:11px; font-weight:600; line-height:1;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.pick:hover{color:var(--ink); border-color:rgba(240,215,158,.45); background:rgba(244,234,215,.1);}
+.pick.active{
+  color:#172a2c; border-color:#f5dba3;
+  background:linear-gradient(145deg,#fbf3e2,#d2be99);
+  box-shadow:0 0 10px rgba(255,188,88,.32);
+}
+
+/* manifest plaque */
+.manifest{
+  display:grid; grid-template-columns:1.2fr .78fr 1fr; gap:1px;
+  background:rgba(201,162,93,.17); border:1px solid rgba(201,162,93,.17);
+  border-radius:3px; overflow:hidden;
+  box-shadow:0 12px 30px -22px rgba(0,0,0,.8);
+}
+.manifest-cell{
+  display:flex; flex-direction:column; gap:2px; padding:7px 9px 8px;
+  background:rgba(9,21,23,.92);
+}
+.manifest-cell .micro-label{font-size:7.1px; letter-spacing:.14em;}
+.manifest-cell strong{
+  font-family:var(--font-mono); font-size:9.6px; font-weight:500; color:var(--brass-hi);
+  letter-spacing:.015em; white-space:nowrap;
+}
+
+/* ============================================================
+   Stage: chamber + transport
+   ============================================================ */
+.chamber{
+  position:relative; width:100%; aspect-ratio:1/1; border-radius:17px; overflow:hidden;
+  box-shadow:0 28px 60px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(201,162,93,.12);
+  background:#071214;
+}
+.chamber canvas{display:block; width:100%; height:100%; touch-action:manipulation;}
+
+.transport{display:flex; flex-direction:column; gap:8px; padding:10px 13px 11px;}
+.transport-row{display:flex; align-items:center; gap:9px; min-width:0;}
+.top-row{flex-wrap:wrap;}
+.low-row{
+  flex-wrap:nowrap; gap:14px; padding-top:9px; border-top:1px solid var(--line-soft);
+}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:33px; padding:0 11px; border:1px solid rgba(201,162,93,.25); border-radius:2px;
+  background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.012));
+  font-family:var(--font-mono); font-size:9.6px; font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink); white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .16s, background .16s, color .16s, transform .08s, opacity .16s;
+}
+.btn:hover:not(:disabled){
+  border-color:rgba(240,215,158,.55);
+  background:linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.025));
+}
+.btn:active:not(:disabled){transform:translateY(1px);}
+.btn:disabled{opacity:.38;}
+
+.play-btn{
+  display:inline-flex; align-items:center; gap:10px; height:42px; min-width:132px; padding:0 17px 0 10px;
+  border-radius:3px; border:1px solid #f3dfb2; color:#142122;
+  background:linear-gradient(180deg,#efd69e 0%,#c9a15c 48%,#a37b3c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -2px 4px rgba(64,42,11,.34), 0 8px 18px -8px rgba(0,0,0,.85), 0 0 0 3px rgba(201,162,93,.085);
+  transition:filter .16s, transform .08s, opacity .16s;
+}
+.play-btn:hover:not(:disabled){filter:brightness(1.07);}
+.play-btn:active:not(:disabled){transform:translateY(1px);}
+.play-btn:disabled{opacity:.42;}
+.play-icon{
+  width:25px; height:25px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%;
+  background:rgba(13,28,29,.88); color:var(--brass-hi);
+  box-shadow:0 1px 2px rgba(0,0,0,.45), inset 0 0 0 1px rgba(240,215,158,.24);
+}
+.play-icon svg{width:13px; height:13px; display:block;}
+.play-text{display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left;}
+.play-text .micro-label{font-size:7.2px; letter-spacing:.18em; color:rgba(20,33,34,.6);}
+.play-label{
+  font-family:var(--font-mono); font-size:12.2px; font-weight:700; letter-spacing:.13em;
+  text-transform:uppercase; line-height:1; color:#122122;
+}
+.play-btn.is-playing .play-icon{background:#f2dca8; color:#172021;}
+.transport.is-reverse .play-btn{
+  border-color:#ffe0d1;
+  background:linear-gradient(180deg,#f3c2a9 0%,#df8a6b 48%,#af6047 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -2px 4px rgba(70,28,16,.36), 0 8px 18px -8px rgba(0,0,0,.85), 0 0 0 3px rgba(239,146,116,.09);
+}
+.transport.is-reverse .play-icon{background:rgba(43,17,12,.86); color:#ffd5c3; box-shadow:0 1px 2px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,220,205,.25);}
+.step-pair{display:inline-flex; gap:5px;}
+.step-btn{height:42px; min-width:70px; padding:0 9px; gap:6px; border-radius:3px;}
+.step-btn svg{width:15px; height:12px; flex:0 0 auto; color:var(--brass-hi); opacity:.9;}
+.step-text{display:flex; flex-direction:column; align-items:flex-start; gap:3px; line-height:1;}
+.step-text .micro-label{font-size:7px; letter-spacing:.15em;}
+.step-main{font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--ink); line-height:1;}
+.top-spacer{flex:1 1 auto; min-width:2px;}
+.lattice-btn{height:42px; padding:0 11px; gap:9px; border-radius:3px; min-width:110px; justify-content:flex-start;}
+.lattice-icon{
+  width:19px; height:19px; flex:0 0 auto; padding:2px; display:grid;
+  grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px;
+  border:1px solid rgba(126,221,197,.34); border-radius:2px; transition:border-color .2s;
+}
+.lattice-icon i{display:block; border-radius:.5px; background:rgba(126,221,197,.12); transition:background .2s;}
+.lattice-btn.is-on .lattice-icon i:nth-child(1),.lattice-btn.is-on .lattice-icon i:nth-child(4){background:var(--mint);}
+.lattice-btn.is-on .lattice-icon i:nth-child(2),.lattice-btn.is-on .lattice-icon i:nth-child(3){background:rgba(126,221,197,.46);}
+.lattice-btn:not(.is-on) .lattice-icon{border-color:rgba(160,180,170,.22);}
+.lattice-btn:not(.is-on) .lattice-icon i{background:rgba(160,180,170,.12);}
+.lattice-btn-copy{display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left; line-height:1;}
+.lattice-btn-copy .micro-label{font-size:7px; letter-spacing:.15em;}
+#latticeToggleText{
+  font-family:var(--font-mono); font-size:10px; font-weight:500; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--ink-dim); line-height:1;
+}
+.lattice-btn.is-on #latticeToggleText{color:var(--mint);}
+
+.dir-block{display:flex; flex-direction:column; gap:4px; flex:0 0 auto;}
+.segmented{
+  display:inline-flex; gap:2px; padding:2px; border:1px solid rgba(201,162,93,.24);
+  border-radius:3px; background:rgba(3,10,12,.44);
+}
+.seg-btn{
+  height:26px; padding:0 10px; display:inline-flex; align-items:center; gap:6px;
+  border:1px solid transparent; border-radius:2px; font-family:var(--font-mono);
+  font-size:9.2px; font-weight:500; letter-spacing:.085em; text-transform:uppercase;
+  color:var(--ink-dim); transition:background .16s, border-color .16s, color .16s, opacity .16s;
+}
+.seg-btn:hover:not(:disabled){color:var(--ink);}
+.seg-btn:disabled{opacity:.38;}
+.seg-btn.active.fwd{background:rgba(126,221,197,.13); border-color:rgba(126,221,197,.42); color:#c5f5e6; box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.seg-btn.active.back{background:rgba(239,146,116,.13); border-color:rgba(239,146,116,.48); color:#ffd0bd; box-shadow:inset 0 1px 0 rgba(255,255,255,.06);}
+.seg-arrow{font-size:12px; line-height:1;}
+.tempo-block{flex:1 1 220px; min-width:150px; display:flex; flex-direction:column; gap:4px;}
+.tempo-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+.tempo-value{
+  font-family:var(--font-mono); font-size:11px; color:var(--brass-hi);
+  font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.tempo-value small{font-family:var(--font-mono); font-size:8px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin-left:3px;}
+.tempo-control{padding-top:0;}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; display:block; width:100%; height:18px;
+  margin:0; background:transparent; cursor:pointer;
+}
+input[type=range]::-webkit-slider-runnable-track{
+  height:2px; border-radius:2px;
+  background:linear-gradient(90deg, var(--brass) 0%, var(--brass-hi) var(--pct,13%), rgba(190,211,201,.17) var(--pct,13%), rgba(190,211,201,.17) 100%);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:14px; height:14px; margin-top:-6px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff1cf, #d1aa63 46%, #896836 100%);
+  border:1px solid #f7e5ba; box-shadow:0 2px 5px rgba(0,0,0,.6), 0 0 0 4px rgba(201,162,93,.1);
+}
+input[type=range]::-moz-range-track{height:2px; border-radius:2px; background:rgba(190,211,201,.17);}
+input[type=range]::-moz-range-progress{height:2px; border-radius:2px; background:linear-gradient(90deg,var(--brass),var(--brass-hi));}
+input[type=range]::-moz-range-thumb{
+  width:13px; height:13px; border-radius:50%; border:1px solid #f7e5ba;
+  background:radial-gradient(circle at 35% 30%, #fff1cf, #d1aa63 46%, #896836 100%);
+  box-shadow:0 2px 5px rgba(0,0,0,.6);
+}
+input[type=range]:disabled{opacity:.42; cursor:not-allowed;}
+.tempo-scale{
+  position:relative; height:9px; margin-top:0; font-family:var(--font-mono);
+  font-size:7.4px; color:var(--ink-faint); letter-spacing:.04em;
+}
+.tempo-scale span{position:absolute; top:0; transform:translateX(-50%); white-space:nowrap;}
+.tempo-scale span:first-child{transform:translateX(0);}
+.tempo-scale span:last-child{transform:translateX(-100%);}
+
+/* ============================================================
+   Proof panel
+   ============================================================ */
+.proof-legs{display:flex; flex-direction:column; gap:7px; margin-bottom:9px;}
+.leg-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:4px;}
+.leg-name{
+  font-family:var(--font-mono); font-size:8.5px; font-weight:500; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-dim); white-space:nowrap;
+}
+.leg-name b{color:var(--brass-hi); font-weight:500; margin-left:4px;}
+.leg-val{font-family:var(--font-mono); font-size:9px; color:var(--ink-faint); font-variant-numeric:tabular-nums;}
+.proof-leg.is-active .leg-val,.proof-leg.is-done .leg-val{color:var(--mint);}
+.bar{height:3px; border-radius:2px; background:rgba(190,211,201,.1); overflow:hidden;}
+.bar i{
+  display:block; height:100%; width:0%; border-radius:2px;
+  background:linear-gradient(90deg,#6fd8be,#bcf2e3);
+  box-shadow:0 0 8px rgba(126,221,197,.35);
+  transition:width .12s linear;
+}
+.bar.reverse i{background:linear-gradient(90deg,#e88466,#ffc3aa); box-shadow:0 0 8px rgba(239,146,116,.35);}
+.proof-result{
+  padding:8px 10px 8px; margin-bottom:9px; min-height:54px; border-radius:2px;
+  border:1px solid rgba(190,211,201,.13); background:rgba(3,10,12,.36);
+  transition:border-color .25s, background .25s, box-shadow .25s;
+}
+.result-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px;}
+.result-stamp{
+  font-family:var(--font-mono); font-size:9.8px; font-weight:700; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--ink-dim); white-space:nowrap;
+}
+.result-time{font-family:var(--font-mono); font-size:8.4px; color:var(--ink-faint); white-space:nowrap;}
+.result-detail{font-family:var(--font-mono); font-size:8.4px; line-height:1.5; color:var(--ink-faint); letter-spacing:.005em;}
+.result-detail code{font-family:inherit; color:var(--ink-dim); letter-spacing:.03em;}
+.proof-result[data-state=running]{border-color:rgba(126,221,197,.26); background:rgba(11,30,29,.43);}
+.proof-result[data-state=running] .result-stamp{color:var(--mint);}
+.proof-result[data-state=pass]{
+  border-color:rgba(126,221,197,.48);
+  background:linear-gradient(160deg, rgba(22,58,52,.6), rgba(8,24,24,.58));
+  box-shadow:inset 0 0 22px rgba(126,221,197,.055);
+}
+.proof-result[data-state=pass] .result-stamp{color:#bdf5e5;}
+.proof-result[data-state=pass] .result-detail{color:#9dbab2;}
+.proof-result[data-state=pass] .result-detail code{color:#c8e7dd;}
+.proof-result[data-state=fail]{border-color:rgba(239,146,116,.6); background:rgba(58,24,18,.5);}
+.proof-result[data-state=fail] .result-stamp{color:#ffc3aa;}
+.btn.wide{width:100%; height:34px; gap:9px;}
+.btn.brass{
+  border-color:rgba(233,210,160,.44); color:var(--brass-hi); letter-spacing:.11em;
+  background:linear-gradient(180deg, rgba(233,210,160,.2), rgba(170,131,66,.13));
+}
+.btn.brass:hover:not(:disabled){
+  border-color:rgba(240,219,175,.72);
+  background:linear-gradient(180deg, rgba(240,219,175,.28), rgba(180,140,72,.2));
+}
+.btn.brass svg{width:22px; height:14px; flex:0 0 auto;}
+
+/* ============================================================
+   Editor
+   ============================================================ */
+.hold-tag{
+  margin-left:auto; padding:2px 5px; border:1px solid rgba(165,198,188,.15); border-radius:2px;
+  font-family:var(--font-mono); font-size:7.4px; font-weight:500; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--ink-faint); white-space:nowrap;
+}
+.hold-tag.is-live{color:#1a2323; background:var(--amber); border-color:var(--amber);}
+.editor-panel{transition:border-color .2s, box-shadow .2s;}
+.editor-panel.is-editing{
+  border-color:rgba(233,183,95,.44);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035), 0 0 0 1px rgba(233,183,95,.075), 0 18px 42px -24px rgba(0,0,0,.85);
+}
+.editor-actions{display:flex; align-items:stretch; gap:6px; margin-bottom:7px;}
+.editor-actions .outline{
+  flex:1 1 auto; min-width:0; height:31px; padding:0 9px; gap:7px; justify-content:center;
+  border-color:rgba(233,183,95,.32); color:var(--brass-hi); font-size:9.2px; letter-spacing:.075em;
+}
+.editor-actions .outline svg{width:13px; height:13px; flex:0 0 auto;}
+.editor-actions .outline:hover:not(:disabled){border-color:rgba(240,204,132,.62); background:rgba(233,183,95,.09);}
+.editor-actions .outline.is-active{
+  background:rgba(233,183,95,.16); border-color:rgba(233,183,95,.7); color:#ffe6b6;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 0 14px rgba(233,183,95,.12);
+}
+.editor-actions .quiet{
+  height:31px; min-width:0; padding:0 8px; font-size:8.6px; letter-spacing:.06em;
+  color:var(--ink-dim); border-color:rgba(165,198,188,.15);
+}
+.editor-hint{
+  font-family:var(--font-mono); font-size:8px; line-height:1.45; color:var(--ink-faint);
+  border-left:1px solid rgba(201,162,93,.28); padding-left:8px; min-height:22px;
+}
+.editor-panel.is-editing .editor-hint{color:#d8bf90; border-left-color:var(--amber);}
+
+/* ============================================================
+   State register
+   ============================================================ */
+.register-panel .panel-head{margin-bottom:8px;}
+.mini-btn{
+  margin-left:auto; padding:3px 7px 2px; border:1px solid rgba(201,162,93,.26); border-radius:2px;
+  font-family:var(--font-mono); font-size:7.6px; font-weight:500; letter-spacing:.09em;
+  text-transform:uppercase; color:var(--brass-hi); white-space:nowrap;
+  transition:background .15s, border-color .15s, color .15s;
+}
+.mini-btn:hover{background:rgba(201,162,93,.12); border-color:rgba(233,210,160,.5);}
+.mini-btn.is-ok{color:var(--mint); border-color:rgba(126,221,197,.5); background:rgba(126,221,197,.09);}
+.register-plate{
+  position:relative; padding:7px 10px; margin-bottom:8px; border-radius:2px;
+  border:1px solid rgba(165,198,188,.13);
+  background:linear-gradient(180deg, rgba(3,10,12,.62), rgba(5,15,16,.42));
+  box-shadow:inset 0 2px 9px rgba(0,0,0,.32);
+}
+.register-plate::before{
+  content:""; position:absolute; left:27px; top:7px; bottom:7px; width:1px;
+  background:rgba(201,162,93,.12);
+}
+.register-row{display:flex; align-items:center; height:19px;}
+.row-no{
+  width:17px; flex:0 0 auto; font-family:var(--font-mono); font-size:7.8px;
+  color:var(--ink-faint); user-select:none;
+}
+.row-cells{
+  flex:1; max-width:236px; display:grid; grid-template-columns:repeat(8,1fr);
+  font-family:var(--font-mono); font-size:13.8px; font-weight:500; line-height:1;
+}
+.ch{display:inline-block; text-align:center;}
+.ch.tile{color:#f5ebd7; text-shadow:0 0 10px rgba(240,215,158,.17);}
+.ch.void{color:rgba(155,185,175,.3); font-weight:400;}
+.register-meta{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:7px;}
+.digest-block{display:flex; flex-direction:column; gap:3px; min-width:0;}
+.digest-block .micro-label{font-size:7.4px; letter-spacing:.14em;}
+#digestText{
+  font-family:var(--font-mono); font-size:10.5px; color:var(--brass-hi);
+  letter-spacing:.075em; white-space:nowrap;
+}
+.register-counts{
+  display:flex; gap:9px; padding-bottom:1px; font-family:var(--font-mono); font-size:7.6px;
+  color:var(--ink-faint); white-space:nowrap;
+}
+.swatch{display:inline-block; width:6px; height:6px; margin-right:4px; border-radius:1px; vertical-align:middle;}
+.swatch.tile{background:#f1e4c9; box-shadow:0 0 5px rgba(240,227,200,.35);}
+.swatch.void{background:rgba(160,190,180,.28);}
+.register-note{
+  display:flex; align-items:center; gap:6px; margin:0; font-family:var(--font-mono);
+  font-size:7.8px; line-height:1.4; color:var(--ink-faint); letter-spacing:.015em;
+}
+.live-pip{width:5px; height:5px; flex:0 0 auto; border-radius:50%; background:var(--mint); box-shadow:0 0 6px rgba(126,221,197,.5);}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width:1370px){
+  .motto{display:none;}
+}
+@media (max-width:1230px){
+  .workspace{grid-template-columns:minmax(0,1fr) 334px;}
+  .stage{grid-column:1; grid-row:1; max-width:clamp(410px, calc(100vh - 268px), 760px);}
+  .rail-right{grid-column:2; grid-row:1 / span 2;}
+  .rail-left{
+    grid-column:1; grid-row:2; display:grid; grid-template-columns:1fr 1fr;
+    align-items:start; gap:14px;
+  }
+  .manifest{grid-column:1 / -1;}
+}
+@media (max-width:860px){
+  .app{padding:14px 16px 20px;}
+  .masthead{flex-wrap:wrap; gap:12px 16px; padding-bottom:13px;}
+  .brand{gap:11px;}
+  .sigil{width:43px; height:43px;}
+  .eyebrow{font-size:8px; letter-spacing:.16em; white-space:normal;}
+  h1{font-size:clamp(20px,4.4vw,27px); white-space:normal;}
+  .chronometer{
+    width:100%; margin-left:0; justify-content:space-between; gap:12px;
+    padding-top:11px; border-top:1px solid var(--line-soft);
+  }
+  .status-block{min-width:0;}
+  .status-sub{white-space:normal; max-width:250px;}
+  .workspace{display:flex; flex-direction:column; align-items:stretch; gap:14px; padding-top:13px;}
+  .stage{order:1; width:100%; max-width:620px; align-self:center;}
+  .rail-left{order:2; width:100%; max-width:620px; align-self:center; display:flex; flex-direction:column; gap:13px;}
+  .rail-right{order:3; width:100%; max-width:620px; align-self:center;}
+  .manifest{width:100%;}
+}
+@media (max-width:560px){
+  .app{padding:12px 11px 18px;}
+  .chronometer{gap:10px;}
+  .tick-readout{font-size:26px;}
+  .status-block{min-width:0;}
+  .status-line{font-size:10.5px;}
+  .status-sub{font-size:8.4px;}
+  .panel{padding:13px 12px 13px;}
+  .transport{padding:11px 10px 12px;}
+  .play-btn{flex:1 1 128px; min-width:0; padding-right:12px;}
+  .step-pair{flex:0 0 auto;}
+  .step-btn{min-width:62px; padding:0 8px; gap:5px;}
+  .top-spacer{display:none;}
+  .lattice-btn{flex:1 1 100%; height:38px; min-width:0; justify-content:center;}
+  .lattice-btn-copy{flex-direction:row; align-items:baseline; gap:7px;}
+  .top-row{gap:8px;}
+  .low-row{flex-wrap:wrap; gap:11px 14px;}
+  .dir-block{flex:1 1 100%;}
+  .segmented{width:100%;}
+  .seg-btn{flex:1; justify-content:center;}
+  .tempo-block{flex:1 1 100%;}
+  .proof-result{padding:8px 9px;}
+  .result-detail{font-size:8.1px;}
+  .editor-actions{flex-wrap:wrap;}
+  .editor-actions .outline{flex:1 1 100%;}
+  .editor-actions .quiet{flex:1;}
+  .register-counts{display:none;}
+}
+@media (max-height:740px) and (min-width:861px){
+  .app{padding-top:11px;}
+  .masthead{padding-bottom:11px;}
+  .workspace{padding-top:11px;}
+  .stage{max-width:clamp(390px, calc(100vh - 250px), 760px);}
+}
+@media (min-width:1231px) and (max-height:820px){
+  .app{padding-top:9px; padding-bottom:9px;}
+  .masthead{padding-bottom:9px;}
+  .workspace{padding-top:9px;}
+  .rail{gap:9px;}
+  .panel{padding:10px 13px 11px;}
+  .panel-head{margin-bottom:7px; padding-bottom:6px;}
+  .manifest{display:none;}
+  .lattice-copy p{display:none;}
+  .lattice-box{padding-top:7px;}
+  .lattice-mini{width:44px; height:44px;}
+  .law-item{padding:2.5px 0;}
+  .law-note{margin-bottom:7px;}
+  .lede{margin-bottom:7px;}
+  .formula{margin-bottom:7px; padding:5px 9px;}
+  .law-list{margin-bottom:7px;}
+  .tracker-empty{margin-bottom:6px;}
+  .copy{margin-bottom:6px;}
+  .proof-result{min-height:0; padding:6px 9px; margin-bottom:7px;}
+  .proof-legs{margin-bottom:7px;}
+  .editor-panel .copy.small{margin-bottom:6px;}
+  .editor-actions{margin-bottom:6px;}
+  .editor-hint{min-height:0; line-height:1.4;}
+  .register-panel .panel-head{margin-bottom:6px;}
+  .register-row{height:16.5px;}
+  .register-plate{padding:6px 10px; margin-bottom:6px;}
+  .register-meta{margin-bottom:6px;}
+  .register-note{display:none;}
+}
+@media (min-width:1231px) and (max-height:740px){
+  .app{padding-bottom:2px;}
+  .rail{gap:8px;}
+  .register-row{height:16px;}
+  .proof-result{margin-bottom:6px; padding:5px 9px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .status-dot{animation:none !important;}
+  *{scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="sigil" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="sigBrass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f5e0ae"/><stop offset=".48" stop-color="#c9a25d"/><stop offset="1" stop-color="#7e6032"/>
+          </linearGradient>
+        </defs>
+        <circle cx="32" cy="32" r="29.3" fill="rgba(6,16,18,.55)" stroke="url(#sigBrass)" stroke-width="1.3"/>
+        <circle cx="32" cy="32" r="25.2" fill="none" stroke="rgba(240,215,158,.3)" stroke-width=".6" stroke-dasharray="1 3.4"/>
+        <g stroke="rgba(240,215,158,.55)" stroke-width="1">
+          <path d="M32 2.8v3.4M32 57.8v3.4M2.8 32h3.4M57.8 32h3.4"/>
+        </g>
+        <g fill="none" stroke="url(#sigBrass)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 35.2A11.8 11.8 0 0 1 39.4 23.8"/>
+          <path d="M35.6 20.4l4.8 3.2-3.2 4.8"/>
+          <path d="M43.5 28.8A11.8 11.8 0 0 1 24.6 40.2"/>
+          <path d="M28.4 43.6l-4.8-3.2 3.2-4.8"/>
+        </g>
+        <g transform="translate(32 32) rotate(45)">
+          <rect x="-4.2" y="-4.2" width="8.4" height="8.4" fill="rgba(126,221,197,.16)" stroke="#e8cf97" stroke-width="1.1"/>
+        </g>
+        <circle cx="32" cy="32" r="1.6" fill="#f3dba5"/>
+      </svg>
+      <div class="brand-copy">
+        <div class="eyebrow">Recovered instrument · No. 08 · Toroidal field engine</div>
+        <h1>The Reversible <em>Machine</em></h1>
+      </div>
+    </div>
+    <div class="motto" aria-hidden="true">
+      <span class="motto-latin">Qvod fecit, reficit</span>
+      <span class="motto-en">What it does, it undoes</span>
+    </div>
+    <div class="chronometer" aria-label="Chronometer">
+      <div class="chrono-block">
+        <div class="micro-label">Elapsed ticks</div>
+        <div class="tick-readout" id="tickReadout" aria-live="off"><span class="tick-sign" id="tickSign">+</span><span class="tick-digits" id="tickDigits">000,000</span></div>
+      </div>
+      <div class="chrono-rule" aria-hidden="true"></div>
+      <div class="chrono-block status-block">
+        <div class="micro-label">Transport</div>
+        <div class="status-line" aria-live="polite"><span class="status-dot" id="statusDot"></span><span id="statusText">Dormant</span></div>
+        <div class="status-sub" id="statusSub">Lattice α armed · next tick +000,001</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ================= LEFT RAIL ================= -->
+    <aside class="rail rail-left" aria-label="Operating law and tile tracker">
+      <section class="panel law-panel" aria-labelledby="lawTitle">
+        <header class="panel-head">
+          <span class="panel-num">01</span><h2 id="lawTitle">The Operating Law</h2><span class="panel-orn" aria-hidden="true">✦</span>
+        </header>
+        <p class="lede">Every tick cuts the field into sixteen 2×2 blocks; each block turns by the number of tiles it holds.</p>
+        <div class="formula" aria-label="Rotation equals tile count times 90 degrees clockwise, modulo 360 degrees">
+          <span class="formula-main">θ = k × 90° <span class="cw">↻</span></span>
+          <span class="formula-side">k = tiles · mod 360°</span>
+        </div>
+        <div class="law-list" id="lawList" aria-label="Rotation rule by number of tiles in a block"></div>
+        <div class="law-note">
+          <strong>Why it reverses</strong> A block keeps its tile count as it turns, so turning the opposite way undoes the tick. No past state is stored.
+        </div>
+        <div class="lattice-box">
+          <div class="lattice-mini" id="latticeMini" aria-hidden="true"></div>
+          <div class="lattice-copy">
+            <div class="micro-label">Active lattice</div>
+            <div class="lattice-title"><span class="lattice-letter" id="latticeLetter">α</span><span id="latticeName">Even lattice</span></div>
+            <p id="latticeDesc">Open at (0,0),(2,0)… Next tick slides one cell.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel tracker-panel" aria-labelledby="trackTitle">
+        <header class="panel-head">
+          <span class="panel-num">02</span><h2 id="trackTitle">Tile Tracker</h2><span class="panel-orn" id="trackerOrn" aria-hidden="true">◎</span>
+        </header>
+        <div class="tracker-empty" id="trackerEmpty">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="1.1"/>
+            <circle cx="18" cy="18" r="2" fill="currentColor"/>
+            <path d="M18 2v8M18 26v8M2 18h8M26 18h8" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+          </svg>
+          <p>Click any tile in the field to follow its journey. Its next turn and position appear here.</p>
+        </div>
+        <div class="tracker-active" id="trackerActive" hidden>
+          <div class="tracker-top">
+            <div class="tracker-medallion" id="trackerMedallion" aria-hidden="true">A</div>
+            <div class="tracker-id">
+              <div class="tracker-name"><span id="trackerName">Tile A</span><span class="tracker-coords" id="trackerCoords">col 0 · row 0</span></div>
+              <div class="tracker-move" id="trackerMove">block (0,0) · next turn</div>
+            </div>
+            <button class="icon-clear" id="trackerClear" type="button" title="Stop tracking" aria-label="Stop tracking">×</button>
+          </div>
+          <div class="tracker-stats">
+            <span class="micro-label">Observed since selection</span>
+            <span id="trackerStats">0 moves · 0° swept</span>
+          </div>
+        </div>
+        <div class="picker-wrap">
+          <span class="micro-label">Or choose</span>
+          <div class="tile-picker" id="tilePicker" role="group" aria-label="Choose a tile to track"></div>
+        </div>
+      </section>
+
+      <section class="manifest" aria-label="Machine specification">
+        <div class="manifest-cell"><span class="micro-label">Live state</span><strong>64 bytes</strong></div>
+        <div class="manifest-cell"><span class="micro-label">Snapshots</span><strong>0</strong></div>
+        <div class="manifest-cell"><span class="micro-label">Inverse</span><strong>θ → −θ</strong></div>
+      </section>
+    </aside>
+
+    <!-- ================= CENTER STAGE ================= -->
+    <section class="stage" aria-label="Machine chamber">
+      <div class="chamber" id="chamber">
+        <canvas id="machine" role="img" aria-label="Interactive 8 by 8 toroidal field of lettered tiles. A one-cell fringe repeats wrapped edge cells so tiles can be seen travelling across the boundaries."></canvas>
+      </div>
+
+      <section class="panel transport" id="transport" aria-label="Transport controls">
+        <div class="transport-row top-row">
+          <button class="play-btn" id="playBtn" type="button" title="Play or pause (Space)" aria-label="Play or pause simulation">
+            <span class="play-icon" id="playIcon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.4 2.3 13.1 8l-8.7 5.7z" fill="currentColor"/></svg></span>
+            <span class="play-text"><span class="micro-label">Transport</span><span class="play-label" id="playLabel">Play</span></span>
+          </button>
+          <div class="step-pair" role="group" aria-label="Single step">
+            <button class="btn step-btn" id="stepBackBtn" type="button" title="Single step backward (←)">
+              <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M9 3 3 8l6 5zM17 3 11 8l6 5z" fill="currentColor"/></svg>
+              <span class="step-text"><span class="micro-label">Step</span><span class="step-main">−1</span></span>
+            </button>
+            <button class="btn step-btn" id="stepFwdBtn" type="button" title="Single step forward (→)">
+              <span class="step-text"><span class="micro-label">Step</span><span class="step-main">+1</span></span>
+              <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 3l6 5-6 5zM11 3l6 5-6 5z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <div class="top-spacer"></div>
+          <button class="btn lattice-btn is-on" id="latticeBtn" type="button" aria-pressed="true" title="Reveal or hide active 2×2 partitions (L)">
+            <span class="lattice-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="lattice-btn-copy"><span class="micro-label">Partitions</span><span id="latticeToggleText">Revealed</span></span>
+          </button>
+        </div>
+        <div class="transport-row low-row">
+          <div class="dir-block">
+            <span class="micro-label">Direction</span>
+            <div class="segmented" role="group" aria-label="Simulation direction">
+              <button class="seg-btn back" id="dirBackBtn" type="button" data-dir="-1" aria-pressed="false" title="Run backward / reverse through time (R)"><span class="seg-arrow" aria-hidden="true">⟲</span> Reverse</button>
+              <button class="seg-btn fwd active" id="dirFwdBtn" type="button" data-dir="1" aria-pressed="true" title="Run forward through time (R)">Forward <span class="seg-arrow" aria-hidden="true">⟳</span></button>
+            </div>
+          </div>
+          <div class="tempo-block">
+            <div class="tempo-head">
+              <label class="micro-label" for="tempo">Tempo</label>
+              <output class="tempo-value" id="tempoValue" for="tempo">1.25 <small>ticks / sec</small></output>
+            </div>
+            <div class="tempo-control">
+              <input type="range" id="tempo" min="0.25" max="8" step="0.05" value="1.25" aria-label="Simulation speed in ticks per second">
+              <div class="tempo-scale" aria-hidden="true">
+                <span style="left:0%">0.25</span><span style="left:9.68%">1</span><span style="left:22.58%">2</span><span style="left:48.39%">4</span><span style="left:100%">8</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= RIGHT RAIL ================= -->
+    <aside class="rail rail-right" aria-label="Verification, arrangement and state register">
+      <section class="panel proof-panel" aria-labelledby="proofTitle">
+        <header class="panel-head">
+          <span class="panel-num">03</span><h2 id="proofTitle">Reversibility Trial</h2><span class="panel-orn" aria-hidden="true">∿</span>
+        </header>
+        <p class="copy"><strong>100,000 ticks forward</strong>, then 100,000 undone by rule alone — no history stored.</p>
+        <div class="proof-legs" aria-hidden="true">
+          <div class="proof-leg" id="legOut">
+            <div class="leg-head"><span class="leg-name">Outbound <b>+100,000</b></span><span class="leg-val" id="outVal">0</span></div>
+            <div class="bar"><i id="outBar"></i></div>
+          </div>
+          <div class="proof-leg" id="legBack">
+            <div class="leg-head"><span class="leg-name">Return <b>−100,000</b></span><span class="leg-val" id="backVal">0</span></div>
+            <div class="bar reverse"><i id="backBar"></i></div>
+          </div>
+        </div>
+        <div class="proof-result" id="proofResult" data-state="idle" aria-live="polite">
+          <div class="result-head"><span class="result-stamp" id="proofStamp">Untested</span><span class="result-time" id="proofTime"></span></div>
+          <div class="result-detail" id="proofDetail">Starts from the live field · 64-byte check copy only.</div>
+        </div>
+        <button class="btn brass wide" id="proofBtn" type="button" title="Run 100,000 ticks forward and 100,000 ticks backward (P)">
+          <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M2 8h7M5 4l4 4-4 4M22 8h-7M19 4l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="proofBtnLabel">Run 100,000 ↔ 100,000</span>
+        </button>
+      </section>
+
+      <section class="panel editor-panel" id="editorPanel" aria-labelledby="editorTitle">
+        <header class="panel-head">
+          <span class="panel-num">04</span><h2 id="editorTitle">Field Arrangement</h2><span class="hold-tag" id="editTag">Paused only</span>
+        </header>
+        <p class="copy small">While paused, drag a tile onto another to swap, or onto an empty cell to move it. Edits reset the tick to 0.</p>
+        <div class="editor-actions">
+          <button class="btn outline" id="arrangeBtn" type="button" aria-pressed="false" title="Arrange tiles while paused (E)">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 2H14v4.5M14 2 9 7M6.5 14H2V9.5M2 14l5-5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="arrangeLabel">Arrange tiles</span>
+          </button>
+          <button class="btn quiet" id="scatterBtn" type="button" title="Shuffle the fifteen tiles randomly and reset to tick 0">Scatter</button>
+          <button class="btn quiet" id="seedBtn" type="button" title="Restore the recovered seed arrangement and reset to tick 0">Initial</button>
+        </div>
+        <div class="editor-hint" id="editorHint">Entering arrangement pauses transport. Nothing changes until you move a tile.</div>
+      </section>
+
+      <section class="panel register-panel" aria-labelledby="registerTitle">
+        <header class="panel-head">
+          <span class="panel-num">05</span><h2 id="registerTitle">State Register</h2>
+          <button class="mini-btn" id="copyBtn" type="button" title="Copy the eight plain-text rows">Copy text</button>
+        </header>
+        <div class="register-plate">
+          <div class="register-lines" id="gridLines" aria-label="Readable representation of the current 8 by 8 grid"></div>
+        </div>
+        <div class="register-meta">
+          <div class="digest-block"><span class="micro-label">Field print · FNV-1a 64</span><code id="digestText">0000000000000000</code></div>
+          <div class="register-counts"><span><i class="swatch tile"></i>15 tiles</span><span><i class="swatch void"></i>49 empty</span></div>
+        </div>
+        <p class="register-note"><span class="live-pip"></span>Committed field — updates as each tick lands.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   1. SIMULATION CORE
+   Pure rules. No DOM, no canvas, no history, no snapshots.
+   A field is one Uint8Array(64): 0 = empty, 1..15 = A..O.
+   ============================================================ */
+const Sim = (() => {
+  const SIZE = 8;
+  const CELLS = SIZE * SIZE;
+  const INITIAL_ROWS = Object.freeze([
+    'AB..C..D',
+    'E...F...',
+    '..GH....',
+    '..IJ....',
+    'K......L',
+    '........',
+    '....MN..',
+    '.......O'
+  ]);
+  const INITIAL_TEXT = INITIAL_ROWS.join('\n');
+  // Clockwise cell order inside every 2x2 block: TL, TR, BR, BL.
+  // Offsets from the block centre, in cell units.
+  const REL = Object.freeze([
+    Object.freeze([-0.5, -0.5]),
+    Object.freeze([0.5, -0.5]),
+    Object.freeze([0.5, 0.5]),
+    Object.freeze([-0.5, 0.5])
+  ]);
+  // Visual sweep (signed quarter-turns clockwise) for a forward tick:
+  // 0 -> 0°, 1 -> +90°, 2 -> 180°, 3 -> -90° (90° CCW), 4 -> 0°.
+  const SWEEP_FWD = Object.freeze([0, 1, 2, -1, 0]);
+
+  function mod(n, m) { return ((n % m) + m) % m; }
+
+  function fromRows(rows) {
+    const cells = new Uint8Array(CELLS);
+    for (let y = 0; y < SIZE; y++) {
+      const row = rows[y];
+      for (let x = 0; x < SIZE; x++) {
+        const ch = row[x];
+        cells[y * SIZE + x] = (ch === '.' || ch === undefined) ? 0 : (ch.charCodeAt(0) - 64);
+      }
+    }
+    return cells;
+  }
+
+  function initialCells() { return fromRows(INITIAL_ROWS); }
+
+  function serialize(cells) {
+    let out = '';
+    for (let y = 0; y < SIZE; y++) {
+      if (y) out += '\n';
+      for (let x = 0; x < SIZE; x++) {
+        const id = cells[y * SIZE + x];
+        out += id ? String.fromCharCode(64 + id) : '.';
+      }
+    }
+    return out;
+  }
+
+  // Tick numbering: odd ticks use blocks anchored at even coordinates (0,0),(2,0)...
+  // even ticks use the shifted partition anchored at (1,1),(3,1)... (wrapping edges).
+  // Returns the anchor parity q: 0 for even-coordinate anchors, 1 for odd-coordinate anchors.
+  function qForTick(tickNumber) { return mod(tickNumber, 2) === 1 ? 0 : 1; }
+
+  /**
+   * Advance one tick IN PLACE.
+   *   tickNumber : the tick being applied (for a forward step, the destination tick;
+   *                for a backward step, the tick being undone).
+   *   direction  : +1 to apply the forward rule, -1 to apply its mathematical inverse.
+   *
+   * A block with k tiles (1..3) turns by k quarter-turns clockwise forward.
+   * Its inverse turns the same block by k quarter-turns anticlockwise.
+   * k = 0 or 4 leaves the block untouched.
+   */
+  function applyTick(cells, tickNumber, direction) {
+    const q = qForTick(tickNumber);
+    for (let by = q; by < SIZE; by += 2) {
+      const y1 = (by + 1) & 7;
+      for (let bx = q; bx < SIZE; bx += 2) {
+        const x1 = (bx + 1) & 7;
+        const a = by * 8 + bx;       // TL
+        const b = by * 8 + x1;       // TR
+        const c = y1 * 8 + x1;       // BR
+        const d = y1 * 8 + bx;       // BL
+        const v0 = cells[a], v1 = cells[b], v2 = cells[c], v3 = cells[d];
+        const k = (v0 ? 1 : 0) + (v1 ? 1 : 0) + (v2 ? 1 : 0) + (v3 ? 1 : 0);
+        if (k === 0 || k === 4) continue;
+        // Destination index is (j + e) mod 4 in clockwise order.
+        // Forward: e = k mod 4. Inverse: e = -k mod 4 = 4 - k (k is 1..3).
+        const e = direction === 1 ? k : 4 - k;
+        if (e === 1) {
+          cells[a] = v3; cells[b] = v0; cells[c] = v1; cells[d] = v2;
+        } else if (e === 2) {
+          cells[a] = v2; cells[b] = v3; cells[c] = v0; cells[d] = v1;
+        } else {
+          cells[a] = v1; cells[b] = v2; cells[c] = v3; cells[d] = v0;
+        }
+      }
+    }
+  }
+
+  function blockIndices(bx, by) {
+    const x1 = (bx + 1) & 7, y1 = (by + 1) & 7;
+    return [by * 8 + bx, by * 8 + x1, y1 * 8 + x1, y1 * 8 + bx];
+  }
+
+  function blockOccupancy(cells, bx, by) {
+    const ids = blockIndices(bx, by);
+    return (cells[ids[0]] ? 1 : 0) + (cells[ids[1]] ? 1 : 0) +
+           (cells[ids[2]] ? 1 : 0) + (cells[ids[3]] ? 1 : 0);
+  }
+
+  // Which block (anchor bx,by) contains cell (x,y) under partition q?
+  function blockTopLeft(x, y, q) {
+    const rx = mod(x - q, 2), ry = mod(y - q, 2);
+    return [(x - rx + 8) & 7, (y - ry + 8) & 7];
+  }
+
+  // Predicted motion for the tile at (x,y): signed quarter-turns clockwise.
+  function motionAt(cells, q, x, y, direction) {
+    const [bx, by] = blockTopLeft(x, y, q);
+    const k = blockOccupancy(cells, bx, by);
+    const sweep = SWEEP_FWD[k] * direction;
+    return { bx, by, k, sweep, degrees: Math.abs(sweep) * 90 };
+  }
+
+  // Deterministic 64-bit FNV-1a fingerprint over the 64 bytes of the field.
+  function digest(cells) {
+    let h = 0xcbf29ce484222325n;
+    const prime = 0x100000001b3n;
+    const mask = 0xffffffffffffffffn;
+    for (let i = 0; i < 64; i++) {
+      h ^= BigInt(cells[i]);
+      h = (h * prime) & mask;
+    }
+    return h.toString(16).padStart(16, '0');
+  }
+
+  return {
+    SIZE, CELLS, INITIAL_ROWS, INITIAL_TEXT, REL, SWEEP_FWD,
+    mod, fromRows, initialCells, serialize, qForTick, applyTick,
+    blockIndices, blockOccupancy, blockTopLeft, motionAt, digest
+  };
+})();
+
+/* ============================================================
+   2. SMALL UTILITIES
+   ============================================================ */
+const FONT_SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif';
+const FONT_MONO = 'ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace';
+const FONT_SANS = '-apple-system,BlinkMacSystemFont,"Avenir Next","Segoe UI","Helvetica Neue",Arial,sans-serif';
+const TWO_PI = Math.PI * 2;
+const QUICK_DUR = 0.19;        // seconds for a pause/settle or a cursor rewind
+const MAX_TRAIL = 18;          // bounded footprint trail for the tracked tile
+const PROOF_N = 100000;
+const PROOF_CHUNK = 2500;
+
+function mod(n, m) { return ((n % m) + m) % m; }
+function tileLetter(id) { return String.fromCharCode(64 + id); }
+function easeInOutCubic(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+function latticeLetterOf(q) { return q === 0 ? 'α' : 'β'; }
+function latticeNameOf(q) { return q === 0 ? 'Even lattice' : 'Shifted lattice'; }
+
+function groupDigits(n) {
+  return String(Math.abs(n)).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function fmtAbsTick(n) { return groupDigits(n); }
+function fmtSigned(n) { return (n < 0 ? '−' : '+') + groupDigits(n).replace(/^0+(?=\d)/, ''); }
+function fmtPlain(n) { return Math.abs(n).toLocaleString('en-US'); }
+
+function traceRoundRect(path, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  path.moveTo(x + r, y);
+  path.arcTo(x + w, y, x + w, y + h, r);
+  path.arcTo(x + w, y + h, x, y + h, r);
+  path.arcTo(x, y + h, x, y, r);
+  path.arcTo(x, y, x + w, y, r);
+  path.closePath();
+}
+function roundRectPath(g, x, y, w, h, r) {
+  g.beginPath();
+  traceRoundRect(g, x, y, w, h, r);
+}
+
+/* ============================================================
+   3. RENDERER
+   Everything visual on the chamber canvas. The renderer reads the
+   committed state, the in-flight transition and UI overlays; it never
+   mutates simulation state.
+   ============================================================ */
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.W = 0; this.H = 0; this.dpr = 1;
+    this.ready = false;
+    this.sprites = [];
+    this.bg = null; this.fg = null;
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    const W = Math.round(rect.width);
+    if (W < 20) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (this.ready && this.W === W && this.dpr === dpr) return;
+    this.W = W; this.H = W; this.dpr = dpr;
+    this.canvas.width = Math.round(W * dpr);
+    this.canvas.height = Math.round(W * dpr);
+    this.computeLayout();
+    this.buildStatic();
+    this.buildOverlay();
+    this.buildSprites();
+    this.ready = true;
+  }
+
+  computeLayout() {
+    const W = this.W;
+    const M = Math.max(34, W * 0.075);
+    const u = (W - 2 * M) / 10;
+    const X0 = M + u, Y0 = M + u;
+    this.M = M; this.u = u; this.X0 = X0; this.Y0 = Y0;
+    this.win = { x: M, y: M, w: 10 * u, h: 10 * u };
+    this.winR = Math.max(5, Math.min(12, W * 0.016));
+    this.main = { x: X0, y: Y0, w: 8 * u, h: 8 * u };
+    this.fs = Math.max(7.8, Math.min(10.4, W * 0.0150));
+    this.compact = W < 520;
+    this.narrow = W < 440;
+    this.tileSize = u * 0.79;
+    this.spriteSize = u * 1.20;
+  }
+
+  // logical pixel position of a cell-space coordinate (integers = cell corners; +.5 = centres)
+  px(cx, cy) { return [this.X0 + cx * this.u, this.Y0 + cy * this.u]; }
+
+  cellFromPoint(x, y) {
+    const cx = (x - this.X0) / this.u;
+    const cy = (y - this.Y0) / this.u;
+    if (cx < 0 || cy < 0 || cx >= 8 || cy >= 8) return -1;
+    return (cy | 0) * 8 + (cx | 0);
+  }
+
+  /* ---------- static background layer ---------- */
+  buildStatic() {
+    const W = this.W, H = this.H, u = this.u, win = this.win, main = this.main, fs = this.fs;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * this.dpr); c.height = Math.round(H * this.dpr);
+    const g = c.getContext('2d');
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    // instrument well
+    const bg = g.createRadialGradient(W * 0.5, W * 0.36, W * 0.04, W * 0.5, W * 0.52, W * 0.76);
+    bg.addColorStop(0, '#173d3e');
+    bg.addColorStop(0.36, '#0d2528');
+    bg.addColorStop(0.72, '#081719');
+    bg.addColorStop(1, '#050e10');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    // ornamental instrument circle, partially hidden behind the field plate
+    g.save();
+    g.translate(W / 2, W / 2);
+    const rings = [[5.46 * u, 0.11, 1], [5.64 * u, 0.21, 1], [5.84 * u, 0.09, 1]];
+    for (const [r, a, lw] of rings) {
+      g.beginPath(); g.arc(0, 0, r, 0, TWO_PI);
+      g.strokeStyle = `rgba(206,172,106,${a})`; g.lineWidth = lw; g.stroke();
+    }
+    const tickScale = u / 55;
+    for (let i = 0; i < 120; i++) {
+      const ang = (i / 120) * TWO_PI - Math.PI / 2;
+      const major = i % 10 === 0;
+      const r0 = 5.64 * u;
+      const r1 = r0 + (major ? 7.5 : 3.4) * tickScale;
+      g.beginPath();
+      g.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+      g.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+      g.strokeStyle = `rgba(218,188,128,${major ? 0.3 : 0.13})`;
+      g.lineWidth = major ? 1.2 : 0.85;
+      g.stroke();
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = k * Math.PI / 2 - Math.PI / 2;
+      g.save();
+      g.translate(Math.cos(a) * 5.64 * u, Math.sin(a) * 5.64 * u);
+      g.rotate(a + Math.PI / 4);
+      g.fillStyle = 'rgba(242,216,160,.46)';
+      g.fillRect(-2.2, -2.2, 4.4, 4.4);
+      g.restore();
+    }
+    g.restore();
+
+    // toroidal field plate (10 x 10 window: 8 x 8 field + one-cell wrap fringe)
+    g.save();
+    roundRectPath(g, win.x, win.y, win.w, win.h, this.winR);
+    g.clip();
+    g.fillStyle = '#071517';
+    g.fillRect(win.x, win.y, win.w, win.h);
+    const glow = g.createRadialGradient(W * 0.5, W * 0.46, u * 0.3, W * 0.5, W * 0.48, win.w * 0.7);
+    glow.addColorStop(0, 'rgba(54,124,115,.2)');
+    glow.addColorStop(0.58, 'rgba(16,46,46,.08)');
+    glow.addColorStop(1, 'rgba(0,0,0,.2)');
+    g.fillStyle = glow;
+    g.fillRect(win.x, win.y, win.w, win.h);
+
+    for (let wy = -1; wy <= 8; wy++) {
+      for (let wx = -1; wx <= 8; wx++) {
+        const [cx, cy] = this.px(wx, wy);
+        const fringe = wx < 0 || wx > 7 || wy < 0 || wy > 7;
+        if (((wx + wy) & 1) === 0) {
+          g.fillStyle = fringe ? 'rgba(255,255,255,.007)' : 'rgba(255,255,255,.014)';
+          g.fillRect(cx, cy, u, u);
+        }
+        // empty-cell punctuation, echoing the '.' of the text register
+        g.beginPath();
+        g.arc(cx + u * 0.5, cy + u * 0.5, Math.max(0.85, u * 0.0165), 0, TWO_PI);
+        g.fillStyle = fringe ? 'rgba(164,197,187,.085)' : 'rgba(164,197,187,.15)';
+        g.fill();
+      }
+    }
+    // window lattice hairlines
+    for (let i = 0; i <= 10; i++) {
+      const p = win.x + i * u;
+      g.strokeStyle = (i === 0 || i === 10) ? 'rgba(180,212,202,.10)' : 'rgba(180,212,202,.052)';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(p, win.y); g.lineTo(p, win.y + win.h); g.stroke();
+      g.beginPath(); g.moveTo(win.x, p); g.lineTo(win.x + win.w, p); g.stroke();
+    }
+    g.restore();
+
+    // captions and coordinates outside the window
+    g.textBaseline = 'alphabetic';
+    if ('letterSpacing' in g) g.letterSpacing = `${(fs * 0.1).toFixed(2)}px`;
+    g.font = `600 ${fs}px ${FONT_MONO}`;
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(212,180,118,.76)';
+    g.fillText(this.narrow ? 'TORUS FIELD · 8 × 8' : 'INSTRUMENT FIELD · TORUS 8 × 8', win.x + 2, win.y - 25);
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(158,188,179,.56)';
+    g.fillText(this.narrow ? 'WRAP VIEW · 10 × 10' : 'WRAP-AROUND WINDOW · 10 × 10', win.x + win.w - 2, win.y - 25);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+
+    g.font = `500 ${Math.max(7.5, fs * 0.92).toFixed(2)}px ${FONT_MONO}`;
+    g.fillStyle = 'rgba(207,188,150,.6)';
+    g.textAlign = 'center';
+    for (let col = 0; col < 8; col++) {
+      const x = this.X0 + (col + 0.5) * u;
+      g.fillText(String(col), x, win.y - 8.5);
+      g.fillStyle = 'rgba(201,166,100,.28)';
+      g.fillRect(x - 0.5, win.y - 4.5, 1, 3.5);
+      g.fillStyle = 'rgba(207,188,150,.6)';
+    }
+    g.textAlign = 'right';
+    g.textBaseline = 'middle';
+    for (let row = 0; row < 8; row++) {
+      const y = this.Y0 + (row + 0.5) * u;
+      g.fillText(String(row), win.x - 12, y + 0.5);
+      g.fillStyle = 'rgba(201,166,100,.28)';
+      g.fillRect(win.x - 8, y - 0.5, 4, 1);
+      g.fillStyle = 'rgba(207,188,150,.6)';
+    }
+    this.bg = c;
+  }
+
+  /* ---------- foreground layer: fringe veil, frame, studs ---------- */
+  buildOverlay() {
+    const W = this.W, H = this.H, u = this.u, win = this.win, main = this.main;
+    const c = document.createElement('canvas');
+    c.width = Math.round(W * this.dpr); c.height = Math.round(H * this.dpr);
+    const f = c.getContext('2d');
+    f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+    const cutout = new Path2D();
+    traceRoundRect(cutout, win.x, win.y, win.w, win.h, this.winR);
+    cutout.rect(main.x, main.y, main.w, main.h);
+
+    f.save();
+    roundRectPath(f, win.x, win.y, win.w, win.h, this.winR);
+    f.clip();
+    // uniform dark veil + edge falloff over the wrap fringe only
+    f.fillStyle = 'rgba(3,9,11,.36)';
+    f.fill(cutout, 'evenodd');
+    f.save();
+    f.clip(cutout, 'evenodd');
+    const edge = Math.max(14, u * 0.66);
+    const bands = [
+      [win.x, win.y, win.x, win.y + edge, win.x, win.y, win.w, edge],
+      [win.x, win.y + win.h, win.x, win.y + win.h - edge, win.x, win.y + win.h - edge, win.w, edge],
+      [win.x, win.y, win.x + edge, win.y, win.x, win.y, edge, win.h],
+      [win.x + win.w, win.y, win.x + win.w - edge, win.y, win.x + win.w - edge, win.y, edge, win.h]
+    ];
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of bands) {
+      const gr = f.createLinearGradient(x0, y0, x1, y1);
+      gr.addColorStop(0, 'rgba(1,5,7,.72)');
+      gr.addColorStop(1, 'rgba(1,5,7,0)');
+      f.fillStyle = gr;
+      f.fillRect(rx, ry, rw, rh);
+    }
+    f.restore();
+    f.restore();
+
+    // soft shadow + brass frame around the main 8 x 8 field
+    const rF = Math.max(2.5, u * 0.045);
+    f.save();
+    roundRectPath(f, main.x, main.y, main.w, main.h, rF);
+    f.strokeStyle = 'rgba(2,7,8,.9)';
+    f.lineWidth = Math.max(4, u * 0.085);
+    f.shadowColor = 'rgba(0,0,0,.55)';
+    f.shadowBlur = u * 0.28;
+    f.stroke();
+    f.restore();
+
+    roundRectPath(f, main.x, main.y, main.w, main.h, rF);
+    const brass = f.createLinearGradient(main.x, main.y, main.x + main.w, main.y + main.h);
+    brass.addColorStop(0, '#f2daa6');
+    brass.addColorStop(0.26, '#c49d59');
+    brass.addColorStop(0.62, '#8b6b39');
+    brass.addColorStop(1, '#dab97d');
+    f.strokeStyle = brass;
+    f.lineWidth = Math.max(1.5, u * 0.034);
+    f.stroke();
+
+    const inset = Math.max(3, u * 0.072);
+    roundRectPath(f, main.x + inset, main.y + inset, main.w - 2 * inset, main.h - 2 * inset, Math.max(1.5, rF * 0.7));
+    f.strokeStyle = 'rgba(245,230,190,.25)';
+    f.lineWidth = 1;
+    f.stroke();
+
+    // brass corner studs
+    const studR = Math.max(2.3, u * 0.05);
+    for (const [sx, sy] of [[main.x, main.y], [main.x + main.w, main.y], [main.x + main.w, main.y + main.h], [main.x, main.y + main.h]]) {
+      f.beginPath(); f.arc(sx, sy, studR, 0, TWO_PI);
+      f.fillStyle = '#0c1b1d'; f.fill();
+      f.lineWidth = Math.max(1, u * 0.025); f.strokeStyle = 'rgba(230,197,133,.8)'; f.stroke();
+      f.beginPath();
+      f.moveTo(sx - studR * 0.48, sy + studR * 0.22);
+      f.lineTo(sx + studR * 0.48, sy - studR * 0.22);
+      f.strokeStyle = 'rgba(230,197,133,.45)'; f.lineWidth = 0.9; f.stroke();
+    }
+
+    // window outer border
+    roundRectPath(f, win.x, win.y, win.w, win.w, this.winR);
+    f.strokeStyle = 'rgba(186,216,206,.22)';
+    f.lineWidth = 1;
+    f.stroke();
+
+    this.fg = c;
+  }
+
+  /* ---------- tile sprites ---------- */
+  buildSprites() {
+    if (!this.ready && !this.u) return;
+    this.sprites = [null];
+    for (let id = 1; id <= 15; id++) this.sprites[id] = this.makeTileSprite(tileLetter(id));
+  }
+
+  makeTileSprite(letter) {
+    const size = this.spriteSize, dpr = this.dpr, u = this.u, scale = u / 55;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(size * dpr); c.height = Math.ceil(size * dpr);
+    const g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const s = this.tileSize;
+    const x = (size - s) / 2, y = (size - s) / 2, r = s * 0.19;
+
+    // cast shadow
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.62)';
+    g.shadowBlur = 11 * scale;
+    g.shadowOffsetY = 5 * scale;
+    roundRectPath(g, x, y, s, s, r);
+    g.fillStyle = '#b79a66';
+    g.fill();
+    g.restore();
+
+    // metal rim
+    const rim = g.createLinearGradient(x, y, x + s, y + s);
+    rim.addColorStop(0, '#f8e5b6');
+    rim.addColorStop(0.32, '#d0a964');
+    rim.addColorStop(0.68, '#98753e');
+    rim.addColorStop(1, '#dab67a');
+    roundRectPath(g, x, y, s, s, r);
+    g.fillStyle = rim; g.fill();
+    g.lineWidth = Math.max(0.8, s * 0.025);
+    g.strokeStyle = 'rgba(45,30,12,.55)';
+    g.stroke();
+
+    // enamel/porcelain face
+    const rimInset = s * 0.058;
+    const fx = x + rimInset, fy = y + rimInset, faceS = s - 2 * rimInset;
+    const fr = Math.max(1, s * 0.145);
+    const face = g.createLinearGradient(fx, fy, fx + faceS * 0.85, fy + faceS);
+    face.addColorStop(0, '#fdf7e9');
+    face.addColorStop(0.42, '#f0e2c7');
+    face.addColorStop(0.8, '#d9c7a4');
+    face.addColorStop(1, '#c8b48f');
+    roundRectPath(g, fx, fy, faceS, faceS, fr);
+    g.fillStyle = face; g.fill();
+    g.lineWidth = Math.max(0.6, s * 0.018);
+    g.strokeStyle = 'rgba(73,50,23,.5)';
+    g.stroke();
+
+    // glints and shading, clipped to the face
+    g.save();
+    roundRectPath(g, fx, fy, faceS, faceS, fr);
+    g.clip();
+    const shade = g.createLinearGradient(0, fy + faceS * 0.52, 0, fy + faceS);
+    shade.addColorStop(0, 'rgba(91,62,25,0)');
+    shade.addColorStop(1, 'rgba(75,50,20,.25)');
+    g.fillStyle = shade;
+    g.fillRect(fx, fy + faceS * 0.5, faceS, faceS * 0.5);
+    const sheen = g.createLinearGradient(fx, fy, fx + faceS * 0.72, fy + faceS * 0.62);
+    sheen.addColorStop(0, 'rgba(255,255,255,.72)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sheen;
+    g.beginPath();
+    g.ellipse(fx + faceS * 0.27, fy + faceS * 0.08, faceS * 0.52, faceS * 0.23, -0.4, 0, TWO_PI);
+    g.fill();
+    // engraved inner hairline
+    roundRectPath(g, fx + faceS * 0.075, fy + faceS * 0.075, faceS * 0.85, faceS * 0.85, fr * 0.72);
+    g.lineWidth = Math.max(0.55, s * 0.017);
+    g.strokeStyle = 'rgba(92,65,29,.26)';
+    g.stroke();
+    g.restore();
+
+    // engraved serif letter, dead upright
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `700 ${(s * 0.585).toFixed(2)}px ${FONT_SERIF}`;
+    g.fillStyle = 'rgba(255,250,236,.64)';
+    g.fillText(letter, x + s / 2, y + s * 0.495 + Math.max(0.7, s * 0.022));
+    g.fillStyle = '#16292b';
+    g.fillText(letter, x + s / 2, y + s * 0.495);
+
+    // small bottom ornament pin
+    g.beginPath();
+    g.arc(x + s / 2, y + s * 0.862, Math.max(0.65, s * 0.021), 0, TWO_PI);
+    g.fillStyle = 'rgba(94,66,29,.55)';
+    g.fill();
+
+    return c;
+  }
+
+  /* ---------- copy helper (torus universal cover, clipped to window) ---------- */
+  forCopies(cx, cy, half, fn) {
+    const win = this.win, u = this.u, span = 8 * u;
+    const bx = this.X0 + cx * u, by = this.Y0 + cy * u;
+    for (let sy = -1; sy <= 1; sy++) {
+      const py = by + sy * span;
+      if (py + half < win.y || py - half > win.y + win.h) continue;
+      for (let sx = -1; sx <= 1; sx++) {
+        const px = bx + sx * span;
+        if (px + half < win.x || px - half > win.x + win.w) continue;
+        fn(px, py);
+      }
+    }
+  }
+
+  /* ---------- active 2x2 partitions ---------- */
+  drawPartitions(g, cells, q) {
+    const u = this.u, X0 = this.X0, Y0 = this.Y0;
+    const starts = q === 0 ? [0, 2, 4, 6] : [-1, 1, 3, 5, 7];
+    for (const ys of starts) {
+      for (const xs of starts) {
+        const bx = mod(xs, 8), by = mod(ys, 8);
+        const px = X0 + xs * u, py = Y0 + ys * u;
+        const k = Sim.blockOccupancy(cells, bx, by);
+        const ii = ((bx - q + 8) % 8) / 2;
+        const jj = ((by - q + 8) % 8) / 2;
+        const alt = (ii + jj) & 1;
+        const inset = Math.max(1.2, u * 0.022);
+        const rad = Math.max(2.5, u * 0.07);
+
+        roundRectPath(g, px + inset, py + inset, 2 * u - 2 * inset, 2 * u - 2 * inset, rad);
+        const fillA = k === 0 ? (alt ? 0.02 : 0.006) : (alt ? 0.058 : 0.031);
+        g.fillStyle = `rgba(126,221,197,${fillA})`;
+        g.fill();
+        g.strokeStyle = `rgba(126,221,197,${k === 0 ? 0.125 : 0.27})`;
+        g.lineWidth = 1;
+        g.stroke();
+
+        // corner brackets
+        const p = Math.max(1.8, u * 0.036);
+        const len = Math.min(u * 0.24, 13);
+        g.save();
+        g.strokeStyle = k === 0 ? 'rgba(165,198,188,.28)' : 'rgba(150,236,213,.68)';
+        g.lineWidth = Math.max(1.25, u * 0.026);
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        drawCornerBrackets(g, px + p, py + p, 2 * u - 2 * p, 2 * u - 2 * p, len);
+        g.restore();
+
+        // occupancy pin at block centre
+        const cx = px + u, cy = py + u;
+        const r = Math.max(4.4, u * 0.093);
+        g.beginPath();
+        g.arc(cx, cy, r, 0, TWO_PI);
+        g.fillStyle = k === 0 ? 'rgba(5,16,18,.62)' : 'rgba(5,16,18,.93)';
+        g.fill();
+        g.lineWidth = Math.max(0.8, u * 0.018);
+        g.strokeStyle = k === 0 ? 'rgba(160,192,182,.26)' : (k === 4 ? 'rgba(233,183,95,.82)' : 'rgba(150,236,213,.72)');
+        g.stroke();
+        g.font = `${k === 0 ? 500 : 700} ${Math.max(6.8, Math.min(11, u * 0.165)).toFixed(1)}px ${FONT_MONO}`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = k === 0 ? 'rgba(170,200,190,.46)' : (k === 4 ? '#f0cd88' : '#c5f5e5');
+        g.fillText(String(k), cx, cy + Math.max(0.3, u * 0.006));
+      }
+    }
+  }
+
+  /* ---------- cell highlights for hover / arrangement ---------- */
+  drawCellHighlights(g, model) {
+    const u = this.u, X0 = this.X0, Y0 = this.Y0;
+    const inset = Math.max(2, u * 0.04);
+    const cellPath = (cell, extra) => {
+      const x = cell & 7, y = cell >> 3;
+      roundRectPath(g, X0 + x * u + inset + (extra || 0), Y0 + y * u + inset + (extra || 0),
+        u - 2 * (inset + (extra || 0)), u - 2 * (inset + (extra || 0)), Math.max(2, u * 0.07));
+    };
+    if (model.editing) {
+      const drag = model.drag;
+      // click-selected source tile
+      if (model.editSelected >= 0 && !(drag && drag.moved)) {
+        cellPath(model.editSelected);
+        g.fillStyle = 'rgba(233,183,95,.085)'; g.fill();
+        g.save();
+        g.setLineDash([Math.max(3, u * 0.08), Math.max(2.5, u * 0.06)]);
+        g.strokeStyle = 'rgba(240,200,127,.86)';
+        g.lineWidth = Math.max(1.2, u * 0.026);
+        g.stroke();
+        g.restore();
+      }
+      // source cell while a tile is lifted
+      if (drag && drag.moved && drag.fromCell >= 0) {
+        cellPath(drag.fromCell);
+        g.fillStyle = 'rgba(3,10,12,.38)'; g.fill();
+        g.save();
+        g.setLineDash([3, 3]);
+        g.strokeStyle = 'rgba(201,162,93,.4)';
+        g.lineWidth = 1;
+        g.stroke();
+        g.restore();
+      }
+      // hover / drop target
+      const target = (drag && drag.moved) ? drag.target : model.hover.cell;
+      const dropActive = (drag && drag.moved) || model.editSelected >= 0;
+      if (target >= 0 && !(drag && drag.moved && target === drag.fromCell)) {
+        cellPath(target);
+        if (dropActive) {
+          g.fillStyle = 'rgba(126,221,197,.11)'; g.fill();
+          g.strokeStyle = 'rgba(126,221,197,.72)';
+          g.lineWidth = Math.max(1.2, u * 0.026);
+          g.stroke();
+        } else {
+          g.strokeStyle = 'rgba(190,214,204,.25)';
+          g.lineWidth = 1;
+          g.stroke();
+        }
+      }
+    } else if (!model.proofRunning && model.hover.cell >= 0) {
+      if (model.hover.tileId && model.hover.tileId === model.cells[model.hover.cell]) {
+        cellPath(model.hover.cell);
+        g.fillStyle = 'rgba(126,221,197,.045)'; g.fill();
+        g.strokeStyle = 'rgba(126,221,197,.28)';
+        g.lineWidth = 1;
+        g.stroke();
+      }
+    }
+  }
+
+  drawTrail(g, trail) {
+    if (!trail || trail.length < 2) return;
+    const u = this.u, scale = u / 55;
+    for (let i = 0; i < trail.length - 1; i++) {
+      const cell = trail[i];
+      const x = (cell & 7) + 0.5, y = (cell >> 3) + 0.5;
+      const px = this.X0 + x * u, py = this.Y0 + y * u;
+      const t = i / (trail.length - 1);
+      const alpha = 0.075 + 0.27 * t;
+      g.beginPath();
+      g.arc(px, py, u * 0.115, 0, TWO_PI);
+      g.strokeStyle = `rgba(255,204,112,${alpha})`;
+      g.lineWidth = Math.max(0.9, 1.15 * scale);
+      g.stroke();
+      g.beginPath();
+      g.arc(px, py, Math.max(1, u * 0.028), 0, TWO_PI);
+      g.fillStyle = `rgba(255,204,112,${0.15 + 0.4 * t})`;
+      g.fill();
+    }
+  }
+
+  /* ---------- rotation arcs ---------- */
+  drawArcs(g, arcs, trackedId, animDir) {
+    const u = this.u, R = Math.SQRT1_2 * u, scale = u / 55;
+    for (const arc of arcs) {
+      const isTracked = arc.id === trackedId;
+      const rgb = isTracked ? '255,204,112' : (animDir > 0 ? '126,221,197' : '241,145,114');
+      const rel = Sim.REL[arc.j];
+      const a0 = Math.atan2(rel[1], rel[0]);
+      const total = arc.sweep * Math.PI * 0.5;
+      const cur = total * arc.p;
+      this.forCopies(arc.bcx, arc.bcy, R + u * 0.3, (px, py) => {
+        // full guide track
+        g.save();
+        g.lineCap = 'round';
+        g.strokeStyle = `rgba(${rgb},${isTracked ? 0.28 : 0.19})`;
+        g.lineWidth = Math.max(1, u * 0.022);
+        g.setLineDash([Math.max(1.4, u * 0.034), Math.max(3, u * 0.085)]);
+        g.beginPath();
+        g.arc(px, py, R, a0, a0 + total, total < 0);
+        g.stroke();
+        g.restore();
+
+        // luminous progress trail
+        if (Math.abs(cur) > 0.012) {
+          g.save();
+          g.lineCap = 'round';
+          g.strokeStyle = `rgba(${rgb},${isTracked ? 0.95 : 0.74})`;
+          g.lineWidth = Math.max(1.8, u * (isTracked ? 0.06 : 0.044));
+          if (isTracked) {
+            g.shadowColor = 'rgba(255,186,88,.82)';
+            g.shadowBlur = 8 * scale;
+          }
+          g.beginPath();
+          g.arc(px, py, R, a0, a0 + cur, cur < 0);
+          g.stroke();
+          g.restore();
+        }
+
+        // arrowhead at the end of the full sweep
+        const endAng = a0 + total;
+        const ex = px + Math.cos(endAng) * R, ey = py + Math.sin(endAng) * R;
+        const tx = total > 0 ? -Math.sin(endAng) : Math.sin(endAng);
+        const ty = total > 0 ? Math.cos(endAng) : -Math.cos(endAng);
+        const al = u * 0.075, aw = u * 0.07;
+        const bx = ex - tx * al, by = ey - ty * al;
+        g.save();
+        g.fillStyle = `rgba(${rgb},${isTracked ? 0.46 : 0.3})`;
+        g.beginPath();
+        g.moveTo(ex, ey);
+        g.lineTo(bx - ty * aw * 0.5, by + tx * aw * 0.5);
+        g.lineTo(bx + ty * aw * 0.5, by - tx * aw * 0.5);
+        g.closePath();
+        g.fill();
+        g.restore();
+      });
+    }
+  }
+
+  strokeTileRing(g, px, py, color, lineWidth, gap, glow) {
+    const u = this.u;
+    const h = this.tileSize / 2 + gap;
+    g.save();
+    if (glow) { g.shadowColor = glow; g.shadowBlur = 8 * (u / 55); }
+    roundRectPath(g, px - h, py - h, 2 * h, 2 * h, u * 0.17);
+    g.strokeStyle = color;
+    g.lineWidth = lineWidth;
+    g.stroke();
+    g.restore();
+  }
+
+  drawReticle(g, px, py, r, len, color, lw) {
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = lw;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.beginPath();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const x = px + sx * r, y = py + sy * r;
+      g.moveTo(x - sx * len, y);
+      g.lineTo(x, y);
+      g.lineTo(x, y - sy * len);
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  /* ---------- dynamic HUD line below the plate ---------- */
+  drawHud(g, model) {
+    const win = this.win, fs = this.fs, M = this.M;
+    const y = win.y + win.h + Math.min(M - 9, Math.max(18, M * 0.44));
+    const anim = model.anim;
+    let text, color;
+    if (model.proofRunning) {
+      text = this.compact ? 'TRIAL IN FLIGHT · FIELD HELD' : 'REVERSIBILITY TRIAL IN FLIGHT · LIVE FIELD HELD';
+      color = 'rgba(126,221,197,.92)';
+    } else if (model.editing) {
+      text = this.compact ? 'ARRANGE · DRAG OR CLICK' : 'ARRANGE MODE · DRAG OR CLICK A TILE';
+      color = 'rgba(233,183,95,.92)';
+    } else if (anim) {
+      const rewinding = anim.mode === 'cancel' || (anim.mode === 'play' && model.dir !== anim.dir);
+      if (rewinding) {
+        text = this.compact ? 'REWINDING TURN' : 'REWINDING · TURN RETURNING TO ORIGIN';
+        color = 'rgba(241,145,114,.95)';
+      } else if (anim.dir > 0) {
+        text = this.compact ? 'TURNING FORWARD' : 'TICK IN FLIGHT · TURNING FORWARD';
+        color = 'rgba(126,221,197,.9)';
+      } else {
+        text = this.compact ? 'UNDOING BY RULE' : 'TICK IN FLIGHT · UNDOING BY RULE';
+        color = 'rgba(241,145,114,.95)';
+      }
+    } else if (model.tracked.tile) {
+      text = this.compact ? `TRACKING ${tileLetter(model.tracked.tile)} · GOLD RETICLE` : `TRACKING TILE ${tileLetter(model.tracked.tile)} · FOLLOW THE GOLD RETICLE`;
+      color = 'rgba(255,204,112,.9)';
+    } else {
+      text = this.compact ? 'CLICK A TILE TO TRACK' : 'CLICK ANY TILE TO TRACK ITS JOURNEY';
+      color = 'rgba(200,196,176,.62)';
+    }
+    const left = this.compact ? 'FRINGE = WRAPPED EDGE' : 'FRINGE CELLS REPEAT THE FAR EDGE';
+    g.save();
+    g.font = `500 ${fs}px ${FONT_MONO}`;
+    g.textBaseline = 'alphabetic';
+    if ('letterSpacing' in g) g.letterSpacing = `${(fs * 0.09).toFixed(2)}px`;
+    g.textAlign = 'left';
+    g.fillStyle = 'rgba(159,180,172,.5)';
+    g.fillText(left, win.x + 2, y);
+    g.textAlign = 'right';
+    g.fillStyle = color;
+    g.fillText(text, win.x + win.w - 2, y);
+    if ('letterSpacing' in g) g.letterSpacing = '0px';
+    g.restore();
+  }
+
+  /* ---------- main draw ---------- */
+  draw(model) {
+    if (!this.ready) return;
+    const g = this.ctx, W = this.W, H = this.H, u = this.u, win = this.win, main = this.main;
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.drawImage(this.bg, 0, 0, W, H);
+
+    const anim = model.anim;
+    const p = anim ? easeInOutCubic(anim.phase) : 0;
+    const instances = [];
+    const arcs = [];
+
+    if (!anim) {
+      for (let idx = 0; idx < 64; idx++) {
+        const id = model.cells[idx];
+        if (!id) continue;
+        instances.push({ id, cx: (idx & 7) + 0.5, cy: (idx >> 3) + 0.5 });
+      }
+    } else {
+      const q = anim.q, dir = anim.dir, cells = model.cells;
+      for (let by = q; by < 8; by += 2) {
+        const y1 = (by + 1) & 7;
+        for (let bx = q; bx < 8; bx += 2) {
+          const x1 = (bx + 1) & 7;
+          const ids = [by * 8 + bx, by * 8 + x1, y1 * 8 + x1, y1 * 8 + bx];
+          const vals = [cells[ids[0]], cells[ids[1]], cells[ids[2]], cells[ids[3]]];
+          const k = (vals[0] ? 1 : 0) + (vals[1] ? 1 : 0) + (vals[2] ? 1 : 0) + (vals[3] ? 1 : 0);
+          const sweep = Sim.SWEEP_FWD[k] * dir;
+          const bcx = bx + 1, bcy = by + 1;
+          const ang = sweep * p * Math.PI * 0.5;
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          for (let j = 0; j < 4; j++) {
+            const id = vals[j];
+            if (!id) continue;
+            const rel = Sim.REL[j];
+            const rx = rel[0] * ca - rel[1] * sa;
+            const ry = rel[0] * sa + rel[1] * ca;
+            instances.push({ id, cx: bcx + rx, cy: bcy + ry });
+            if (sweep !== 0 && anim.phase > 0) {
+              arcs.push({ id, bx, by, bcx, bcy, j, sweep, p });
+            }
+          }
+        }
+      }
+    }
+
+    const trackedTile = model.tracked.tile;
+    const draggingId = (model.editing && model.drag && model.drag.moved) ? model.drag.tile : 0;
+    const scale = u / 55;
+
+    g.save();
+    roundRectPath(g, win.x, win.y, win.w, win.h, this.winR);
+    g.clip();
+
+    if (model.showLattice) this.drawPartitions(g, model.cells, model.activeQ);
+    this.drawCellHighlights(g, model);
+    if (trackedTile) this.drawTrail(g, model.tracked.trail);
+    if (arcs.length) this.drawArcs(g, arcs, trackedTile, anim.dir);
+
+    const half = this.spriteSize / 2;
+    for (const inst of instances) {
+      if (inst.id === draggingId) continue;
+      const spr = this.sprites[inst.id];
+      if (!spr) continue;
+      this.forCopies(inst.cx, inst.cy, half, (px, py) => {
+        g.drawImage(spr, px - half, py - half, this.spriteSize, this.spriteSize);
+      });
+    }
+
+    // hover ring on the hovered tile (normal mode)
+    if (!model.editing && model.hover.tileId && !model.proofRunning) {
+      const hid = model.hover.tileId;
+      for (const inst of instances) {
+        if (inst.id !== hid) continue;
+        this.forCopies(inst.cx, inst.cy, u * 0.5, (px, py) => {
+          if (px > main.x && px < main.x + main.w && py > main.y && py < main.y + main.h) {
+            this.strokeTileRing(g, px, py, 'rgba(126,221,197,.8)', 1.25, Math.max(2.4, u * 0.055), null);
+          }
+        });
+      }
+    }
+
+    // tracked tile halo + reticle
+    if (trackedTile) {
+      const pulse = 0.5 + 0.5 * Math.sin(model.now / 420);
+      for (const inst of instances) {
+        if (inst.id !== trackedTile) continue;
+        this.forCopies(inst.cx, inst.cy, u * 0.6, (px, py) => {
+          g.save();
+          g.strokeStyle = `rgba(255,206,120,${0.74 + 0.2 * pulse})`;
+          g.shadowColor = 'rgba(255,180,75,.82)';
+          g.shadowBlur = (7 + 4 * pulse) * scale;
+          g.lineWidth = Math.max(1.4, u * 0.032);
+          const h = this.tileSize / 2 + Math.max(3, u * 0.072);
+          roundRectPath(g, px - h, py - h, 2 * h, 2 * h, u * 0.18);
+          g.stroke();
+          g.restore();
+          this.drawReticle(g, px, py, h + u * 0.055, u * 0.105, 'rgba(255,215,145,.84)', Math.max(1.2, u * 0.026));
+        });
+      }
+    }
+
+    // drag ghost
+    if (model.editing && model.drag && model.drag.moved) {
+      const spr = this.sprites[model.drag.tile];
+      if (spr) {
+        const sz = this.spriteSize * 1.06;
+        g.save();
+        g.globalAlpha = 0.97;
+        g.drawImage(spr, model.drag.x - sz / 2, model.drag.y - sz / 2, sz, sz);
+        g.restore();
+      }
+    }
+
+    g.restore();
+
+    // foreground veil + frame + studs
+    g.drawImage(this.fg, 0, 0, W, H);
+    this.drawHud(g, model);
+  }
+}
+
+function drawCornerBrackets(g, x, y, w, h, len) {
+  g.beginPath();
+  g.moveTo(x, y + len); g.lineTo(x, y); g.lineTo(x + len, y);
+  g.moveTo(x + w - len, y); g.lineTo(x + w, y); g.lineTo(x + w, y + len);
+  g.moveTo(x + w, y + h - len); g.lineTo(x + w, y + h); g.lineTo(x + w - len, y + h);
+  g.moveTo(x + len, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - len);
+  g.stroke();
+}
+
+/* ============================================================
+   4. DOM REFERENCES + STATIC UI CONSTRUCTION
+   ============================================================ */
+const $ = (id) => document.getElementById(id);
+const canvas = $('machine');
+const chamber = $('chamber');
+const renderer = new Renderer(canvas);
+const els = {
+  app: document.querySelector('.app'),
+  tickSign: $('tickSign'), tickDigits: $('tickDigits'),
+  statusDot: $('statusDot'), statusText: $('statusText'), statusSub: $('statusSub'),
+  lawList: $('lawList'), latticeMini: $('latticeMini'), latticeLetter: $('latticeLetter'),
+  latticeName: $('latticeName'), latticeDesc: $('latticeDesc'),
+  trackerEmpty: $('trackerEmpty'), trackerActive: $('trackerActive'), trackerOrn: $('trackerOrn'),
+  trackerMedallion: $('trackerMedallion'), trackerName: $('trackerName'),
+  trackerCoords: $('trackerCoords'), trackerMove: $('trackerMove'), trackerStats: $('trackerStats'),
+  trackerClear: $('trackerClear'), tilePicker: $('tilePicker'),
+  transport: $('transport'), playBtn: $('playBtn'), playIcon: $('playIcon'), playLabel: $('playLabel'),
+  stepBackBtn: $('stepBackBtn'), stepFwdBtn: $('stepFwdBtn'),
+  latticeBtn: $('latticeBtn'), latticeToggleText: $('latticeToggleText'),
+  dirBackBtn: $('dirBackBtn'), dirFwdBtn: $('dirFwdBtn'),
+  tempo: $('tempo'), tempoValue: $('tempoValue'),
+  proofResult: $('proofResult'), proofStamp: $('proofStamp'), proofTime: $('proofTime'),
+  proofDetail: $('proofDetail'), proofBtn: $('proofBtn'), proofBtnLabel: $('proofBtnLabel'),
+  outVal: $('outVal'), backVal: $('backVal'), outBar: $('outBar'), backBar: $('backBar'),
+  legOut: $('legOut'), legBack: $('legBack'),
+  editorPanel: $('editorPanel'), editTag: $('editTag'), arrangeBtn: $('arrangeBtn'),
+  arrangeLabel: $('arrangeLabel'), scatterBtn: $('scatterBtn'), seedBtn: $('seedBtn'),
+  editorHint: $('editorHint'),
+  gridLines: $('gridLines'), digestText: $('digestText'), copyBtn: $('copyBtn')
+};
+
+// Law table
+const LAW_ROWS = [
+  { n: 0, lit: [], move: '<span class="arr">—</span>still', rest: true },
+  { n: 1, lit: [0], move: '<span class="arr">↻</span>90° clockwise', rest: false },
+  { n: 2, lit: [0, 3], move: '<span class="arr">⟳</span>180° half-turn', rest: false },
+  { n: 3, lit: [0, 1, 2], move: '<span class="arr">↺</span>90° counterclockwise', rest: false },
+  { n: 4, lit: [0, 1, 2, 3], move: '<span class="arr">—</span>locked', rest: true }
+];
+els.lawList.innerHTML = LAW_ROWS.map(row => {
+  const cells = [0, 1, 2, 3].map(i => `<i class="${row.lit.includes(i) ? 'on' : ''}"></i>`).join('');
+  return `<div class="law-item">
+    <div class="mini" aria-hidden="true">${cells}</div>
+    <div class="law-count"><b>${row.n}</b> ${row.n === 1 ? 'tile' : 'tiles'}</div>
+    <div class="law-move${row.rest ? ' rest' : ''}">${row.move}</div>
+  </div>`;
+}).join('');
+
+// Lattice mini diagram
+for (let i = 0; i < 64; i++) els.latticeMini.appendChild(document.createElement('i'));
+
+// Tile picker
+const pickBtns = [];
+for (let id = 1; id <= 15; id++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pick';
+  b.dataset.tile = String(id);
+  b.textContent = tileLetter(id);
+  b.title = `Track tile ${tileLetter(id)}`;
+  b.setAttribute('aria-label', `Track tile ${tileLetter(id)}`);
+  b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => selectTracked(id));
+  els.tilePicker.appendChild(b);
+  pickBtns.push(b);
+}
+
+/* ============================================================
+   5. MACHINE STATE + CONTROLLER
+   ============================================================ */
+const cells = Sim.initialCells();
+let tick = 0;
+let stateVersion = 0;
+let speed = 1.25;
+let showLattice = true;
+let editing = false;
+let editSelected = -1;
+let drag = null;
+let press = null;
+const hover = { cell: -1 };
+let tracker = { tile: 0, pos: -1, trail: [], moves: 0, degrees: 0 };
+let pendingIntent = null;
+let proof = null;
+let proofResult = null;
+
+const ctrl = {
+  dir: 1,            // selected travel direction: +1 forward, -1 backward
+  playing: false,
+  anim: null,        // { dir, phase, tickNumber, q, mode: 'play' | 'step' | 'finish' | 'cancel' }
+  pendingSteps: 0    // queued single-step clicks, signed
+};
+
+const uiCache = {
+  tick: null,
+  latticeQ: null,
+  statusKey: '',
+  trackerKey: '',
+  registerVersion: -1,
+  controlsProof: null,
+  playKey: '',
+  dirKey: null,
+  editorKey: '',
+  tempo: null,
+  pickerTile: 0,
+  cursor: '',
+  hoverDirty: false
+};
+
+function makeAnim(dir, mode) {
+  const tickNumber = dir > 0 ? tick + 1 : tick;
+  return { dir, phase: 0, tickNumber, q: Sim.qForTick(tickNumber), mode };
+}
+
+function stepDuration() {
+  return Math.min(0.6, Math.max(0.26, 1 / speed));
+}
+
+function isIdle() {
+  return !ctrl.anim && !ctrl.playing && ctrl.pendingSteps === 0;
+}
+
+function activeQ() {
+  if (ctrl.anim) return ctrl.anim.q;
+  // Forward's next tick is tick+1; undoing the previous tick uses tick's own parity.
+  return Sim.qForTick(ctrl.dir > 0 ? tick + 1 : tick);
+}
+
+function completeAnim() {
+  const a = ctrl.anim;
+  if (!a) return;
+  let motion = null;
+  if (tracker.tile && tracker.pos >= 0) {
+    motion = Sim.motionAt(cells, a.q, tracker.pos & 7, tracker.pos >> 3, a.dir);
+  }
+  Sim.applyTick(cells, a.tickNumber, a.dir);
+  tick += a.dir;
+  stateVersion++;
+  if (tracker.tile) {
+    const newPos = cells.indexOf(tracker.tile);
+    if (newPos >= 0) {
+      if (newPos !== tracker.pos) {
+        tracker.moves += 1;
+        tracker.degrees += motion ? motion.degrees : 0;
+        tracker.trail.push(newPos);
+        if (tracker.trail.length > MAX_TRAIL) tracker.trail.shift();
+      }
+      tracker.pos = newPos;
+    }
+  }
+  ctrl.anim = null;
+}
+
+function updateController(dt) {
+  if (proof) return;
+  let remaining = dt, guard = 0;
+  while (remaining > 1e-9 && guard++ < 8) {
+    if (!ctrl.anim) {
+      if (ctrl.playing) {
+        ctrl.anim = makeAnim(ctrl.dir, 'play');
+      } else if (ctrl.pendingSteps !== 0) {
+        const d = Math.sign(ctrl.pendingSteps);
+        ctrl.pendingSteps -= d;
+        ctrl.anim = makeAnim(d, 'step');
+      } else {
+        break;
+      }
+    }
+    const a = ctrl.anim;
+    let phaseDelta;
+    if (a.mode === 'play') {
+      const sign = (ctrl.playing && ctrl.dir === a.dir) ? 1 : -1;
+      phaseDelta = sign * remaining * speed;
+    } else {
+      const dur = a.mode === 'step' ? stepDuration() : QUICK_DUR;
+      const sign = a.mode === 'cancel' ? -1 : 1;
+      phaseDelta = sign * remaining / dur;
+    }
+    const target = a.phase + phaseDelta;
+    if (target >= 1) {
+      // phaseDelta > 0 whenever target >= 1
+      const used = remaining * ((1 - a.phase) / phaseDelta);
+      a.phase = 1;
+      completeAnim();
+      remaining -= Math.min(remaining, Math.max(0, used));
+      continue;
+    } else if (target <= 0) {
+      const used = remaining * (a.phase / (-phaseDelta));
+      ctrl.anim = null; // cancelled: the in-flight turn returned to its origin
+      remaining -= Math.min(remaining, Math.max(0, used));
+      continue;
+    } else {
+      a.phase = target;
+      remaining = 0;
+    }
+  }
+}
+
+/* ---------- transport intents ---------- */
+function clearPendingIntent() { pendingIntent = null; }
+
+function requestPlay() {
+  if (proof) return;
+  pendingIntent = null;
+  if (editing) exitEdit();
+  if (ctrl.playing) return;
+  ctrl.playing = true;
+  ctrl.pendingSteps = 0;
+  const a = ctrl.anim;
+  if (a) {
+    if (a.mode === 'cancel' || a.mode === 'step') {
+      if (a.dir === ctrl.dir) a.mode = 'play';
+    }
+    // 'finish' completes quickly, then the loop starts 'play' in the chosen direction
+  }
+}
+
+function requestPause() {
+  if (proof) return;
+  pendingIntent = null;
+  if (!ctrl.playing) return;
+  ctrl.playing = false;
+  ctrl.pendingSteps = 0;
+  const a = ctrl.anim;
+  if (a) {
+    if (a.mode === 'play') a.mode = (ctrl.dir === a.dir) ? 'finish' : 'cancel';
+    else if (a.mode === 'step') a.mode = 'finish';
+  }
+}
+
+function togglePlay() {
+  if (ctrl.playing) requestPause(); else requestPlay();
+}
+
+function setDir(d) {
+  if (proof) return;
+  if (d !== 1 && d !== -1) return;
+  if (ctrl.dir === d) return;
+  ctrl.dir = d;
+  const a = ctrl.anim;
+  if (a && ctrl.playing) {
+    if (a.mode === 'cancel' && a.dir === d) a.mode = 'play';
+    else if (a.mode === 'step' && a.dir === d) a.mode = 'play';
+  }
+}
+
+function toggleDir() { setDir(-ctrl.dir); }
+
+function requestStep(d) {
+  if (proof) return;
+  pendingIntent = null;
+  if (editing) exitEdit();
+  const a = ctrl.anim;
+  if (ctrl.playing) {
+    ctrl.playing = false;
+    ctrl.pendingSteps = 0;
+    if (!a) { ctrl.pendingSteps = d; return; }
+    if (a.dir === d) {
+      // the in-flight tick becomes the single step
+      a.mode = 'finish';
+      ctrl.pendingSteps = 0;
+    } else {
+      // rewind the in-flight turn to its origin, then take one step in d
+      a.mode = 'cancel';
+      ctrl.pendingSteps = d;
+    }
+    return;
+  }
+  if (!a) { ctrl.pendingSteps += d; return; }
+  if (a.mode === 'step' || a.mode === 'finish') {
+    if (a.dir === d) ctrl.pendingSteps += d;
+    else { a.mode = 'cancel'; ctrl.pendingSteps = d; }
+  } else if (a.mode === 'cancel') {
+    if (a.dir === d) { a.mode = 'finish'; ctrl.pendingSteps = 0; }
+    else { ctrl.pendingSteps = d; }
+  } else if (a.mode === 'play') {
+    if (a.dir === d) { a.mode = 'finish'; ctrl.pendingSteps = 0; }
+    else { a.mode = 'cancel'; ctrl.pendingSteps = d; }
+  }
+}
+
+function toggleLattice() {
+  showLattice = !showLattice;
+  syncLatticeToggleUI();
+}
+
+function syncLatticeToggleUI() {
+  els.latticeBtn.classList.toggle('is-on', showLattice);
+  els.latticeBtn.setAttribute('aria-pressed', showLattice ? 'true' : 'false');
+  els.latticeToggleText.textContent = showLattice ? 'Revealed' : 'Hidden';
+}
+
+/* ---------- pausing to settle before an external action ---------- */
+function requestIdle(intent) {
+  if (proof) return;
+  pendingIntent = intent;
+  ctrl.pendingSteps = 0;
+  if (ctrl.playing) {
+    ctrl.playing = false;
+    const a = ctrl.anim;
+    if (a) {
+      if (a.mode === 'play') a.mode = (ctrl.dir === a.dir) ? 'finish' : 'cancel';
+      else if (a.mode === 'step') a.mode = 'finish';
+    }
+  } else if (ctrl.anim && ctrl.anim.mode === 'step') {
+    ctrl.anim.mode = 'finish';
+  }
+  if (isIdle()) executePendingIfIdle();
+}
+
+function executePendingIfIdle() {
+  if (!pendingIntent || proof || !isIdle()) return;
+  const intent = pendingIntent;
+  pendingIntent = null;
+  if (intent === 'arrange') {
+    editing = true;
+    editSelected = -1;
+    drag = null;
+    press = null;
+  } else if (intent === 'scatter') {
+    applyScatter();
+  } else if (intent === 'seed') {
+    applySeed();
+  } else if (intent === 'proof') {
+    if (editing) exitEdit();
+    startProof();
+  }
+}
+
+function toggleArrange() {
+  if (proof) return;
+  if (editing) { exitEdit(); return; }
+  if (pendingIntent === 'arrange') { pendingIntent = null; return; }
+  requestIdle('arrange');
+}
+
+function exitEdit() {
+  editing = false;
+  editSelected = -1;
+  drag = null;
+  press = null;
+  hover.cell = -1;
+}
+
+/* ---------- edits & resets ---------- */
+function invalidateProofForField() {
+  proofResult = null;
+  outVal.textContent = '0'; backVal.textContent = '0';
+  outBar.style.width = '0%'; backBar.style.width = '0%';
+  els.legOut.classList.remove('is-done', 'is-active');
+  els.legBack.classList.remove('is-done', 'is-active');
+  setProofResult('idle', 'Untested', '', 'Field changed · trial starts again from this arrangement.');
+}
+
+function resetExperiment() {
+  tick = 0;
+  ctrl.anim = null;
+  ctrl.pendingSteps = 0;
+  stateVersion++;
+  if (tracker.tile) {
+    const pos = cells.indexOf(tracker.tile);
+    if (pos >= 0) {
+      tracker.pos = pos;
+      tracker.trail = [pos];
+      tracker.moves = 0;
+      tracker.degrees = 0;
+    } else {
+      clearTracked();
+    }
+  }
+  editSelected = -1;
+  drag = null;
+  press = null;
+  invalidateProofForField();
+}
+
+function applyEdit(from, to) {
+  if (from < 0 || to < 0 || from === to) return;
+  const a = cells[from];
+  if (!a) return;
+  const b = cells[to];
+  cells[from] = b;
+  cells[to] = a;
+  resetExperiment();
+}
+
+function applyScatter() {
+  if (proof) return;
+  const arr = Array.from(cells);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  cells.set(arr);
+  resetExperiment();
+}
+
+function applySeed() {
+  if (proof) return;
+  cells.set(Sim.initialCells());
+  resetExperiment();
+}
+
+/* ---------- tracking ---------- */
+function selectTracked(id) {
+  if (proof) return;
+  const pos = cells.indexOf(id);
+  if (pos < 0) return;
+  tracker = { tile: id, pos, trail: [pos], moves: 0, degrees: 0 };
+  hover.cell = -1;
+}
+
+function clearTracked() {
+  tracker = { tile: 0, pos: -1, trail: [], moves: 0, degrees: 0 };
+}
+
+/* ============================================================
+   6. REVERSIBILITY TRIAL
+   Outbound leg: +100,000 ticks by the forward rule.
+   Return leg:   -100,000 ticks by the inverse rule, newest first.
+   checkCells is comparison-only: used once at the end, never read on
+   the return leg, never copied back. The live field is not touched.
+   ============================================================ */
+function setProofResult(state, stamp, time, detailHtml) {
+  els.proofResult.dataset.state = state;
+  els.proofStamp.textContent = stamp;
+  els.proofTime.textContent = time;
+  els.proofDetail.innerHTML = detailHtml;
+}
+
+function startProof() {
+  if (proof) return;
+  proofResult = null;
+  const work = cells.slice();
+  proof = {
+    N: PROOF_N,
+    work,
+    workTick: tick,
+    // Comparison reference only: finishProof compares against it; the return leg never reads it.
+    checkCells: cells.slice(),
+    originTick: tick,
+    originDigest: Sim.digest(cells),
+    peakDigest: null,
+    peakTick: null,
+    leg: 'out',
+    outDone: 0,
+    backDone: 0,
+    started: performance.now()
+  };
+  els.outVal.textContent = '0'; els.backVal.textContent = '0';
+  els.outBar.style.width = '0%'; els.backBar.style.width = '0%';
+  els.legOut.classList.remove('is-done'); els.legOut.classList.add('is-active');
+  els.legBack.classList.remove('is-done', 'is-active');
+  setProofResult('running', 'Outbound · 0%', '', 'Turning forward by rule. No history is written.');
+  syncControlsUI(true);
+  updateProofRunningUI();
+  requestAnimationFrame(proofChunk);
+}
+
+function updateProofRunningUI() {
+  if (!proof) return;
+  const N = proof.N;
+  const pOut = proof.outDone / N;
+  const pBack = proof.backDone / N;
+  els.outVal.textContent = fmtPlain(proof.outDone);
+  els.backVal.textContent = fmtPlain(proof.backDone);
+  els.outBar.style.width = (pOut * 100).toFixed(2) + '%';
+  els.backBar.style.width = (pBack * 100).toFixed(2) + '%';
+  if (proof.leg === 'out') {
+    els.legOut.classList.add('is-active');
+    els.legBack.classList.remove('is-active');
+    els.proofStamp.textContent = `Outbound · ${Math.floor(pOut * 100)}%`;
+    els.proofDetail.textContent = 'Turning forward by rule. No history is written.';
+  } else {
+    els.legOut.classList.remove('is-active');
+    els.legOut.classList.add('is-done');
+    els.legBack.classList.add('is-active');
+    els.proofStamp.textContent = `Return · ${Math.floor(pBack * 100)}%`;
+    els.proofDetail.textContent = 'Undoing tick by tick by rule. The check copy stays untouched.';
+  }
+}
+
+function proofChunk() {
+  if (!proof) return;
+  const N = proof.N, CHUNK = PROOF_CHUNK;
+  if (proof.leg === 'out') {
+    const n = Math.min(CHUNK, N - proof.outDone);
+    const w = proof.work;
+    let t = proof.workTick;
+    for (let i = 0; i < n; i++) {
+      t++;
+      Sim.applyTick(w, t, 1);
+    }
+    proof.workTick = t;
+    proof.outDone += n;
+    if (proof.outDone >= N) {
+      proof.peakTick = proof.workTick;
+      proof.peakDigest = Sim.digest(w);
+      proof.leg = 'back';
+    }
+  } else {
+    const n = Math.min(CHUNK, N - proof.backDone);
+    const w = proof.work;
+    let t = proof.workTick;
+    for (let i = 0; i < n; i++) {
+      Sim.applyTick(w, t, -1);
+      t--;
+    }
+    proof.workTick = t;
+    proof.backDone += n;
+    if (proof.backDone >= N) {
+      finishProof();
+      return;
+    }
+  }
+  updateProofRunningUI();
+  requestAnimationFrame(proofChunk);
+}
+
+function finishProof() {
+  const p = proof;
+  const elapsed = performance.now() - p.started;
+  let mismatches = 0;
+  for (let i = 0; i < 64; i++) {
+    if (p.work[i] !== p.checkCells[i]) mismatches++;
+  }
+  const finalDigest = Sim.digest(p.work);
+  const tickOk = p.workTick === p.originTick;
+  const pass = mismatches === 0 && tickOk;
+  proofResult = {
+    pass, mismatches, tickOk, elapsed,
+    originTick: p.originTick, originDigest: p.originDigest,
+    peakDigest: p.peakDigest, finalDigest,
+    peakTick: p.peakTick, finalTick: p.workTick
+  };
+  proof = null;
+
+  els.outVal.textContent = fmtPlain(p.N);
+  els.backVal.textContent = fmtPlain(p.N);
+  els.outBar.style.width = '100%';
+  els.backBar.style.width = '100%';
+  els.legOut.classList.remove('is-active'); els.legOut.classList.add('is-done');
+  els.legBack.classList.remove('is-active'); els.legBack.classList.add('is-done');
+
+  if (pass) {
+    const dur = elapsed < 1000 ? `${Math.max(1, Math.round(elapsed))} ms` : `${(elapsed / 1000).toFixed(2)} s`;
+    setProofResult('pass', 'Exact return', dur,
+      `64 / 64 cells identical at tick ${fmtSigned(p.originTick)} · print <code>${finalDigest}</code> survived intact.`);
+  } else {
+    setProofResult('fail', 'Mismatch', '',
+      `${mismatches} cell${mismatches === 1 ? '' : 's'} diverged at tick ${fmtSigned(p.workTick)} · print <code>${finalDigest}</code>.`);
+  }
+  syncControlsUI(true);
+}
+
+/* ============================================================
+   7. UI SYNCHRONISATION
+   ============================================================ */
+function setText(el, text) {
+  if (el.textContent !== text) el.textContent = text;
+}
+
+function syncTickDisplay() {
+  if (uiCache.tick === tick) return;
+  const first = uiCache.tick === null;
+  uiCache.tick = tick;
+  els.tickSign.textContent = tick < 0 ? '−' : '+';
+  els.tickDigits.textContent = fmtAbsTick(tick);
+  if (!first && els.tickDigits.animate) {
+    els.tickDigits.animate([
+      { color: '#fff8e8', textShadow: '0 0 24px rgba(240,215,158,.7)' },
+      { color: '#f6ecd5', textShadow: '0 0 22px rgba(240,215,158,.18)' }
+    ], { duration: 340, easing: 'ease-out' });
+  }
+}
+
+function syncLatticeUI(q) {
+  if (uiCache.latticeQ === q) return;
+  uiCache.latticeQ = q;
+  els.latticeLetter.textContent = latticeLetterOf(q);
+  els.latticeName.textContent = latticeNameOf(q);
+  els.latticeDesc.textContent = q === 0
+    ? 'Open at (0,0),(2,0)… Next tick slides one cell.'
+    : 'Open at (1,1),(3,1)… Wraps edges; slides back next tick.';
+  const items = els.latticeMini.children;
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const bx = Math.floor(mod(x - q, 8) / 2);
+      const by = Math.floor(mod(y - q, 8) / 2);
+      items[y * 8 + x].className = ((bx + by) & 1) ? 'b' : 'a';
+    }
+  }
+}
+
+function syncPlayUI() {
+  const key = ctrl.playing ? 'playing' : 'paused';
+  if (uiCache.playKey !== key) {
+    uiCache.playKey = key;
+    els.playBtn.classList.toggle('is-playing', ctrl.playing);
+    els.playLabel.textContent = ctrl.playing ? 'Pause' : 'Play';
+    els.playBtn.setAttribute('aria-label', ctrl.playing ? 'Pause simulation' : 'Play simulation');
+    els.playIcon.innerHTML = ctrl.playing
+      ? '<svg viewBox="0 0 16 16"><rect x="3" y="2.5" width="3.3" height="11" rx=".7" fill="currentColor"/><rect x="9.7" y="2.5" width="3.3" height="11" rx=".7" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 16 16"><path d="M4.4 2.3 13.1 8l-8.7 5.7z" fill="currentColor"/></svg>';
+  }
+  if (uiCache.dirKey !== ctrl.dir) {
+    uiCache.dirKey = ctrl.dir;
+    els.dirFwdBtn.classList.toggle('active', ctrl.dir > 0);
+    els.dirBackBtn.classList.toggle('active', ctrl.dir < 0);
+    els.dirFwdBtn.setAttribute('aria-pressed', ctrl.dir > 0 ? 'true' : 'false');
+    els.dirBackBtn.setAttribute('aria-pressed', ctrl.dir < 0 ? 'true' : 'false');
+    els.transport.classList.toggle('is-reverse', ctrl.dir < 0);
+  }
+}
+
+function statusInfo() {
+  const a = ctrl.anim;
+  if (proof) {
+    return { text: 'Trial in flight', sub: 'Live field held · inverse check', dot: 'test' };
+  }
+  if (editing) {
+    return { text: 'Arranging', sub: 'Transport held · edit the field', dot: 'edit' };
+  }
+  if (ctrl.playing) {
+    if (!a) {
+      const q = activeQ();
+      return ctrl.dir > 0
+        ? { text: 'Running forward', sub: `Lattice ${latticeLetterOf(q)} · next +1`, dot: 'fwd' }
+        : { text: 'Running reverse', sub: `Lattice ${latticeLetterOf(q)} · next −1`, dot: 'rev' };
+    }
+    if (a.mode === 'play') {
+      const lq = latticeLetterOf(a.q);
+      if (a.dir === ctrl.dir) {
+        return a.dir > 0
+          ? { text: 'Running forward', sub: `Turning tick ${fmtSigned(a.tickNumber)} · lattice ${lq}`, dot: 'fwd' }
+          : { text: 'Running reverse', sub: `Undoing tick ${fmtSigned(tick)} · lattice ${lq}`, dot: 'rev' };
+      }
+      return { text: 'Reversing', sub: `Turn rewinds · then ${ctrl.dir > 0 ? 'forward' : 'reverse'}`, dot: 'rev' };
+    }
+    if (a.mode === 'cancel') {
+      return { text: 'Reversing', sub: `Turn rewinds · then ${ctrl.dir > 0 ? 'forward' : 'reverse'}`, dot: 'rev' };
+    }
+    return a.dir > 0
+      ? { text: 'Running forward', sub: `Completing turn · lattice ${latticeLetterOf(a.q)}`, dot: 'fwd' }
+      : { text: 'Running reverse', sub: `Completing undo · lattice ${latticeLetterOf(a.q)}`, dot: 'rev' };
+  }
+  if (a) {
+    const lq = latticeLetterOf(a.q);
+    if (a.mode === 'step') {
+      return a.dir > 0
+        ? { text: 'Stepping forward', sub: `Lattice ${lq} · tick ${fmtSigned(a.tickNumber)}`, dot: 'fwd' }
+        : { text: 'Stepping backward', sub: `Undoing tick ${fmtSigned(tick)} · lattice ${lq}`, dot: 'rev' };
+    }
+    if (a.mode === 'finish') {
+      return a.dir > 0
+        ? { text: 'Settling tick', sub: `Finishing tick ${fmtSigned(a.tickNumber)} before hold`, dot: 'fwd' }
+        : { text: 'Settling turn', sub: `Completing undo of tick ${fmtSigned(a.tickNumber)}`, dot: 'rev' };
+    }
+    if (a.mode === 'cancel') {
+      return { text: 'Rewinding', sub: 'Turn returns to origin · tick unchanged', dot: 'rev' };
+    }
+    return { text: 'Turning', sub: `Lattice ${lq}`, dot: ctrl.dir > 0 ? 'fwd' : 'rev' };
+  }
+  const q = activeQ();
+  if (ctrl.dir > 0) {
+    return { text: 'Dormant', sub: `Lattice ${latticeLetterOf(q)} armed · +1 → ${fmtSigned(tick + 1)}`, dot: '' };
+  }
+  return { text: 'Dormant', sub: `Lattice ${latticeLetterOf(q)} armed · −1 → ${fmtSigned(tick - 1)}`, dot: '' };
+}
+
+function syncStatusUI() {
+  const info = statusInfo();
+  const key = `${info.text}|${info.sub}|${info.dot}`;
+  if (uiCache.statusKey === key) return;
+  uiCache.statusKey = key;
+  setText(els.statusText, info.text);
+  setText(els.statusSub, info.sub);
+  els.statusDot.className = 'status-dot' + (info.dot ? ' ' + info.dot : '');
+}
+
+function sweepPhrase(sweep) {
+  if (sweep === 1) return '90° clockwise';
+  if (sweep === -1) return '90° counterclockwise';
+  if (sweep === 2 || sweep === -2) return '180°';
+  return 'no turn';
+}
+
+function syncTrackerUI() {
+  const has = tracker.tile > 0;
+  if (uiCache.trackerHas !== has) {
+    uiCache.trackerHas = has;
+    els.trackerEmpty.hidden = has;
+    els.trackerActive.hidden = !has;
+    els.trackerOrn.textContent = has ? '◉' : '◎';
+  }
+  if (uiCache.pickerTile !== tracker.tile) {
+    uiCache.pickerTile = tracker.tile;
+    for (const b of pickBtns) {
+      const on = Number(b.dataset.tile) === tracker.tile;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+  if (!has) return;
+
+  const pos = tracker.pos;
+  const x = pos & 7, y = pos >> 3;
+  let motion, phrase;
+  const a = ctrl.anim;
+  if (a) {
+    motion = Sim.motionAt(cells, a.q, x, y, a.dir);
+    const rewinding = a.mode === 'cancel' || (a.mode === 'play' && ctrl.dir !== a.dir);
+    if (rewinding) phrase = `rewinding ${sweepPhrase(motion.sweep)}`;
+    else phrase = `turning ${sweepPhrase(motion.sweep)}`;
+  } else {
+    motion = Sim.motionAt(cells, activeQ(), x, y, ctrl.dir);
+    phrase = `next ${sweepPhrase(motion.sweep)}`;
+  }
+  const moveText = motion.sweep === 0
+    ? `block (${motion.bx},${motion.by}) · ${motion.k} tiles · locked`
+    : `block (${motion.bx},${motion.by}) · ${motion.k} ${motion.k === 1 ? 'tile' : 'tiles'} · ${phrase}`;
+  const coordsText = `col ${x} · row ${y}`;
+  const statsText = `${tracker.moves.toLocaleString('en-US')} ${tracker.moves === 1 ? 'move' : 'moves'} · ${tracker.degrees.toLocaleString('en-US')}° swept`;
+  const key = `${tracker.tile}|${coordsText}|${moveText}|${statsText}`;
+  if (uiCache.trackerKey === key) return;
+  uiCache.trackerKey = key;
+  setText(els.trackerMedallion, tileLetter(tracker.tile));
+  setText(els.trackerName, `Tile ${tileLetter(tracker.tile)}`);
+  setText(els.trackerCoords, coordsText);
+  setText(els.trackerMove, moveText);
+  setText(els.trackerStats, statsText);
+}
+
+function syncEditorUI() {
+  const dragMoved = !!(drag && drag.moved);
+  const selectedTile = (editing && editSelected >= 0) ? cells[editSelected] : 0;
+  let hint;
+  if (editing) {
+    if (dragMoved) hint = 'Drop on a tile to swap, or on an empty cell to move. Release elsewhere to cancel.';
+    else if (selectedTile) hint = `${tileLetter(selectedTile)} selected — choose any other cell as its destination. Esc deselects.`;
+    else hint = 'Drag a tile onto another to swap, or click a tile then a destination. Esc finishes.';
+  } else if (pendingIntent === 'arrange') {
+    hint = 'Settling the current turn, then the field opens for editing.';
+  } else if (proof) {
+    hint = 'The trial holds the live field still. Arrangement unlocks when it finishes.';
+  } else {
+    hint = 'Entering arrangement pauses transport. Nothing changes until you move a tile.';
+  }
+  const key = `${editing}|${pendingIntent === 'arrange'}|${dragMoved}|${selectedTile}|${hint}|${!!proof}`;
+  if (uiCache.editorKey === key) return;
+  uiCache.editorKey = key;
+  els.editorPanel.classList.toggle('is-editing', editing);
+  els.arrangeBtn.classList.toggle('is-active', editing);
+  els.arrangeBtn.setAttribute('aria-pressed', editing ? 'true' : 'false');
+  els.arrangeLabel.textContent = editing ? 'Finish arranging' : (pendingIntent === 'arrange' ? 'Preparing…' : 'Arrange tiles');
+  els.editTag.textContent = editing ? 'Arranging' : (pendingIntent === 'arrange' ? 'Settling' : 'Paused only');
+  els.editTag.classList.toggle('is-live', editing);
+  setText(els.editorHint, hint);
+  canvas.style.touchAction = editing ? 'none' : 'manipulation';
+}
+
+function syncControlsUI(force) {
+  const proofing = !!proof;
+  if (!force && uiCache.controlsProof === proofing) return;
+  uiCache.controlsProof = proofing;
+  const dis = proofing;
+  els.playBtn.disabled = dis;
+  els.stepBackBtn.disabled = dis;
+  els.stepFwdBtn.disabled = dis;
+  els.dirBackBtn.disabled = dis;
+  els.dirFwdBtn.disabled = dis;
+  els.tempo.disabled = dis;
+  els.arrangeBtn.disabled = dis;
+  els.scatterBtn.disabled = dis;
+  els.seedBtn.disabled = dis;
+  els.proofBtn.disabled = dis;
+  els.proofBtnLabel.textContent = proofing ? 'Trial in progress…' : 'Run 100,000 ↔ 100,000';
+}
+
+function renderRegister() {
+  let html = '';
+  for (let y = 0; y < 8; y++) {
+    html += `<div class="register-row"><span class="row-no" aria-hidden="true">${y}</span><span class="row-cells">`;
+    for (let x = 0; x < 8; x++) {
+      const id = cells[y * 8 + x];
+      html += id
+        ? `<span class="ch tile">${tileLetter(id)}</span>`
+        : '<span class="ch void">.</span>';
+    }
+    html += '</span></div>';
+  }
+  els.gridLines.innerHTML = html;
+  els.digestText.textContent = Sim.digest(cells);
+  els.gridLines.setAttribute('aria-label', 'Current grid: ' + Sim.serialize(cells).replace(/\n/g, ' / '));
+}
+
+function syncRegisterUI() {
+  if (uiCache.registerVersion === stateVersion) return;
+  uiCache.registerVersion = stateVersion;
+  renderRegister();
+}
+
+function syncTempoUI() {
+  if (uiCache.tempo === speed) return;
+  uiCache.tempo = speed;
+  const pct = ((speed - 0.25) / (8 - 0.25)) * 100;
+  els.tempo.style.setProperty('--pct', pct.toFixed(2) + '%');
+  els.tempoValue.innerHTML = `${speed.toFixed(2)} <small>ticks / sec</small>`;
+  els.tempo.setAttribute('aria-valuetext', `${speed.toFixed(2)} ticks per second`);
+}
+
+function updateCursor() {
+  let cur = 'default';
+  if (drag && drag.moved) cur = 'grabbing';
+  else if (!proof && hover.cell >= 0) {
+    if (editing) {
+      if (cells[hover.cell]) cur = 'grab';
+      else if (editSelected >= 0) cur = 'pointer';
+    } else if (cells[hover.cell]) cur = 'pointer';
+  }
+  if (uiCache.cursor !== cur) {
+    uiCache.cursor = cur;
+    canvas.style.cursor = cur;
+  }
+}
+
+/* ============================================================
+   8. POINTER INTERACTION ON THE CHAMBER
+   ============================================================ */
+function canvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const w = rect.width || 1, h = rect.height || 1;
+  return {
+    x: (e.clientX - rect.left) * (renderer.W / w),
+    y: (e.clientY - rect.top) * (renderer.H / h)
+  };
+}
+
+function cellCenterLogical(cell) {
+  const x = (cell & 7) + 0.5, y = (cell >> 3) + 0.5;
+  return [renderer.X0 + x * renderer.u, renderer.Y0 + y * renderer.u];
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (proof) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const pt = canvasPoint(e);
+  const cell = renderer.cellFromPoint(pt.x, pt.y);
+  press = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, cell, moved: false };
+  if (editing) {
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    if (cell >= 0 && cells[cell]) {
+      const [cx, cy] = cellCenterLogical(cell);
+      drag = {
+        pointerId: e.pointerId, tile: cells[cell], fromCell: cell,
+        startClientX: e.clientX, startClientY: e.clientY,
+        x: pt.x, y: pt.y, offsetX: pt.x - cx, offsetY: pt.y - cy,
+        moved: false, target: cell
+      };
+    } else {
+      drag = null;
+    }
+  }
+  if (cell >= 0) hover.cell = cell;
+  updateCursor();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const pt = canvasPoint(e);
+  const cell = renderer.cellFromPoint(pt.x, pt.y);
+  if (editing && drag && drag.pointerId === e.pointerId) {
+    drag.x = pt.x; drag.y = pt.y;
+    if (!drag.moved) {
+      const dist = Math.hypot(e.clientX - drag.startClientX, e.clientY - drag.startClientY);
+      if (dist > 4) {
+        drag.moved = true;
+        editSelected = -1;
+        if (press) press.moved = true;
+      }
+    }
+    if (drag.moved) drag.target = cell;
+  } else if (press && press.pointerId === e.pointerId && !press.moved) {
+    const dist = Math.hypot(e.clientX - press.startX, e.clientY - press.startY);
+    if (dist > 4) press.moved = true;
+  }
+  if (!(drag && drag.moved)) hover.cell = cell;
+  updateCursor();
+});
+
+function finishPointer(e, cancelled) {
+  if (!press || press.pointerId !== e.pointerId) return;
+  const p = press;
+  press = null;
+  const pt = canvasPoint(e);
+  const cell = renderer.cellFromPoint(pt.x, pt.y);
+  try { if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+  if (editing) {
+    const d = drag;
+    drag = null;
+    if (cancelled) {
+      if (cell >= 0) hover.cell = cell;
+      updateCursor();
+      return;
+    }
+    if (d && d.pointerId === e.pointerId) {
+      // pointer began on a tile
+      if (d.moved) {
+        const target = renderer.cellFromPoint(pt.x, pt.y);
+        if (target >= 0 && target !== d.fromCell) applyEdit(d.fromCell, target);
+        editSelected = -1;
+      } else if (!p.moved) {
+        if (editSelected === -1) {
+          editSelected = d.fromCell;
+        } else if (editSelected === d.fromCell) {
+          editSelected = -1;
+        } else {
+          const from = editSelected;
+          editSelected = -1;
+          applyEdit(from, d.fromCell);
+        }
+      }
+    } else if (!p.moved) {
+      if (cell >= 0) {
+        if (editSelected >= 0 && cell !== editSelected) {
+          const from = editSelected;
+          editSelected = -1;
+          applyEdit(from, cell);
+        } else if (editSelected === cell) {
+          editSelected = -1;
+        } else if (cells[cell]) {
+          editSelected = cell;
+        }
+      } else {
+        editSelected = -1;
+      }
+    }
+    if (cell >= 0) hover.cell = cell; else hover.cell = -1;
+    updateCursor();
+    return;
+  }
+
+  // normal tracking mode
+  if (!cancelled && !p.moved) {
+    if (cell >= 0) {
+      const id = cells[cell];
+      if (id) selectTracked(id); else clearTracked();
+    } else {
+      clearTracked();
+    }
+  }
+  hover.cell = cell;
+  updateCursor();
+}
+
+canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
+canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+canvas.addEventListener('pointerleave', () => {
+  if (!drag && !press) {
+    hover.cell = -1;
+    updateCursor();
+  }
+});
+
+/* ============================================================
+   9. BUTTONS, KEYBOARD, CLIPBOARD, TEMPO
+   ============================================================ */
+els.playBtn.addEventListener('click', togglePlay);
+els.stepBackBtn.addEventListener('click', () => requestStep(-1));
+els.stepFwdBtn.addEventListener('click', () => requestStep(1));
+els.dirBackBtn.addEventListener('click', () => setDir(-1));
+els.dirFwdBtn.addEventListener('click', () => setDir(1));
+els.latticeBtn.addEventListener('click', toggleLattice);
+els.arrangeBtn.addEventListener('click', toggleArrange);
+els.scatterBtn.addEventListener('click', () => requestIdle('scatter'));
+els.seedBtn.addEventListener('click', () => requestIdle('seed'));
+els.proofBtn.addEventListener('click', () => requestIdle('proof'));
+els.trackerClear.addEventListener('click', clearTracked);
+els.tempo.addEventListener('input', () => {
+  const v = parseFloat(els.tempo.value);
+  if (Number.isFinite(v)) speed = Math.min(8, Math.max(0.25, v));
+  syncTempoUI();
+});
+
+let copyTimer = 0;
+els.copyBtn.addEventListener('click', async () => {
+  const text = Sim.serialize(cells);
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  els.copyBtn.textContent = ok ? 'Copied ✓' : 'Copy failed';
+  els.copyBtn.classList.toggle('is-ok', ok);
+  window.clearTimeout(copyTimer);
+  copyTimer = window.setTimeout(() => {
+    els.copyBtn.textContent = 'Copy text';
+    els.copyBtn.classList.remove('is-ok');
+  }, 1400);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const t = e.target;
+  if (t && t.closest) {
+    if (t.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (t.closest('button') && (e.code === 'Space' || e.code === 'Enter')) return;
+  }
+  const proofing = !!proof;
+  if (e.code === 'Escape') {
+    if (editing) {
+      if (drag) { drag = null; press = null; editSelected = -1; }
+      else if (editSelected >= 0) editSelected = -1;
+      else exitEdit();
+      updateCursor();
+    } else if (tracker.tile && !proofing) {
+      clearTracked();
+    } else if (pendingIntent === 'arrange') {
+      pendingIntent = null;
+    }
+    return;
+  }
+  if (proofing) return;
+  switch (e.code) {
+    case 'Space':
+      e.preventDefault();
+      togglePlay();
+      break;
+    case 'ArrowRight':
+      e.preventDefault();
+      requestStep(1);
+      break;
+    case 'ArrowLeft':
+      e.preventDefault();
+      requestStep(-1);
+      break;
+    case 'KeyR':
+      toggleDir();
+      break;
+    case 'KeyL':
+    case 'KeyG':
+      toggleLattice();
+      break;
+    case 'KeyE':
+      toggleArrange();
+      break;
+    case 'KeyP':
+      e.preventDefault();
+      requestIdle('proof');
+      break;
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  lastFrame = performance.now();
+});
+
+/* ============================================================
+   10. RESIZE + MAIN LOOP
+   ============================================================ */
+renderer.resize();
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => { renderer.resize(); });
+  ro.observe(chamber);
+}
+window.addEventListener('resize', () => renderer.resize());
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => {
+    if (renderer.ready) {
+      renderer.buildSprites();
+      if (!proof) renderFrame(performance.now());
+    }
+  });
+}
+
+let lastFrame = performance.now();
+let rafId = 0;
+
+function renderFrame(now) {
+  syncTickDisplay();
+  syncLatticeUI(activeQ());
+  syncPlayUI();
+  syncStatusUI();
+  syncTrackerUI();
+  syncEditorUI();
+  syncRegisterUI();
+  syncControlsUI(false);
+  updateCursor();
+  const model = {
+    cells, tick,
+    anim: ctrl.anim,
+    dir: ctrl.dir,
+    playing: ctrl.playing,
+    showLattice,
+    activeQ: activeQ(),
+    editing,
+    editSelected,
+    drag,
+    hover: { cell: hover.cell, tileId: hover.cell >= 0 ? cells[hover.cell] : 0 },
+    tracked: { tile: tracker.tile, trail: tracker.trail },
+    proofRunning: !!proof,
+    now
+  };
+  renderer.draw(model);
+}
+
+function frame(now) {
+  let dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  if (!(dt > 0)) dt = 0;
+  if (dt > 0.05) dt = 0.05; // keep every tick visible even after a slow frame
+  if (!proof) updateController(dt);
+  if (pendingIntent && !proof && isIdle()) executePendingIfIdle();
+  renderFrame(now);
+  rafId = requestAnimationFrame(frame);
+}
+
+// initial UI state
+syncTempoUI();
+syncLatticeToggleUI();
+uiCache.latticeQ = null;
+syncLatticeUI(activeQ());
+uiCache.tick = null;
+syncTickDisplay();
+els.tempo.value = String(speed);
+renderer.resize();
+rafId = requestAnimationFrame(frame);
+
+/* Small read-only-ish debug surface for verification and curious minds. */
+window.RM = {
+  Sim,
+  get cells() { return cells; },
+  get tick() { return tick; },
+  get anim() { return ctrl.anim; },
+  get ctrl() { return ctrl; },
+  get tracker() { return tracker; },
+  get proof() { return proof; },
+  get proofResult() { return proofResult; },
+  get speed() { return speed; },
+  get editing() { return editing; },
+  get pendingIntent() { return pendingIntent; },
+  get renderer() { return renderer; },
+  activeQ, isIdle
+};
+
+})();
+
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-17 demos, 2.76M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 351,142 lines of zero-dependency code.
+18 demos, 2.76M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 354,236 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [HELIOS](demos/helios/README.md) | `HY4 Flash` | `EXL3 3.56 bpw` | NVIDIA DGX Spark | 4 | - | - | - | 610 LOC | [app](demos/helios/app/index.html), [meta](demos/helios/meta.json), [prompt](demos/helios/prompt.txt) |
 | [The Lantern Tide](demos/lantern-tide/README.md) | `Mistral 5 Nano` | `Cloud API` | Cloud API | 5 | 28m 52s | 191.7k | - | 1,887 LOC | [app](demos/lantern-tide/app/index.html), [meta](demos/lantern-tide/meta.json), [prompt](demos/lantern-tide/prompt.txt) |
 | [The Lantern Tide](demos/lantern-tide-flash/README.md) | `Mistral 5 Flash` | `Cloud API` | Cloud API | 5 | 28m 42s | 221.4k | - | 2,730 LOC | [app](demos/lantern-tide-flash/app/index.html), [meta](demos/lantern-tide-flash/meta.json), [prompt](demos/lantern-tide-flash/prompt.txt) |
+| [The Reversible Machine](demos/reversible-machine-deepseek/README.md) | `DeepSeek-V4.1-Flash-1214` | `Cloud API` | Cloud API | 1 | - | - | - | 3,094 LOC | [app](demos/reversible-machine-deepseek/app/index.html), [meta](demos/reversible-machine-deepseek/meta.json), [prompt](demos/reversible-machine-deepseek/prompt.txt) |
 | [The Reversible Machine](demos/reversible-machine-flash/README.md) | `Mistral 5 Flash` | `Cloud API` | Cloud API | 1 | 9m 51s | 206.9k | - | 1,780 LOC | [app](demos/reversible-machine-flash/app/index.html), [meta](demos/reversible-machine-flash/meta.json), [prompt](demos/reversible-machine-flash/prompt.txt) |
 | [The Reversible Machine](demos/reversible-machine-nano/README.md) | `Mistral 5 Nano` | `Cloud API` | Cloud API | 1 | 8m 18s | 169.5k | - | 1,928 LOC | [app](demos/reversible-machine-nano/app/index.html), [meta](demos/reversible-machine-nano/meta.json), [prompt](demos/reversible-machine-nano/prompt.txt) |
 | [The Skyward Marches](demos/skyward-marches/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 7 | - | - | - | 4,939 LOC | [app](demos/skyward-marches/app/index.html), [meta](demos/skyward-marches/meta.json), [prompt](demos/skyward-marches/prompt.txt) |
