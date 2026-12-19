@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-18 demos, 2.76M tokens generated, 73.0 tok/s weighted average on non-shell turns (65.8 tok/s including tool execution), 354,236 lines of zero-dependency code.
+19 demos, 2.88M tokens generated, 71.4 tok/s weighted average on non-shell turns (63.8 tok/s including tool execution), 356,050 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Reversible Machine](demos/reversible-machine-flash/README.md) | `Mistral 5 Flash` | `Cloud API` | Cloud API | 1 | 9m 51s | 206.9k | - | 1,780 LOC | [app](demos/reversible-machine-flash/app/index.html), [meta](demos/reversible-machine-flash/meta.json), [prompt](demos/reversible-machine-flash/prompt.txt) |
 | [The Reversible Machine](demos/reversible-machine-nano/README.md) | `Mistral 5 Nano` | `Cloud API` | Cloud API | 1 | 8m 18s | 169.5k | - | 1,928 LOC | [app](demos/reversible-machine-nano/app/index.html), [meta](demos/reversible-machine-nano/meta.json), [prompt](demos/reversible-machine-nano/prompt.txt) |
 | [The Skyward Marches](demos/skyward-marches/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 7 | - | - | - | 4,939 LOC | [app](demos/skyward-marches/app/index.html), [meta](demos/skyward-marches/meta.json), [prompt](demos/skyward-marches/prompt.txt) |
+| [The Skyward Marches](demos/skyward-marches-muse-glimmer/README.md) | `Muse-Glimmer-1.5-30B` | `NVFP4` | NVIDIA DGX Spark | 7 | 1h 00m | 121.9k (83.6k out / 38.3k think) | 53.9 tok/s | 1,814 LOC | [app](demos/skyward-marches-muse-glimmer/app/index.html), [meta](demos/skyward-marches-muse-glimmer/meta.json), [prompt](demos/skyward-marches-muse-glimmer/prompt.txt) |
 
 <!-- CATALOG:END -->
 

@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Skyward Marches</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#79b6e8;
+    font-family: Georgia, 'Times New Roman', serif; color:#fff; }
+  #gl { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #gl:active { cursor:grabbing; }
+  #ui { position:fixed; inset:0; pointer-events:none; transition:opacity .35s ease; }
+  body.ui-hidden #ui { opacity:0; }
+  body.ui-hidden #ui * { pointer-events:none !important; }
+  #title { position:absolute; top:14px; left:18px; text-shadow:0 1px 8px rgba(20,40,80,.55); }
+  #title h1 { margin:0; font-size:19px; letter-spacing:4px; font-weight:normal; }
+  #title p { margin:3px 0 0 2px; font-size:11px; letter-spacing:2px; opacity:.85; font-style:italic; }
+  #toolbar { position:absolute; top:12px; right:12px; display:flex; gap:6px; pointer-events:auto; flex-wrap:wrap; justify-content:flex-end; max-width:62vw; }
+  #toolbar button {
+    background:rgba(10,24,52,.68); color:#fff; border:1px solid rgba(255,255,255,.55);
+    border-radius:14px; padding:9px 13px; min-height:40px; font-family:inherit; font-size:13px; letter-spacing:1px;
+    cursor:pointer; backdrop-filter: blur(3px); }
+  #toolbar button:hover { background:rgba(255,190,90,.6); }
+  #cloudFade { position:fixed; inset:0; pointer-events:none; opacity:0; z-index:5;
+    background:radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(230,240,250,.9) 55%, rgba(210,225,240,.85) 100%); }
+  #atlas { position:absolute; top:64px; right:12px; width:min(340px, 92vw); display:none; pointer-events:auto;
+    background:rgba(247,236,210,.97); color:#2a2118; border:2px solid #8a6d3b; border-radius:12px;
+    box-shadow:0 8px 30px rgba(10,20,40,.45); padding:10px; box-sizing:border-box; }
+  #atlas.open { display:block; }
+  #atlas h2 { margin:0 0 6px; font-size:15px; letter-spacing:3px; font-weight:normal; }
+  #atlas svg { width:100%; height:auto; display:block; border:1px solid #b89a5e; border-radius:8px; background:#dcebf5; }
+  #atlasList { display:flex; flex-direction:column; gap:4px; margin-top:8px; max-height:38vh; overflow-y:auto; }
+  #atlasList button { text-align:left; padding:9px 11px; min-height:38px; border-radius:8px; border:1px solid #b89a5e;
+    background:#fff8e6; color:#2a2118; font-family:inherit; font-size:13px; cursor:pointer; }
+  #atlasList button:hover { background:#ffe9a8; }
+  #atlasList button:disabled { opacity:.45; cursor:default; }
+  #atlasList .key { display:inline-block; min-width:22px; font-weight:bold; color:#8a5a1a; }
+  #hint { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); white-space:nowrap;
+    font-size:12px; letter-spacing:.6px; padding:6px 14px; border-radius:14px;
+    background:rgba(12,28,58,.38); border:1px solid rgba(255,255,255,.22);
+    text-shadow:0 1px 4px rgba(0,0,0,.4); transition:opacity 1.2s ease; }
+  #hint.dim { opacity:.28; }
+  #hint:hover { opacity:1 !important; }
+  #toast { position:absolute; left:50%; top:22%; transform:translateX(-50%); text-align:center;
+    opacity:0; transition:opacity .8s ease; text-shadow:0 2px 14px rgba(20,10,0,.7); }
+  #toast.show { opacity:1; }
+  #toast .star { font-size:30px; color:#ffd76a; }
+  #toast .name { font-size:24px; letter-spacing:3px; margin-top:4px; }
+  #toast .sub { font-size:13px; font-style:italic; opacity:.9; margin-top:4px; }
+  #touch { position:absolute; right:14px; bottom:52px; display:none; gap:8px; flex-wrap:wrap;
+    justify-content:flex-end; width:190px; pointer-events:auto; }
+  body.touch #touch { display:flex; }
+  #touch button { width:52px; height:52px; border-radius:50%; border:1px solid rgba(255,255,255,.4);
+    background:rgba(12,28,58,.4); color:#fff; font-size:17px; }
+  #touch button:active { background:rgba(255,190,90,.6); }
+  @media (max-width:640px) {
+    #title h1 { font-size:14px; letter-spacing:2px; }
+    #title p { font-size:10px; }
+    #hint { font-size:11px; bottom:12px; max-width:92vw; white-space:normal; text-align:center; }
+    #toolbar { top:8px; right:8px; gap:5px; max-width:64vw; }
+    #toolbar button { padding:8px 10px; min-height:42px; font-size:12px; }
+    #atlas { top:152px; }
+    #atlas.open ~ #touch { display:none !important; }
+    #courierHud { font-size:13px !important; padding:8px 12px !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="cloudFade"></div>
+<div id="ui">
+  <div id="title"><h1>THE SKYWARD MARCHES</h1><p>a floating kingdom in voxels</p></div>
+  <div id="toolbar">
+    <button id="btnTour" title="Resume the aerial tour (R)">&#9654; Tour</button>
+    <button id="btnRide" title="Ride the dragon (G)">&#128009; Ride</button>
+    <button id="btnCourier" title="Dragon courier run (C)">Courier</button>
+    <button id="btnDay" title="Change daylight (T)">Daylight: Morning</button>
+    <button id="btnAtlas" title="Open the sky atlas (M)">Atlas</button>
+    <button id="btnHide" title="Hide all UI (H)">Hide</button>
+  </div>
+  <div id="atlas">
+    <h2>SKY CHART &mdash; THE MARCHES</h2>
+    <div id="atlasMap"></div>
+    <div id="atlasList"></div>
+  </div>
+  <div id="courierHud" style="display:none; position:absolute; left:50%; top:56px; transform:translateX(-50%); font-size:14px; letter-spacing:1.5px; padding:8px 16px; border-radius:14px; background:rgba(30,24,4,.72); border:1px solid rgba(255,215,106,.8); text-shadow:0 1px 4px rgba(0,0,0,.6);"></div>
+  <div id="rideHint" style="display:none; position:absolute; left:50%; bottom:52px; transform:translateX(-50%); white-space:nowrap; font-size:12px; letter-spacing:.6px; padding:6px 14px; border-radius:14px; background:rgba(20,50,30,.45); border:1px solid rgba(255,215,106,.5); text-shadow:0 1px 4px rgba(0,0,0,.4);">Dragon ride &nbsp;&middot;&nbsp; W / S speed &nbsp;&middot;&nbsp; A / D bank &nbsp;&middot;&nbsp; E / Q climb &amp; dive &nbsp;&middot;&nbsp; Shift boost &nbsp;&middot;&nbsp; G dismount &nbsp;&middot;&nbsp; R tour</div>
+  <div id="hint">Drag to look &nbsp;&middot;&nbsp; W A S D fly &nbsp;&middot;&nbsp; E / Q climb &amp; dive &nbsp;&middot;&nbsp; Shift boost &nbsp;&middot;&nbsp; 1&ndash;0 landmarks &nbsp;&middot;&nbsp; R tour &nbsp;&middot;&nbsp; T daylight &nbsp;&middot;&nbsp; H hide UI</div>
+  <div id="toast"><div class="star">&#10022;</div><div class="name">EMBER HOLLOW</div><div class="sub">The Sunken Bell, hidden beneath the world &mdash; you found it.</div></div>
+  <div id="touch">
+    <button data-k="fwd">&#9650;</button><button data-k="up">&#8593;</button>
+    <button data-k="down">&#8595;</button><button data-k="boost">BOOST</button>
+  </div>
+</div>
+<script>
+'use strict';
+/* ============================================================
+   The Skyward Marches — a procedural voxel sky-kingdom.
+   Native WebGL2, zero dependencies. All geometry is generated
+   at load: one detailed voxel island, box-built castles,
+   towns, viaducts and dozens of distant islands, plus a
+   living fleet, birds, flags, windmills, waterfalls, clouds.
+   ============================================================ */
+
+// ---------- deterministic RNG / noise ----------
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(20261219);
+function hash2(x, y) {
+  let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+function vnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi), b = hash2(xi + 1, yi), c = hash2(xi, yi + 1), d = hash2(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y) { return vnoise(x, y) * 0.55 + vnoise(x * 2.1, y * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3) * 0.15; }
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const easeIO = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function hex(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+function shade(c, f) { return [c[0] * f, c[1] * f, c[2] * f]; }
+function jitter(c, amt) {
+  const f = 1 + (rng() - 0.5) * 2 * amt;
+  return [clamp(c[0] * f, 0, 1), clamp(c[1] * f, 0, 1), clamp(c[2] * f, 0, 1)];
+}
+
+// ---------- WebGL setup ----------
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+if (!gl) { document.body.innerHTML = '<p style="padding:2em">WebGL2 is required.</p>'; throw new Error('no webgl2'); }
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.cullFace(gl.BACK);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+  return s;
+}
+const VERT = `#version 300 es
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aCol;
+layout(location=2) in vec3 aNorm;
+layout(location=3) in float aAO;
+layout(location=4) in float aEmis;
+layout(location=5) in vec2 aUV;
+uniform mat4 uVP;
+uniform mat4 uModel;
+out vec3 vCol; out vec3 vNorm; out vec3 vWorld; out float vAO; out float vEmis; out vec2 vUV;
+void main() {
+  vec4 w = uModel * vec4(aPos, 1.0);
+  vWorld = w.xyz;
+  vCol = aCol; vAO = aAO; vEmis = aEmis; vUV = aUV;
+  vNorm = normalize(mat3(uModel) * aNorm);
+  gl_Position = uVP * w;
+}`;
+const FRAG = `#version 300 es
+precision highp float;
+in vec3 vCol; in vec3 vNorm; in vec3 vWorld; in float vAO; in float vEmis; in vec2 vUV;
+uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uSunI;
+uniform vec3 uAmbSky; uniform vec3 uAmbGround; uniform vec3 uFogColor;
+uniform float uFogNear; uniform float uFogFar; uniform vec3 uCamPos;
+uniform float uTime; uniform int uMode; uniform float uNight; uniform float uEmisBoost;
+out vec4 outColor;
+void main() {
+  if (uMode == 1) { // waterfall
+    float flow = sin(vUV.y * 46.0 - uTime * 7.0 + vUV.x * 9.0) * 0.5 + 0.5;
+    float flow2 = sin(vUV.y * 23.0 - uTime * 4.2 + vUV.x * 5.0) * 0.5 + 0.5;
+    float a = (0.30 + 0.32 * flow + 0.18 * flow2) * smoothstep(0.0, 0.25, vUV.y) * (1.0 - smoothstep(0.55, 1.0, vUV.y));
+    float foam = smoothstep(0.38, 0.0, vUV.y) * (0.55 + 0.45 * sin(vUV.x * 34.0 - uTime * 11.0));
+    a = min(a + foam * 0.30, 0.95);
+    vec3 col = mix(vec3(0.75, 0.92, 1.0), vec3(1.0, 1.0, 1.0), flow);
+    col = mix(col, vec3(1.0), foam * 0.85);
+    float d = length(vWorld - uCamPos);
+    col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, d));
+    outColor = vec4(col, a);
+    return;
+  }
+  if (uMode == 2) { // soft cloud billboard; vCol encodes [warmth, shadow, 1]
+    vec2 p = vUV - 0.5;
+    float r = length(p * vec2(1.0, 1.6));
+    float a = smoothstep(0.5, 0.12, r) * 0.88;
+    vec3 cool = vec3(0.58, 0.66, 0.82);
+    vec3 warm = mix(vec3(1.0), uSunColor * 1.15, 0.7);
+    vec3 col = mix(cool, warm, clamp(vCol.x, 0.0, 1.0));
+    col *= 1.0 - 0.38 * clamp(vCol.y, 0.0, 1.0);
+    col = mix(col, vec3(1.0), 0.18);
+    float d = length(vWorld - uCamPos);
+    col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, d) * 0.7);
+    outColor = vec4(col, a);
+    return;
+  }
+  vec3 n = normalize(vNorm);
+  float diff = max(dot(n, uSunDir), 0.0);
+  vec3 amb = mix(uAmbGround, uAmbSky, n.y * 0.5 + 0.5);
+  vec3 col = vCol * (amb + uSunColor * diff * uSunI) * (0.35 + 0.65 * vAO);
+  col += vCol * vEmis * uEmisBoost;
+  float d = length(vWorld - uCamPos);
+  col = mix(col, uFogColor, smoothstep(uFogNear, uFogFar, d));
+  outColor = vec4(col, 1.0);
+}`;
+const SKY_VERT = `#version 300 es
+layout(location=0) in vec3 aPos;
+out vec3 vDir;
+void main() { vDir = aPos; gl_Position = vec4(aPos.xy, 0.9999, 1.0); }`;
+const SKY_FRAG = `#version 300 es
+precision highp float;
+in vec3 vDir;
+uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSkyTop; uniform vec3 uHorizon;
+uniform float uNight; uniform float uTime;
+float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+out vec4 outColor;
+void main() {
+  vec3 d = normalize(vDir);
+  float h = clamp(d.y, -1.0, 1.0);
+  vec3 col = mix(uHorizon, uSkyTop, pow(max(h, 0.0), 0.55));
+  col = mix(col, uHorizon * 0.88, smoothstep(0.0, -0.35, h));
+  float s = max(dot(d, uSunDir), 0.0);
+  col += uSunColor * (pow(s, 220.0) * 1.6 + pow(s, 10.0) * 0.28);
+  if (uNight > 0.25) {
+    vec3 cell = floor(d * 160.0);
+    float star = step(0.9975, hash(cell));
+    float tw = 0.6 + 0.4 * sin(uTime * 2.0 + hash(cell + 1.0) * 20.0);
+    col += vec3(star * tw * uNight * smoothstep(0.02, 0.2, d.y));
+  }
+  // blue-hour aurora curtains + occasional shooting stars, far behind the silhouettes
+  float aur = smoothstep(0.1, 0.35, uNight);
+  if (aur > 0.0 && d.y > 0.04) {
+    float ang = atan(d.x, d.z);
+    float band = sin(ang * 3.0 + uTime * 0.12 + d.y * 6.0) * 0.5 + 0.5;
+    float curtain = smoothstep(0.35, 0.75, band) * smoothstep(0.04, 0.32, d.y) * (1.0 - smoothstep(0.45, 0.85, d.y));
+    float rays = 0.6 + 0.4 * sin(ang * 24.0 + uTime * 0.3);
+    col += vec3(0.2, 0.95, 0.85) * curtain * rays * aur * 0.32;
+    float seed = floor(uTime * 0.22);
+    if (hash(vec3(seed, 1.0, 0.0)) > 0.45) {
+      float ph = fract(uTime * 0.22);
+      vec3 a = normalize(vec3(hash(vec3(seed, 2.0, 0.0)) - 0.5, 0.55, hash(vec3(seed, 3.0, 0.0)) - 0.5));
+      vec3 b = normalize(a + vec3(0.35, -0.12, 0.2));
+      vec3 c = mix(a, b, ph);
+      float dist = length(cross(d - c, normalize(b - a)));
+      col += vec3(1.0, 0.98, 0.9) * smoothstep(0.012, 0.0, dist) * (1.0 - ph) * step(ph, 0.9) * aur * 1.2;
+    }
+  }
+  outColor = vec4(col, 1.0);
+}`;
+function makeProgram(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  return p;
+}
+const prog = makeProgram(VERT, FRAG);
+const skyProg = makeProgram(SKY_VERT, SKY_FRAG);
+const U = {};
+for (const n of ['uVP','uModel','uSunDir','uSunColor','uSunI','uAmbSky','uAmbGround','uFogColor','uFogNear','uFogFar','uCamPos','uTime','uMode','uNight','uEmisBoost'])
+  U[n] = gl.getUniformLocation(prog, n);
+const SU = {};
+for (const n of ['uSunDir','uSunColor','uSkyTop','uHorizon','uNight','uTime'])
+  SU[n] = gl.getUniformLocation(skyProg, n);
+
+// ---------- matrix helpers (column-major) ----------
+const M4 = {
+  ident() { return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]; },
+  mul(a, b) { // a * b
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      o[c*4+r] = a[0*4+r]*b[c*4+0] + a[1*4+r]*b[c*4+1] + a[2*4+r]*b[c*4+2] + a[3*4+r]*b[c*4+3];
+    }
+    return o;
+  },
+  persp(fov, aspect, near, far) {
+    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+  },
+  lookAt(e, c, up) {
+    let zx = e[0]-c[0], zy = e[1]-c[1], zz = e[2]-c[2];
+    let l = Math.hypot(zx, zy, zz); zx/=l; zy/=l; zz/=l;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    l = Math.hypot(xx, xy, xz); xx/=l; xy/=l; xz/=l;
+    const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return [xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
+      -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1];
+  },
+  trans(x, y, z) { return [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]; },
+  rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; },
+  rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; },
+  rotZ(a) { const c = Math.cos(a), s = Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; }
+};
+
+// ---------- mesh builder ----------
+class Mesh {
+  constructor() { this.pos=[]; this.col=[]; this.nrm=[]; this.ao=[]; this.emis=[]; this.uv=[]; this.idx=[]; }
+  quad(a, b, c, d, color, normal, ao, emis, uv) {
+    const base = this.pos.length / 3;
+    const q = uv || [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const pts = [a, b, c, d];
+    for (let i = 0; i < 4; i++) {
+      const p = pts[i];
+      this.pos.push(p[0], p[1], p[2]);
+      this.col.push(color[0], color[1], color[2]);
+      this.nrm.push(normal[0], normal[1], normal[2]);
+      this.ao.push(ao === undefined ? 1 : ao);
+      this.emis.push(emis || 0);
+      this.uv.push(q[i][0], q[i][1]);
+    }
+    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    return this;
+  }
+  box(cx, cy, cz, sx, sy, sz, color, opt) {
+    opt = opt || {};
+    const yaw = opt.yaw || 0, cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const hx = sx/2, hy = sy/2, hz = sz/2;
+    const corner = (lx, ly, lz) => [cx + lx*cos + lz*sin, cy + ly, cz - lx*sin + lz*cos];
+    const faces = [
+      { n:[0,1,0],  c:[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]], f:1.10 },
+      { n:[0,-1,0], c:[[-1,-1,1],[-1,-1,-1],[1,-1,-1],[1,-1,1]], f:0.5 },
+      { n:[1,0,0],  c:[[1,1,-1],[1,1,1],[1,-1,1],[1,-1,-1]], f:0.92 },
+      { n:[-1,0,0], c:[[-1,1,1],[-1,1,-1],[-1,-1,-1],[-1,-1,1]], f:0.82 },
+      { n:[0,0,1],  c:[[-1,1,1],[-1,-1,1],[1,-1,1],[1,1,1]], f:0.97 },
+      { n:[0,0,-1], c:[[1,1,-1],[1,-1,-1],[-1,-1,-1],[-1,1,-1]], f:0.88 }
+    ];
+    for (const fc of faces) {
+      const n = [fc.n[0]*cos + fc.n[2]*sin, fc.n[1], -fc.n[0]*sin + fc.n[2]*cos];
+      const pts = fc.c.map(([lx, ly, lz]) => corner(lx*hx, ly*hy, lz*hz));
+      const col = opt.topColor && fc.n[1] === 1 ? opt.topColor : shade(color, fc.f);
+      this.quad(pts[0], pts[1], pts[2], pts[3], col, n, opt.ao === undefined ? 1 : opt.ao, opt.emis || 0);
+    }
+    return this;
+  }
+  pyramid(cx, cy, cz, r, h, color, steps) {
+    steps = steps || 4;
+    for (let i = 0; i < steps; i++) {
+      const t = i / steps, s = r * (1 - t * 0.88);
+      this.box(cx, cy + h * (t + 0.5 / steps), cz, s * 2, h / steps + 0.15, s * 2, shade(color, 1 - t * 0.12));
+    }
+    this.box(cx, cy + h + 0.4, cz, 0.9, 0.9, 0.9, shade(color, 0.8));
+    return this;
+  }
+  spire(cx, cy, cz, r, h, color) {
+    const steps = Math.max(3, Math.round(h / 2.2));
+    for (let i = 0; i < steps; i++) {
+      const t = i / steps, s = Math.max(0.35, r * (1 - t * 0.92));
+      this.box(cx, cy + h * (t + 0.5 / steps), cz, s * 2, h / steps + 0.2, s * 2, shade(color, 1 - t * 0.1));
+    }
+    return this;
+  }
+  upload() {
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const mk = (data, size, loc) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      return b;
+    };
+    mk(this.pos, 3, 0); mk(this.col, 3, 1); mk(this.nrm, 3, 2); mk(this.ao, 1, 3); mk(this.emis, 1, 4); mk(this.uv, 2, 5);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(this.idx), gl.STATIC_DRAW);
+    this.vao = vao; this.count = this.idx.length;
+    return this;
+  }
+  draw(vp, model) {
+    gl.bindVertexArray(this.vao);
+    gl.uniformMatrix4fv(U.uVP, false, vp);
+    gl.uniformMatrix4fv(U.uModel, false, model || M4.ident());
+    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+  }
+}
+function dynamicMesh() {
+  const m = new Mesh();
+  m.uploadDynamic = function () {
+    if (!this.vao) { this.vao = gl.createVertexArray(); }
+    gl.bindVertexArray(this.vao);
+    const mk = (data, size, loc) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      return b;
+    };
+    mk(this.pos, 3, 0); mk(this.col, 3, 1); mk(this.nrm, 3, 2); mk(this.ao, 1, 3); mk(this.emis, 1, 4); mk(this.uv, 2, 5);
+    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(this.idx), gl.DYNAMIC_DRAW);
+    this.count = this.idx.length;
+  };
+  return m;
+}
+
+// ---------- palette ----------
+const C = {
+  ivory: hex('#f7ebc9'), ivoryDark: hex('#e2cfa0'), stone: hex('#9a958c'), stoneDark: hex('#6f6a63'),
+  roofBlue: hex('#2450c0'), roofBlueDark: hex('#1a3f9e'), roofRed: hex('#a8442f'), roofTeal: hex('#2e7d7a'),
+  roofGold: hex('#c99a3a'), wood: hex('#7a5230'), woodDark: hex('#54381f'), grass: hex('#5da843'),
+  grassDry: hex('#b5b84e'), dirt: hex('#7d5c3d'), rock: hex('#8d857c'), rockDark: hex('#5d564e'),
+  snow: hex('#f4f8ff'), sand: hex('#dcc48f'), gold: hex('#e8b84a'), crystal: hex('#4fe0d0'),
+  crystalPurple: hex('#b07fe8'), window: hex('#ffd76a'), water: hex('#3fa8d8'), leaf: hex('#3f8f3a'),
+  leafLight: hex('#5aa84a'), trunk: hex('#6b4a2c'), red: hex('#c23b3b'), white: hex('#f2f0e8'),
+  slate: hex('#4a5568'), path: hex('#b8a888')
+};
+
+// ---------- shared builders ----------
+const flags = [];      // {x,y,z,yaw,len,color,phase}
+const windmills = [];  // {x,y,z,yaw}
+function addFlag(x, y, z, yaw, color) { flags.push({ x, y, z, yaw, len: 5.5, color, phase: rng() * 6.28 }); }
+function addTree(m, x, y, z, s) {
+  s = s || 1;
+  m.box(x, y + 2.2 * s, z, 1.1 * s, 4.4 * s, 1.1 * s, C.trunk);
+  m.box(x, y + 5.6 * s, z, 4.6 * s, 2.6 * s, 4.6 * s, jitter(C.leaf, 0.12));
+  m.box(x, y + 7.6 * s, z, 3.2 * s, 2.2 * s, 3.2 * s, jitter(C.leafLight, 0.12));
+  if (rng() < 0.5) m.box(x + 0.8 * s, y + 9.2 * s, z - 0.6 * s, 1.8 * s, 1.6 * s, 1.8 * s, jitter(C.leaf, 0.1));
+}
+function addAutumnTree(m, x, y, z, s, col) {
+  s = s || 1;
+  m.box(x, y + 2.2 * s, z, 1.1 * s, 4.4 * s, 1.1 * s, C.trunk);
+  m.box(x, y + 5.6 * s, z, 4.6 * s, 2.6 * s, 4.6 * s, jitter(col, 0.1));
+  m.box(x, y + 7.6 * s, z, 3.2 * s, 2.2 * s, 3.2 * s, jitter(col, 0.12));
+}
+function addHouse(m, x, y, z, w, d, h, roofColor, yaw) {
+  m.box(x, y + h / 2, z, w, h, d, jitter(C.ivory, 0.08), { yaw });
+  m.pyramid(x, y + h, z, Math.max(w, d) * 0.62, 3.4, roofColor, 3);
+  m.box(x + w * 0.28, y + h + 2.2, z, 1.1, 2.4, 1.1, C.stoneDark);
+  m.box(x, y + 1.4, z + d / 2 + 0.12, 1.5, 2.8, 0.3, C.woodDark);
+  m.box(x - w * 0.28, y + 2.6, z + d / 2 + 0.12, 1.1, 1.3, 0.3, C.window, { emis: 1 });
+  m.box(x + w * 0.28, y + 2.6, z + d / 2 + 0.12, 1.1, 1.3, 0.3, C.window, { emis: 1 });
+  m.box(x - w / 2 - 0.12, y + 2.6, z, 0.3, 1.3, 1.1, C.window, { emis: 1 });
+}
+function addWindows(m, cx, cy, cz, w, d, floors, face) {
+  for (let f = 0; f < floors; f++) {
+    const y = cy + 3 + f * 4.2;
+    for (let i = -1; i <= 1; i++) {
+      if (face === 'z') m.box(cx + i * (w / 3.2), y, cz + d / 2 + 0.14, 1.2, 1.8, 0.3, C.window, { emis: 1 });
+      else m.box(cx + w / 2 + 0.14, y, cz + i * (d / 3.2), 0.3, 1.8, 1.2, C.window, { emis: 1 });
+    }
+  }
+}
+function battlements(m, x1, z1, x2, z2, y, h) {
+  const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), n = Math.max(2, Math.floor(len / 2.4));
+  for (let i = 0; i <= n; i++) {
+    if (i % 2 === 0) m.box(x1 + dx * i / n, y + h + 0.5, z1 + dz * i / n, 1.1, 1.1, 1.1, C.ivoryDark);
+  }
+}
+function wallRun(m, x1, z1, x2, z2, y, h, t, color) {
+  const len = Math.hypot(x2 - x1, z2 - z1);
+  const yaw = Math.atan2(-(z2 - z1), x2 - x1);
+  m.box((x1 + x2) / 2, y + h / 2, (z1 + z2) / 2, len, h, t, color || C.ivory, { yaw });
+  battlements(m, x1, z1, x2, z2, y, h);
+}
+function tower(m, x, y, z, r, h, roofKind) {
+  m.box(x, y + h / 2, z, r * 2, h, r * 2, jitter(C.ivory, 0.05));
+  m.box(x, y + h + 0.6, z, r * 2 + 1.2, 1.2, r * 2 + 1.2, C.ivoryDark);
+  battlements(m, x - r - 0.6, z - r - 0.6, x + r + 0.6, z - r - 0.6, y + h + 1.2, 0);
+  battlements(m, x - r - 0.6, z + r + 0.6, x + r + 0.6, z + r + 0.6, y + h + 1.2, 0);
+  addWindows(m, x, y, z, r * 2, r * 2, Math.max(2, Math.floor(h / 6)), 'z');
+  addWindows(m, x, y, z, r * 2, r * 2, Math.max(2, Math.floor(h / 6)), 'x');
+  if (roofKind === 'spire') { m.spire(x, y + h + 1.2, z, r * 0.9, h * 0.55, C.roofBlue); m.box(x, y + h + 1.2 + h * 0.55 + 0.5, z, 0.7, 1.4, 0.7, C.gold); }
+  else if (roofKind === 'cone') m.pyramid(x, y + h + 1.2, z, r * 1.05, 5.5, C.roofBlue, 4);
+  else m.pyramid(x, y + h + 1.2, z, r * 1.1, 4.2, C.roofBlueDark, 3);
+  return y + h;
+}
+
+// ---------- main island: voxel mesh ----------
+const VS = 2, TOP_Y = 26; // top surface world y of plateau
+function buildMainIsland() {
+  const R = 46, H = 30;
+  const vox = new Map();
+  const key = (x, y, z) => x + ',' + y + ',' + z;
+  const heightAt = (x, z) => {
+    const d = Math.hypot(x, z);
+    let h;
+    if (d < 17) h = 27;                       // castle plateau
+    else if (d < 27) h = 24 - (d - 17) * 0.18; // terrace 1
+    else if (d < 38) h = 20 - (d - 27) * 0.22; // terrace 2
+    else h = 16 - (d - 38) * 0.35;             // outer rim
+    h += (fbm(x * 0.09 + 3, z * 0.09 + 7) - 0.5) * 4;
+    h = Math.round(h / 2) * 2;                 // chunky steps
+    return clamp(h, 6, 28);
+  };
+  for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) {
+    const d = Math.hypot(x, z);
+    if (d > R) continue;
+    const top = heightAt(x, z);
+    for (let y = 0; y <= top; y++) {
+      const depth = top - y;
+      // torn underside: radius shrinks with depth, with noise overhangs
+      const prof = 12 + (R - 12) * Math.pow(Math.max(0, y / (top + 6)), 0.75);
+      const wob = (fbm(x * 0.14, z * 0.14 + y * 0.3) - 0.5) * 7;
+      if (d > prof + wob && y < top - 1) continue;
+      if (y < top - 1 && fbm(x * 0.3 + 9, z * 0.3 + y * 0.5) > 0.78 && d > 14) continue; // caves
+      let type;
+      if (y === top) type = 'grass';
+      else if (depth <= 2) type = 'dirt';
+      else if (y > 8) type = 'stone';
+      else type = 'rock';
+      vox.set(key(x, y, z), type);
+    }
+  }
+  // hanging roots below overhangs
+  for (let x = -R; x <= R; x++) for (let z = -R; z <= R; z++) {
+    const top = heightAt(x, z);
+    if (Math.hypot(x, z) > R - 4) continue;
+    if (rng() < 0.06 && top > 10) {
+      const len = 2 + Math.floor(rng() * 3);
+      for (let i = 1; i <= len; i++) if (!vox.has(key(x, top - i, z))) vox.set(key(x, top - i, z), 'root');
+    }
+  }
+  const occ = (x, y, z) => vox.has(key(x, y, z));
+  const m = new Mesh();
+  const typeColor = {
+    grass: () => jitter(C.grass, 0.1), dirt: () => jitter(C.dirt, 0.1),
+    stone: () => jitter(C.stone, 0.08), rock: () => jitter(C.rockDark, 0.1),
+    root: () => C.trunk
+  };
+  const dirs = [
+    { d: [1, 0, 0], n: [1, 0, 0], c: [[1, 1, 0], [1, 1, 1], [1, 0, 1], [1, 0, 0]], f: 0.92 },
+    { d: [-1, 0, 0], n: [-1, 0, 0], c: [[0, 1, 1], [0, 1, 0], [0, 0, 0], [0, 0, 1]], f: 0.82 },
+    { d: [0, 1, 0], n: [0, 1, 0], c: [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], f: 1.12 },
+    { d: [0, -1, 0], n: [0, -1, 0], c: [[0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]], f: 0.5 },
+    { d: [0, 0, 1], n: [0, 0, 1], c: [[0, 1, 1], [0, 0, 1], [1, 0, 1], [1, 1, 1]], f: 0.97 },
+    { d: [0, 0, -1], n: [0, 0, -1], c: [[1, 1, 0], [1, 0, 0], [0, 0, 0], [0, 1, 0]], f: 0.88 }
+  ];
+  for (const [k, type] of vox) {
+    const [x, y, z] = k.split(',').map(Number);
+    const wx = x * VS, wy = y * VS - 30, wz = z * VS;
+    for (const dir of dirs) {
+      if (occ(x + dir.d[0], y + dir.d[1], z + dir.d[2])) continue;
+      // ambient occlusion from edge/corner neighbours
+      const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+      const main = axes.findIndex(a => a[0] === dir.d[0] && a[1] === dir.d[1] && a[2] === dir.d[2]);
+      const others = axes.filter((_, i) => i !== main);
+      let ao = 1;
+      for (const o of others) if (occ(x + dir.d[0] + o[0], y + dir.d[1] + o[1], z + dir.d[2] + o[2])) ao -= 0.16;
+      if (occ(x + dir.d[0] + others[0][0] + others[1][0], y + dir.d[1] + others[0][1] + others[1][1], z + dir.d[2] + others[0][2] + others[1][2])) ao -= 0.12;
+      ao = clamp(ao, 0.45, 1);
+      let col = shade(typeColor[type](), dir.f);
+      // mineral seams on cliff sides
+      if ((dir.d[0] !== 0 || dir.d[2] !== 0) && type !== 'grass' && hash2(x * 3.1 + y, z * 2.7 - y) > 0.965) {
+        col = hash2(x, z + y) > 0.5 ? C.gold : C.crystal;
+      }
+      const pts = dir.c.map(([lx, ly, lz]) => [wx + lx * VS, wy + ly * VS, wz + lz * VS]);
+      m.quad(pts[0], pts[1], pts[2], pts[3], col, dir.n, ao);
+    }
+  }
+  return m.upload();
+}
+
+// ---------- castle + town ----------
+function buildCastle() {
+  const m = new Mesh(), y = TOP_Y;
+  // terraces / plaza
+  m.box(0, y - 0.4, 0, 40, 0.8, 40, C.path);
+  m.box(0, y - 0.4, 34, 34, 0.8, 22, C.path);
+  // central keep
+  m.box(0, y + 9, -8, 15, 18, 15, C.ivory);
+  m.box(0, y + 18.6, -8, 17, 1.2, 17, C.ivoryDark);
+  m.pyramid(0, y + 19.2, -8, 9.5, 8, C.roofBlue, 4);
+  m.spire(0, y + 27.2, -8, 2.2, 9, C.roofBlue);
+  m.box(0, y + 36.6, -8, 0.8, 1.6, 0.8, C.gold);
+  addWindows(m, 0, y, -8, 15, 15, 4, 'z');
+  addWindows(m, 0, y, -8, 15, 15, 4, 'x');
+  m.box(0, y + 2.2, -8 + 7.6, 3.4, 4.4, 0.4, C.woodDark);
+  // towers (varied heights / roofs)
+  tower(m, -17, y, -12, 4.2, 24, 'spire'); addFlag(-17, y + 24 + 14.5, -12, 0.4, C.red);
+  tower(m, 17, y, -12, 4.0, 20, 'cone'); addFlag(17, y + 20 + 6.8, -12, 1.2, C.gold);
+  tower(m, -17, y, 8, 3.6, 16, 'pyramid');
+  tower(m, 17, y, 8, 3.8, 18, 'spire'); addFlag(17, y + 18 + 11, 8, 2.4, C.roofBlue);
+  tower(m, -9, y, -20, 3.2, 13, 'cone');
+  tower(m, 9, y, -20, 3.2, 15, 'pyramid');
+  // curtain walls + battlements
+  wallRun(m, -17, -16, 17, -16, y, 6, 1.6);
+  wallRun(m, -17, -16, -17, 8, y, 6, 1.6);
+  wallRun(m, 17, -16, 17, 8, y, 6, 1.6);
+  wallRun(m, -17, 8, 17, 8, y, 5, 1.6);
+  // gatehouse (south, facing town)
+  m.box(-4.5, y + 4, 12, 3.4, 8, 3.4, C.ivory);
+  m.box(4.5, y + 4, 12, 3.4, 8, 3.4, C.ivory);
+  m.box(0, y + 8.6, 12, 12.4, 1.4, 3.6, C.ivoryDark);
+  m.pyramid(0, y + 9.3, 12, 6.4, 4.5, C.roofBlue, 3);
+  m.box(0, y + 2.6, 12.2, 5.6, 5.2, 0.4, C.woodDark);
+  m.box(0, y + 5.4, 12.3, 5.6, 0.5, 0.3, C.stoneDark);
+  m.box(-2.6, y + 6.4, 12.3, 1.1, 1.4, 0.3, C.window, { emis: 1 });
+  m.box(2.6, y + 6.4, 12.3, 1.1, 1.4, 0.3, C.window, { emis: 1 });
+  // courtyard fountain
+  m.box(0, y + 0.7, 2, 7, 1.4, 7, C.stone);
+  m.box(0, y + 1.5, 2, 5.4, 0.5, 5.4, C.water, { emis: 0.35 });
+  m.box(0, y + 2.6, 2, 1.2, 2.4, 1.2, C.ivoryDark);
+  m.box(0, y + 4.2, 2, 3.2, 0.6, 3.2, C.roofBlue);
+  // stairs up to keep terrace
+  for (let i = 0; i < 6; i++) m.box(-6 + i * 0.4, y + 0.5 + i * 0.55, 16 - i * 1.6, 7, 1, 1.8, C.stone);
+  // banners on keep
+  m.box(-5.5, y + 12, -8 + 7.7, 1.4, 4.4, 0.25, C.red);
+  m.box(5.5, y + 12, -8 + 7.7, 1.4, 4.4, 0.25, C.red);
+  // trees on plateau edges
+  addTree(m, -24, y - 2, -6, 1.1); addTree(m, 24, y - 2, -4, 1.0); addTree(m, -22, y - 2, 14, 0.9);
+  return m.upload();
+}
+function buildTown() {
+  const m = new Mesh();
+  const roofs = [C.roofRed, C.roofTeal, C.roofBlue, C.roofGold, hex('#8a5a2e')];
+  const spots = [];
+  for (let gx = -3; gx <= 3; gx++) for (let gz = 0; gz <= 3; gz++) {
+    if (gx === 0 && gz <= 1) continue; // main street
+    const x = gx * 9 + (rng() - 0.5) * 3, z = 30 + gz * 8 + (rng() - 0.5) * 3;
+    const y = z < 38 ? TOP_Y - 2 : TOP_Y - 5;
+    spots.push([x, y, z]);
+  }
+  spots.forEach(([x, y, z], i) => {
+    addHouse(m, x, y, z, 6 + rng() * 2.5, 6 + rng() * 2, 5 + rng() * 2.5, roofs[i % roofs.length], (rng() - 0.5) * 0.3);
+    if (rng() < 0.4) addTree(m, x + 5, y, z + 3, 0.9);
+  });
+  // market stalls + lamps along the street
+  for (let i = 0; i < 4; i++) {
+    const x = -12 + i * 8, z = 34 + (i % 2) * 4;
+    m.box(x, TOP_Y - 3.4, z, 4.4, 2.2, 3.2, C.wood);
+    m.pyramid(x, TOP_Y - 2.3, z, 2.8, 1.6, i % 2 ? C.red : C.gold, 2);
+    m.box(x, TOP_Y - 2.6, z + 1.8, 0.5, 1.6, 0.5, C.woodDark);
+    m.box(x, TOP_Y - 1.6, z + 1.8, 1.1, 1.1, 1.1, C.window, { emis: 1 });
+  }
+  for (let i = 0; i < 5; i++) {
+    const x = -16 + i * 8, z = 40;
+    m.box(x, TOP_Y - 4.2, z, 0.4, 4.4, 0.4, C.stoneDark);
+    m.box(x, TOP_Y - 1.8, z, 1.2, 1.2, 1.2, C.window, { emis: 1 });
+  }
+  return m.upload();
+}
+
+// ---------- viaduct + landing island ----------
+function buildViaduct() {
+  const m = new Mesh();
+  const P0 = [26, TOP_Y, 4], P1 = [52, TOP_Y - 5, -4], P2 = [78, TOP_Y - 7, -10], P3 = [96, TOP_Y - 8, -14];
+  const catmull = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return [0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+            0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+            0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3)];
+  };
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    const seg = Math.min(2, Math.floor(t * 3));
+    const lt = t * 3 - seg;
+    pts.push(catmull([P0, P1, P2, P3][Math.max(0, seg - 1)], [P0, P1, P2, P3][seg], [P0, P1, P2, P3][seg + 1], [P0, P1, P2, P3][Math.min(3, seg + 2)], lt));
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const yaw = Math.atan2(-(b[2] - a[2]), b[1] * 0 + (b[0] - a[0]));
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, mz = (a[2] + b[2]) / 2;
+    const len = Math.hypot(b[0] - a[0], b[2] - a[2]) + 1.2;
+    m.box(mx, my, mz, len, 1.1, 6.4, C.wood, { yaw });
+    m.box(mx, my + 0.9, mz, len, 0.5, 0.4, C.stoneDark, { yaw });
+    // arch pillars every 3rd segment
+    if (i % 3 === 0) {
+      const h = 13;
+      m.box(mx - 2.2, my - h / 2, mz, 1.6, h, 1.6, C.stone);
+      m.box(mx + 2.2, my - h / 2, mz, 1.6, h, 1.6, C.stone);
+      m.box(mx, my - h + 1.2, mz, 6.4, 1.4, 1.6, C.stoneDark);
+      m.box(mx, my - 1.2, mz, 6.4, 1.2, 1.6, C.stoneDark);
+    }
+  }
+  // landing island
+  const lx = 104, ly = TOP_Y - 8, lz = -16;
+  for (let i = 0; i < 7; i++) {
+    const s = 16 - i * 1.9;
+    m.box(lx, ly - i * 2.6, lz, s * 2, 2.8, s * 2, i === 0 ? C.grass : i < 3 ? C.dirt : i < 5 ? C.stone : C.rockDark);
+  }
+  tower(m, lx, ly + 1.4, lz, 3.4, 11, 'cone');
+  addFlag(lx, ly + 1.4 + 11 + 6.2, lz, 0.8, C.gold);
+  addHouse(m, lx - 9, ly + 1.4, lz + 6, 6, 5, 5, C.roofRed, 0.2);
+  addTree(m, lx + 8, ly + 1.4, lz - 6, 1.0);
+  addAutumnTree(m, lx - 12, ly + 1.4, lz - 7, 1.1, hex('#d84a2e'));
+  addAutumnTree(m, lx + 11, ly + 1.4, lz + 7, 1.0, hex('#e8b84a'));
+  addAutumnTree(m, lx - 4, ly + 1.4, lz + 11, 0.9, hex('#e07a2e'));
+  addAutumnTree(m, 24, TOP_Y - 4, -8, 1.1, hex('#d84a2e'));
+  addAutumnTree(m, 26, TOP_Y - 4, 12, 1.0, hex('#e8b84a'));
+  return m.upload();
+}
+
+// ---------- waterfall ----------
+function buildWaterfall() {
+  const m = new Mesh();
+  // wide main cascade plus two split side streams
+  const streams = [
+    { top: [-88, 2, -8], bot: [-97, -32, -13], w: 9.5 },
+    { top: [-93, 1, -5], bot: [-102, -30, -8], w: 4.4 },
+    { top: [-83, 1, -11], bot: [-92, -30, -17], w: 4.4 }
+  ];
+  for (const s of streams) {
+    const segs = 5;
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs, t1 = (i + 1) / segs;
+      const x0 = lerp(s.top[0], s.bot[0], t0), y0 = lerp(s.top[1], s.bot[1], t0), z0 = lerp(s.top[2], s.bot[2], t0);
+      const x1 = lerp(s.top[0], s.bot[0], t1), y1 = lerp(s.top[1], s.bot[1], t1), z1 = lerp(s.top[2], s.bot[2], t1);
+      const w = s.w * (1 - t0 * 0.35);
+      m.quad([x0 + w, y0, z0], [x0 - w, y0, z0], [x1 - w, y1, z1], [x1 + w, y1, z1],
+        [0.85, 0.95, 1], [0, 0, 1], 1, 0, [[1, 1 - t0], [0, 1 - t0], [0, 1 - t1], [1, 1 - t1]]);
+    }
+  }
+  return m.upload();
+}
+
+// ---------- distant islands ----------
+const islandMeshes = []; // {mesh, cx, cy, cz, r}
+let OBS_POS = [300, 40, -260], ALPINE_POS = [-320, 90, -180], HARBOR_POS = [260, -20, 240];
+function islandBase(m, cx, topY, cz, r, layers) {
+  for (let i = 0; i < layers; i++) {
+    const t = i / layers;
+    const s = r * (1 - t * 0.72) * (1 + (fbm(cx * 0.05 + i, cz * 0.05) - 0.5) * 0.12);
+    const col = i === 0 ? C.grass : i < 2 ? C.dirt : i < layers - 3 ? C.stone : C.rockDark;
+    m.box(cx + (rng() - 0.5) * 1.5, topY - i * 2.7, cz + (rng() - 0.5) * 1.5, s * 2, 2.9, s * 2, jitter(col, 0.07));
+  }
+  return topY + 1.4;
+}
+function fir(m, x, y, z, s) {
+  s = s || 1;
+  m.box(x, y + 1.6 * s, z, 0.9 * s, 3.2 * s, 0.9 * s, C.trunk);
+  m.box(x, y + 4.2 * s, z, 4.4 * s, 2.4 * s, 4.4 * s, hex('#2e6b34'));
+  m.box(x, y + 6.2 * s, z, 3.2 * s, 2.2 * s, 3.2 * s, hex('#357a3c'));
+  m.box(x, y + 8.0 * s, z, 2.0 * s, 1.8 * s, 2.0 * s, C.snow);
+}
+function chalet(m, x, y, z, yaw) {
+  m.box(x, y + 2.2, z, 6.4, 4.4, 5.4, C.wood, { yaw });
+  m.pyramid(x, y + 4.4, z, 4.6, 3.6, hex('#8e2f2a'), 3);
+  m.box(x, y + 8.0, z, 3.4, 1.0, 3.4, C.snow);
+  m.box(x, y + 1.4, z + 2.8, 1.4, 2.6, 0.3, C.woodDark);
+  m.box(x - 1.8, y + 2.8, z + 2.8, 1.1, 1.3, 0.3, C.window, { emis: 1 });
+  m.box(x + 1.8, y + 2.8, z + 2.8, 1.1, 1.3, 0.3, C.window, { emis: 1 });
+}
+function dome(m, x, y, z, r, h, col) {
+  m.box(x, y + h / 2, z, r * 2, h, r * 2, C.ivory);
+  for (let i = 0; i < 4; i++) {
+    const s = r * (1 - i * 0.22);
+    m.box(x, y + h + 1.6 + i * 1.7, z, s * 2, 1.9, s * 2, shade(col, 1 - i * 0.08));
+  }
+  m.box(x, y + h + 8.6, z, 0.7, 1.8, 0.7, C.gold);
+  m.box(x, y + 2.6, z + r + 0.14, 1.3, 1.8, 0.3, C.window, { emis: 1 });
+  m.box(x - r - 0.14, y + 2.6, z, 0.3, 1.8, 1.3, C.window, { emis: 1 });
+}
+function buildAlpineCitadel(cx, topY, cz) {
+  const m = new Mesh();
+  const y = islandBase(m, cx, topY, cz, 27, 11);
+  // irregular snow crags around the citadel
+  const crags = [[-24, -14, 20], [22, -18, 16], [-20, 18, 14], [24, 16, 18], [0, -26, 12]];
+  for (const [ox, oz, h] of crags) {
+    m.pyramid(cx + ox, y, cz + oz, 6.5, h, C.rock, 5);
+    m.pyramid(cx + ox, y + h * 0.72, cz + oz, 2.6, h * 0.32, C.snow, 3);
+  }
+  // stepped curtain walls: three square rings rising inward
+  const rings = [[21, 4.5, 1.8], [15, 7.5, 1.8], [9.5, 10.5, 1.6]];
+  for (const [rr, hh, t] of rings) {
+    m.box(cx, y + hh / 2, cz - rr, rr * 2 + t, hh, t, C.stone);
+    m.box(cx, y + hh / 2, cz + rr, rr * 2 + t, hh, t, C.stone);
+    m.box(cx - rr, y + hh / 2, cz, t, hh, rr * 2, C.stone);
+    m.box(cx + rr, y + hh / 2, cz, t, hh, rr * 2, C.stone);
+    battlements(m, cx - rr, cz - rr, cx + rr, cz - rr, y, hh);
+    battlements(m, cx - rr, cz + rr, cx + rr, cz + rr, y, hh);
+  }
+  // corner towers in deep red with brass spires
+  for (const [ox, oz] of [[-21, -21], [21, -21], [-21, 21], [21, 21]]) {
+    m.box(cx + ox, y + 7, cz + oz, 5.4, 14, 5.4, C.ivory);
+    m.pyramid(cx + ox, y + 14, cz + oz, 4.2, 5.5, hex('#8e2f2a'), 4);
+    m.spire(cx + ox, y + 19.5, cz + oz, 1.1, 5, C.gold);
+  }
+  // central keep + beacon
+  m.box(cx, y + 8, cz, 12, 16, 12, C.ivory);
+  m.box(cx, y + 16.6, cz, 13.4, 1.2, 13.4, C.ivoryDark);
+  m.pyramid(cx, y + 17.2, cz, 8.4, 7, hex('#8e2f2a'), 4);
+  m.box(cx, y + 24.6, cz, 2.2, 2.2, 2.2, C.window, { emis: 1.4 });
+  m.spire(cx, y + 24.2, cz, 1.3, 6, C.gold);
+  addFlag(cx, y + 30.6, cz, 0.6, hex('#8e2f2a'));
+  addWindows(m, cx, y, cz, 12, 12, 3, 'z');
+  addWindows(m, cx, y, cz, 12, 12, 3, 'x');
+  // sheltered chalets + firs
+  chalet(m, cx - 12, y, cz + 12, 0.3); chalet(m, cx + 12, y, cz + 12, -0.3);
+  chalet(m, cx - 12, y, cz - 12, 0.2); chalet(m, cx + 13, y, cz - 11, -0.2);
+  for (let i = 0; i < 8; i++) fir(m, cx - 26 + rng() * 52, y, cz - 26 + rng() * 52, 0.9 + rng() * 0.4);
+  // twisting approach: winding stone path from the south edge to the gate
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    m.box(cx + Math.sin(t * 4.2) * 5, y + 0.3, cz + 30 - t * 16, 3.4, 0.6, 3.4, C.path);
+  }
+  // neighboring watchtower on its own rock, joined by a sagging rope bridge
+  const wx = cx + 42, wz = cz + 20, wy = topY - 8;
+  for (let i = 0; i < 5; i++) m.box(wx, wy - i * 2.6, wz, (11 - i * 2) * 2, 2.8, (11 - i * 2) * 2, i === 0 ? C.rock : C.rockDark);
+  m.box(wx, wy + 6, wz, 4.6, 12, 4.6, C.ivory);
+  m.pyramid(wx, wy + 12, wz, 3.6, 4.5, hex('#8e2f2a'), 3);
+  m.box(wx, wy + 16.5, wz, 1.2, 1.6, 1.2, C.window, { emis: 1.2 });
+  const bx0 = cx + 21, bz0 = cz + 21, by0 = y + 4.5;
+  for (let i = 0; i <= 8; i++) {
+    const t = i / 8;
+    const px = lerp(bx0, wx, t), pz = lerp(bz0, wz, t);
+    const py = lerp(by0, wy + 12, t) - Math.sin(t * Math.PI) * 3.2;
+    m.box(px, py, pz, 2.6, 0.4, 2.6, C.wood, { yaw: Math.atan2(-(wz - bz0), wx - bx0) });
+    if (i % 2 === 0) { m.box(px, py + 1.2, pz, 0.35, 2.4, 0.35, C.woodDark); }
+  }
+  islandMeshes.push({ mesh: m.upload(), cx, cy: topY, cz, r: 62 });
+  return m;
+}
+function buildGreenPort(cx, topY, cz) {
+  const m = new Mesh();
+  const y = islandBase(m, cx, topY, cz, 25, 10);
+  // copper-domed civic buildings
+  dome(m, cx, y, cz, 6.5, 9, hex('#b87333'));
+  dome(m, cx - 15, y, cz + 6, 4.6, 7, hex('#c97f3f'));
+  dome(m, cx + 15, y, cz + 6, 4.6, 7, hex('#b87333'));
+  dome(m, cx, y, cz - 14, 5.2, 8, hex('#c97f3f'));
+  addHouse(m, cx - 12, y, cz - 8, 6, 5, 5, hex('#7fae4e'), 0.2);
+  addHouse(m, cx + 12, y, cz - 8, 6, 5, 5, hex('#7fae4e'), -0.2);
+  for (let i = 0; i < 6; i++) addTree(m, cx - 20 + rng() * 40, y, cz - 18 + rng() * 8, 1.0);
+  // long boarding piers with posts and lanterns
+  const piers = [[cx + 26, cz + 8, 0.15], [cx + 26, cz - 10, -0.15], [cx - 26, cz + 2, Math.PI]];
+  for (const [px, pz, yaw] of piers) {
+    m.box(px, y + 0.6, pz, 26, 1.1, 4.6, C.wood, { yaw });
+    for (let i = 0; i < 5; i++) {
+      const ox = Math.cos(yaw) * (i * 6 - 12), oz = -Math.sin(yaw) * (i * 6 - 12);
+      m.box(px + ox, y - 1.6, pz + oz, 1, 3.4, 1, C.woodDark);
+      m.box(px + ox, y + 2.2, pz + oz, 1.1, 1.1, 1.1, C.window, { emis: 1 });
+    }
+  }
+  // cranes at the pier heads
+  for (const [px, pz] of [[cx + 38, cz + 8], [cx - 38, cz + 2]]) {
+    m.box(px, y + 6, pz, 1.6, 12, 1.6, C.woodDark);
+    m.box(px + 5, y + 11.6, pz, 11, 1.2, 1.2, C.woodDark);
+    m.box(px - 3, y + 11.6, pz, 3, 2.4, 3, C.stoneDark);
+    m.box(px + 9, y + 8, pz, 0.3, 7, 0.3, C.stoneDark);
+    m.box(px + 9, y + 4.4, pz, 2.2, 2.2, 2.2, C.roofRed);
+  }
+  // bright market awnings
+  const awn = [C.red, C.white, C.gold];
+  for (let i = 0; i < 6; i++) {
+    const x = cx - 18 + i * 7.2, z = cz - 16;
+    m.box(x, y + 1.6, z, 4.6, 3.2, 3.4, C.wood);
+    for (let s = 0; s < 3; s++) m.box(x - 1.6 + s * 1.6, y + 3.6, z + 1.2, 1.6, 0.4, 4.2, awn[s]);
+    m.box(x, y + 1.2, z + 1.8, 1.2, 1.2, 1.2, C.window, { emis: 1 });
+  }
+  // docked airship, moored at the east pier
+  const ax = cx + 34, ay = y + 9, az = cz + 8;
+  for (let i = -5; i <= 5; i++) {
+    const t = i / 6, s = Math.sqrt(Math.max(0.05, 1 - t * t));
+    m.box(ax, ay + 4.5, az + i * 2.1, 13 * s, 9 * s, 3.4, hex('#f2e3c0'));
+  }
+  m.box(ax, ay + 0.6, az, 4.6, 2.6, 20, C.roofTeal);
+  m.box(ax, ay + 2.6, az - 11, 0.5, 5.5, 3.4, C.roofRed);
+  m.box(ax, ay + 0.6, az, 1.2, 1.2, 1.2, C.window, { emis: 1 });
+  m.box(ax, ay - 1.5, az, 0.4, 3, 0.4, C.woodDark);
+  islandMeshes.push({ mesh: m.upload(), cx, cy: topY, cz, r: 62 });
+  return m;
+}
+function buildDistantIsland(cx, topY, cz, type) {
+  if (type === 'castle') return buildAlpineCitadel(cx, topY, cz);
+  if (type === 'harbor') return buildGreenPort(cx, topY, cz);
+  const m = new Mesh();
+  const r = 13 + rng() * 12;
+  const y = islandBase(m, cx, topY, cz, r, 9 + Math.floor(rng() * 4));
+  if (type === 'alpine') {
+    m.pyramid(cx, y, cz, r * 0.9, 26, C.rock, 6);
+    m.pyramid(cx, y + 20, cz, r * 0.32, 8, C.snow, 3);
+    addTree(m, cx - r * 0.6, y, cz + 4, 1.1); addTree(m, cx + r * 0.55, y, cz - 3, 1.0);
+  } else if (type === 'orchard') {
+    for (let gx = -1; gx <= 1; gx++) for (let gz = -1; gz <= 1; gz++)
+      if (rng() < 0.85) addTree(m, cx + gx * 8, y, cz + gz * 8, 1.1);
+    addHouse(m, cx, y, cz, 6, 5, 5, C.roofRed, 0.3);
+  } else if (type === 'mill') {
+    m.box(cx, y + 5, cz, 6, 10, 6, C.ivory);
+    m.pyramid(cx, y + 10, cz, 4.2, 3.4, C.roofTeal, 3);
+    m.box(cx, y + 2, cz + 3.2, 2.2, 3, 0.4, C.woodDark);
+    windmills.push({ x: cx, y: y + 8, z: cz + 3.6, yaw: 0 });
+  } else if (type === 'harbor') {
+    m.box(cx + r + 4, y + 0.5, cz, 14, 1, 4, C.wood);
+    m.box(cx + r + 4, y + 1.6, cz, 14, 0.5, 0.4, C.woodDark);
+    for (let i = 0; i < 4; i++) m.box(cx + r + 1 + i * 4, y - 1.5, cz, 1, 3, 1, C.woodDark);
+    for (let i = 0; i < 4; i++) {
+      const yy = y + 2 + i * 3.4;
+      m.box(cx - 8, yy, cz - 8, 2.6, 3.4, 2.6, i % 2 ? C.white : C.red);
+    }
+    m.box(cx - 8, y + 16, cz - 8, 3.4, 1.2, 3.4, C.stoneDark);
+    m.box(cx - 8, y + 17.2, cz - 8, 1.4, 1.4, 1.4, C.window, { emis: 1 });
+    m.box(cx + 6, y + 1, cz + 6, 5, 2, 2.4, C.wood, { yaw: 0.4 });
+    addHouse(m, cx + 4, y, cz - 5, 6, 5, 5, C.roofBlue, -0.2);
+  } else if (type === 'observatory') {
+    m.box(cx, y + 2.5, cz, 10, 5, 10, C.stone);
+    m.box(cx, y + 5.4, cz, 8, 1, 8, C.stoneDark);
+    m.pyramid(cx, y + 5.9, cz, 5.2, 5, C.slate, 3);
+    m.box(cx + 2.2, y + 9.5, cz, 4.4, 1.2, 1.2, C.brass || C.gold, { yaw: 0.5 });
+    m.box(cx - 3, y + 7, cz + 3, 2, 2, 2, C.stoneDark); // broken chunk
+    addTree(m, cx + 9, y, cz + 6, 1.0);
+  } else if (type === 'crystal') {
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2, h = 4 + rng() * 7;
+      m.box(cx + Math.cos(a) * 6, y + h / 2, cz + Math.sin(a) * 6, 1.6, h, 1.6, i % 2 ? C.crystal : C.crystalPurple, { yaw: a, emis: 0.7 });
+    }
+    m.box(cx, y + 1, cz, 3, 2, 3, C.stoneDark);
+  } else if (type === 'village') {
+    for (let i = 0; i < 4; i++) addHouse(m, cx - 9 + i * 6, y, cz + (i % 2 ? 5 : -5), 6, 5, 5, [C.roofRed, C.roofTeal, C.roofGold, C.roofBlue][i], (rng() - 0.5) * 0.4);
+    addTree(m, cx, y, cz, 1.1);
+  } else { // forest
+    for (let i = 0; i < 9; i++) addTree(m, cx + (rng() - 0.5) * r * 1.4, y, cz + (rng() - 0.5) * r * 1.4, 0.9 + rng() * 0.4);
+  }
+  const mesh = m.upload();
+  islandMeshes.push({ mesh, cx, cy: topY, cz, r: r + 18 });
+  return mesh;
+}
+function buildWorld() {
+  const types = ['castle', 'alpine', 'orchard', 'mill', 'harbor', 'observatory', 'crystal', 'village', 'forest'];
+  const placed = [];
+  // hero distant kingdoms at fixed spots (tour / landmarks)
+  buildDistantIsland(300, 55, -260, 'observatory'); OBS_POS = [300, 55, -260];
+  buildDistantIsland(-340, 95, -190, 'alpine'); ALPINE_POS = [-340, 95, -190];
+  buildDistantIsland(280, -10, 260, 'harbor'); HARBOR_POS = [280, -10, 260];
+  buildDistantIsland(-260, 70, 220, 'castle');
+  buildDistantIsland(420, 30, 120, 'castle');
+  buildDistantIsland(-420, -30, -60, 'mill');
+  buildDistantIsland(120, 130, -420, 'alpine');
+  buildDistantIsland(-140, -70, -380, 'crystal');
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2 + rng() * 0.18;
+    const rad = 230 + rng() * 620;
+    const cx = Math.cos(a) * rad, cz = Math.sin(a) * rad;
+    if (placed.some(p => Math.hypot(p[0] - cx, p[1] - cz) < 130)) continue;
+    placed.push([cx, cz]);
+    buildDistantIsland(cx, -60 + rng() * 170, cz, types[i % types.length]);
+  }
+  // underworld: Ember Hollow
+  const um = new Mesh();
+  const bx = -40, by = -128, bz = 60;
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    const cx = bx + Math.cos(a) * 26, cz = bz + Math.sin(a) * 26;
+    for (let l = 0; l < 5; l++) {
+      const s = 11 - l * 2.2;
+      um.box(cx, by - l * 2.6, cz, s * 2, 2.8, s * 2, l === 0 ? C.rock : C.rockDark);
+    }
+    for (let c = 0; c < 3; c++) {
+      const h = 3 + rng() * 5;
+      um.box(cx + (rng() - 0.5) * 8, by + h / 2, cz + (rng() - 0.5) * 8, 1.4, h, 1.4, c % 2 ? C.crystal : C.gold, { yaw: rng(), emis: 0.8 });
+    }
+  }
+  // central bell island + the Sunken Bell
+  for (let l = 0; l < 6; l++) {
+    const s = 13 - l * 2.1;
+    um.box(bx, by - l * 2.6, bz, s * 2, 2.8, s * 2, l === 0 ? C.stone : C.rockDark);
+  }
+  um.box(bx, by + 3, bz, 5, 6, 5, C.gold);
+  um.box(bx, by + 6.5, bz, 6.4, 1.2, 6.4, C.gold);
+  um.box(bx, by + 7.6, bz, 3.4, 1.6, 3.4, C.gold);
+  um.box(bx, by + 2.2, bz, 1.2, 1.2, 1.2, C.woodDark);
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    um.box(bx + Math.cos(a) * 9, by + 2.5, bz + Math.sin(a) * 9, 1.5, 5, 1.5, i % 2 ? C.crystal : C.crystalPurple, { yaw: a, emis: 0.9 });
+  }
+  // hanging rock above with stalactites
+  um.box(bx, by + 26, bz, 16, 3, 16, C.rockDark);
+  for (let i = 0; i < 5; i++) um.spire(bx + (rng() - 0.5) * 10, by + 12, bz + (rng() - 0.5) * 10, 1.4, 8, C.rock);
+  const underMesh = um.upload();
+  islandMeshes.push({ mesh: underMesh, cx: bx, cy: by, cz: bz, r: 60 });
+  // distant spires poking through the lower cloud sea
+  const spireSpots = [[340, -18, 180], [-420, -26, 140], [180, -14, -460], [-260, -22, -420], [520, -30, -220], [-540, -16, -160], [60, -24, 520]];
+  for (const [sx, sy, sz] of spireSpots) {
+    const sm = new Mesh();
+    for (let i = 0; i < 10; i++) {
+      const s = 9 - i * 0.8;
+      sm.box(sx, sy - 62 + i * 7, sz, s * 2, 7.4, s * 2, i > 7 ? C.snow : i > 4 ? C.stone : C.rockDark);
+    }
+    sm.box(sx, sy + 4, sz, 3.4, 6, 3.4, C.ivory);
+    sm.pyramid(sx, sy + 7, sz, 2.6, 4.5, C.roofBlue, 3);
+    islandMeshes.push({ mesh: sm.upload(), cx: sx, cy: sy, cz: sz, r: 34 });
+  }
+  // tiny craggy islets in the middle distance, for skyline scale
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2 + rng() * 0.3, rad = 340 + rng() * 360;
+    const ix = Math.cos(a) * rad, iz = Math.sin(a) * rad, iy = -45 + rng() * 30;
+    const im = new Mesh();
+    islandBase(im, ix, iy, iz, 4 + rng() * 3.5, 4);
+    if (rng() < 0.5) im.pyramid(ix, iy + 1.4, iz, 3, 6 + rng() * 4, C.rock, 3);
+    else addTree(im, ix, iy + 1.4, iz, 0.8);
+    islandMeshes.push({ mesh: im.upload(), cx: ix, cy: iy, cz: iz, r: 14 });
+  }
+  return { bell: [bx, by + 4, bz] };
+}
+
+// Hanging gardens on the west underside: luminous vines, pendant
+// crystal flowers and a glowing cave mouth, seen from below.
+function buildGarden() {
+  const m = new Mesh();
+  const vineCols = [hex('#4fe0a0'), hex('#7fe8c8'), hex('#a8e86a')];
+  const flowerCols = [hex('#ff9ad8'), hex('#6ae8ff'), hex('#ffd76a'), hex('#c9a8ff')];
+  for (let i = 0; i < 16; i++) {
+    const x = -66 - rng() * 28, z = -18 + rng() * 26, len = 10 + rng() * 12;
+    let y = -12, px = x;
+    for (let seg = 0; seg < 4; seg++) {
+      const h = len / 4;
+      m.box(px, y - h / 2, z, 0.55, h, 0.55, vineCols[i % 3], { emis: 0.55 });
+      y -= h; px += (rng() - 0.5) * 1.6;
+    }
+    // pendant crystal flower at the vine's end
+    const fc = flowerCols[i % 4];
+    m.box(px, y - 0.8, z, 1.5, 1.5, 1.5, fc, { emis: 1.1 });
+    m.box(px + 1.2, y - 0.4, z, 0.9, 0.9, 0.9, fc, { emis: 1.1 });
+    m.box(px - 1.2, y - 0.4, z, 0.9, 0.9, 0.9, fc, { emis: 1.1 });
+  }
+  // glowing leaf clusters clinging to the underside
+  for (let i = 0; i < 12; i++) {
+    m.box(-68 - rng() * 26, -11 - rng() * 4, -16 + rng() * 24, 3.4, 1.2, 3.4, vineCols[i % 3], { emis: 0.5 });
+  }
+  // cave mouth with glowing interior
+  m.box(-80, -16, -6, 2.2, 9, 7, C.rockDark);
+  m.box(-74, -16, -6, 2.2, 9, 7, C.rockDark);
+  m.box(-77, -11.5, -6, 8.4, 2.2, 7, C.rockDark);
+  m.box(-77, -17, -6, 6.4, 5, 5.4, hex('#1a1420'));
+  m.box(-77, -17, -3.4, 1.6, 3.4, 0.6, C.crystal, { emis: 1.2 });
+  m.box(-79, -18, -3.4, 1.2, 2.6, 0.6, C.crystalPurple, { emis: 1.2 });
+  m.box(-75, -18, -3.4, 1.2, 2.6, 0.6, C.gold, { emis: 1.2 });
+  return m.upload();
+}
+const fireflies = [];
+for (let i = 0; i < 26; i++) fireflies.push({ cx: -80, cy: -26, cz: -6, r: 10 + rng() * 16, h: (rng() - 0.5) * 10, speed: 0.25 + rng() * 0.35, phase: rng() * 6.28 });
+
+// ---------- airships ----------
+function buildAirshipMesh(hullCol, balloonCol) {
+  const m = new Mesh();
+  for (let i = -5; i <= 5; i++) {
+    const t = i / 6, s = Math.sqrt(Math.max(0.05, 1 - t * t));
+    m.box(0, 4.5, i * 2.1, 13 * s, 9 * s, 3.4, balloonCol);
+  }
+  m.box(0, 4.5, -11.5, 4, 4, 3, balloonCol);
+  m.box(0, 4.5, 11.5, 4, 4, 3, balloonCol);
+  m.box(0, 0.6, 0, 4.6, 2.6, 20, hullCol);
+  m.box(0, 0.6, 10.5, 3, 2, 3, hullCol);
+  m.box(0, 0.6, -10.5, 3, 2, 3, hullCol);
+  m.box(0, 2.6, -11, 0.5, 5.5, 3.4, C.roofRed);       // tail fin vertical
+  m.box(0, 2.6, -11, 7, 0.5, 3.4, C.roofRed);          // tail fin horizontal
+  m.box(0, 1.6, 6, 0.4, 3.4, 0.4, C.woodDark);         // mast
+  m.box(0, 1.6, -6, 0.4, 3.4, 0.4, C.woodDark);
+  m.box(0, 0.6, 0, 1.2, 1.2, 1.2, C.window, { emis: 1 });
+  m.box(0, 3.2, 0, 1.4, 1.4, 1.4, C.window, { emis: 1 });
+  return m.upload();
+}
+function buildPropMesh() {
+  const m = new Mesh();
+  m.box(0, 0, 0, 0.5, 7, 0.5, C.woodDark);
+  m.box(0, 0, 0, 7, 0.5, 0.5, C.woodDark);
+  return m.upload();
+}
+const ships = [];
+function initShips() {
+  const defs = [
+    { hull: C.wood, bal: hex('#f2e3c0'), r: 150, h: 78, speed: 0.045, phase: 0 },
+    { hull: C.roofTeal, bal: hex('#e8b84a'), r: 260, h: 105, speed: -0.032, phase: 2.1 },
+    { hull: C.roofRed, bal: hex('#f4f0e6'), r: 380, h: 60, speed: 0.026, phase: 4.0 },
+    { hull: C.slate, bal: hex('#c98ad8'), r: 200, h: 130, speed: 0.038, phase: 1.2 },
+    { hull: C.woodDark, bal: hex('#9fd8e8'), r: 480, h: 40, speed: -0.02, phase: 5.2 }
+  ];
+  for (const d of defs) ships.push({ ...d, mesh: buildAirshipMesh(d.hull, d.bal), prop: buildPropMesh(), t: d.phase });
+}
+function shipState(s, time) {
+  const a = s.phase + time * s.speed;
+  const x = Math.cos(a) * s.r, z = Math.sin(a) * s.r;
+  const y = s.h + Math.sin(time * 0.11 + s.phase * 3) * 4;
+  const yaw = -a + (s.speed > 0 ? 0 : Math.PI);
+  return { x, y, z, yaw, pitch: Math.sin(time * 0.11 + s.phase * 3) * 0.03, roll: (s.speed > 0 ? -1 : 1) * 0.12 };
+}
+
+// ---------- clouds ----------
+const clouds = [];
+for (let i = 0; i < 70; i++) {
+  const a = rng() * Math.PI * 2, rad = 60 + rng() * 820;
+  clouds.push({ x: Math.cos(a) * rad, y: -85 + rng() * 220, z: Math.sin(a) * rad, s: 34 + rng() * 60, speed: 1.2 + rng() * 2.2 });
+}
+
+// Lower cloud sea: three drifting layers far below, with gaps and
+// sun-warmed tops over cool shadow pockets. Billboards only — cheap.
+const seaClouds = [];
+for (let layer = 0; layer < 3; layer++) {
+  for (let i = 0; i < 36; i++) {
+    if (rng() < 0.18) continue; // gaps in the sea
+    const a = rng() * Math.PI * 2, rad = 70 + rng() * 760;
+    seaClouds.push({
+      x: Math.cos(a) * rad, y: -102 - layer * 14 + rng() * 4, z: Math.sin(a) * rad,
+      s: 130 + layer * 34 + rng() * 90, speed: (1.3 + layer * 0.8) * (0.8 + rng() * 0.5),
+      warmth: clamp(0.95 - layer * 0.32 + (rng() - 0.5) * 0.25, 0.1, 1),
+      shadow: rng() * 0.85
+    });
+  }
+}
+
+// Sculpted drifting banks: small clusters of overlapping billboards,
+// sun-edged on top, shadowed underneath — breaks up the soft sea.
+const bankClouds = [];
+for (let g = 0; g < 18; g++) {
+  const a = rng() * Math.PI * 2, rad = 120 + rng() * 620;
+  const gx = Math.cos(a) * rad, gz = Math.sin(a) * rad, gy = -96 - rng() * 18;
+  const speed = 1.6 + rng() * 1.4;
+  for (let k = 0; k < 4; k++) {
+    bankClouds.push({
+      x: gx + (rng() - 0.5) * 70, y: gy + (k === 0 ? 6 : -k * 4), z: gz + (rng() - 0.5) * 40,
+      s: 55 + rng() * 45, speed,
+      warmth: k === 0 ? 0.95 : 0.55 - k * 0.12, shadow: k === 0 ? 0.05 : 0.35 + k * 0.18
+    });
+  }
+}
+
+// ---------- daylight ----------
+const DAYLIGHT = [
+  { name: 'Dawn', elev: 11, azim: -62, sun: hex('#ff9a4d'), top: hex('#7fa8e0'), hor: hex('#ffd9a0'), fog: hex('#f2c98d'), sunI: 1.05, ambSky: hex('#9db8d8'), ambGround: hex('#5a5a52'), night: 0.15, emis: 1.5 },
+  { name: 'Morning', elev: 32, azim: -34, sun: hex('#fff0c8'), top: hex('#4a9be0'), hor: hex('#d8ecff'), fog: hex('#cfe6f7'), sunI: 1.25, ambSky: hex('#bcd8f0'), ambGround: hex('#6a6a58'), night: 0, emis: 1.1 },
+  { name: 'Noon', elev: 64, azim: 18, sun: hex('#ffffff'), top: hex('#3a8dde'), hor: hex('#bfe6ff'), fog: hex('#cfeaf8'), sunI: 1.35, ambSky: hex('#cfe4f6'), ambGround: hex('#70705e'), night: 0, emis: 0.9 },
+  { name: 'Dusk', elev: 9, azim: 72, sun: hex('#ff8a4d'), top: hex('#6a7fd0'), hor: hex('#ff9e7a'), fog: hex('#f0b08a'), sunI: 1.0, ambSky: hex('#a89ac8'), ambGround: hex('#7d7466'), night: 0.25, emis: 1.6 },
+  { name: 'Night', elev: -8, azim: 40, sun: hex('#9db8e8'), top: hex('#0b1a3a'), hor: hex('#27406e'), fog: hex('#1c2c4e'), sunI: 0.35, ambSky: hex('#3a4a6e'), ambGround: hex('#3d4252'), night: 1, emis: 2.4 }
+];
+let dayIdx = 1;
+function dayParams(p) {
+  const el = p.elev * Math.PI / 180, az = p.azim * Math.PI / 180;
+  return { sunDir: [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)],
+    sun: p.sun, top: p.top, hor: p.hor, fog: p.fog, sunI: p.sunI, ambSky: p.ambSky, ambGround: p.ambGround, night: p.night, emis: p.emis };
+}
+let curDay = dayParams(DAYLIGHT[1]), tgtDay = dayParams(DAYLIGHT[1]);
+function lerpDay(a, b, t) {
+  const mix3 = (x, y) => [lerp(x[0], y[0], t), lerp(x[1], y[1], t), lerp(x[2], y[2], t)];
+  return { sunDir: mix3(a.sunDir, b.sunDir), sun: mix3(a.sun, b.sun), top: mix3(a.top, b.top), hor: mix3(a.hor, b.hor),
+    fog: mix3(a.fog, b.fog), sunI: lerp(a.sunI, b.sunI, t), ambSky: mix3(a.ambSky, b.ambSky), ambGround: mix3(a.ambGround, b.ambGround),
+    night: lerp(a.night, b.night, t), emis: lerp(a.emis, b.emis, t) };
+}
+
+// ---------- camera / tour / flight ----------
+const TOUR = [
+  { p: [138, 50, 178], l: [0, 40, 0], d: 6 },
+  { p: [70, 62, 110], l: [0, 52, 0], d: 6 },
+  { p: [42, 34, 30], l: [72, 22, -8], d: 5 },
+  { p: [420, 58, 195], l: [420, 30, 120], d: 6 },
+  { p: [-152, 30, 32], l: [-90, -8, -10], d: 5 },
+  { p: [-36, 38, 88], l: [0, 28, 36], d: 6 },
+  { p: [56, 96, -72], l: [0, 55, 0], d: 6 },
+  { p: [-190, 112, -170], l: [300, 55, -260], d: 7 },
+  { p: [280, 22, 150], l: [280, -10, 260], d: 6 },
+  { p: [34, -68, 112], l: [-40, -124, 60], d: 6 },
+  { p: [92, 86, 62], l: [0, 70, 0], d: 6 },
+  { p: [138, 50, 178], l: [0, 40, 0], d: 5 }
+];
+const tourTotal = TOUR.reduce((s, k) => s + k.d, 0);
+function catmull3(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  return [0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3),
+          0.5 * ((2 * p1[2]) + (-p0[2] + p2[2]) * t + (2 * p0[2] - 5 * p1[2] + 4 * p2[2] - p3[2]) * t2 + (-p0[2] + 3 * p1[2] - 3 * p2[2] + p3[2]) * t3)];
+}
+function tourState(t) {
+  let acc = 0, i = 0;
+  while (i < TOUR.length - 1 && t > acc + TOUR[i].d) { acc += TOUR[i].d; i++; }
+  const u = smooth(clamp((t - acc) / TOUR[i].d, 0, 1));
+  const n = TOUR.length;
+  const p = catmull3(TOUR[(i - 1 + n) % n].p, TOUR[i].p, TOUR[(i + 1) % n].p, TOUR[(i + 2) % n].p, u);
+  const l = catmull3(TOUR[(i - 1 + n) % n].l, TOUR[i].l, TOUR[(i + 1) % n].l, TOUR[(i + 2) % n].l, u);
+  return { pos: p, look: l };
+}
+let mode = 'tour', tourT = 0;
+const cam = { pos: [138, 50, 178], yaw: 0, pitch: 0, vel: [0, 0, 0] };
+let fly = null; // {fromPos, fromLook, toPos, toLook, t, dur}
+const keys = new Set();
+const touchKeys = new Set();
+function lookToYawPitch(pos, look) {
+  const d = [look[0] - pos[0], look[1] - pos[1], look[2] - pos[2]];
+  return { yaw: Math.atan2(d[0], d[2]), pitch: Math.atan2(d[1], Math.hypot(d[0], d[2])) };
+}
+function segDist(p, a, b) {
+  const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const t = clamp(((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / (ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2] || 1), 0, 1);
+  return Math.hypot(p[0] - (a[0] + ab[0] * t), p[1] - (a[1] + ab[1] * t), p[2] - (a[2] + ab[2] * t));
+}
+function flyTo(pos, look) {
+  if (course.active) return; // never break a courier run
+  if (rideState.active) dismountDragon();
+  const cur = mode === 'tour' ? tourState(tourT) : { pos: cam.pos.slice() };
+  let fromLook;
+  if (mode === 'tour') fromLook = tourState(tourT).look;
+  else {
+    const f = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+    fromLook = [cam.pos[0] + f[0] * 10, cam.pos[1] + f[1] * 10, cam.pos[2] + f[2] * 10];
+  }
+  // safe route: arc over any island the straight line would clip
+  const spheres = [[0, 26, 0, 95]].concat(islandMeshes.map(im => [im.cx, im.cy, im.cz, im.r]));
+  let clip = false;
+  for (const [sx, sy, sz, sr] of spheres) if (segDist([sx, sy, sz], cur.pos, pos) < sr * 0.95) clip = true;
+  const mid = [(cur.pos[0] + pos[0]) / 2, Math.max(cur.pos[1], pos[1]) + (clip ? 55 : 22), (cur.pos[2] + pos[2]) / 2];
+  fly = { fromPos: cur.pos.slice(), fromLook, toPos: pos.slice(), toLook: look.slice(), ctrl: mid, cloudy: clip, t: 0, dur: clip ? 3.6 : 2.8 };
+  mode = 'fly';
+  document.getElementById('atlas').classList.remove('open');
+}
+const LANDMARKS = [
+  { name: 'Ivory Castle', pos: [62, 66, 92], look: [0, 52, 0] },
+  { name: 'Sky Viaduct', pos: [30, 36, 60], look: [75, 20, -10] },
+  { name: 'Cloudfall Waterfall', pos: [-152, 30, 32], look: [-90, -8, -10] },
+  { name: 'Castle Town', pos: [-34, 38, 88], look: [0, 28, 36] },
+  { name: 'Ruined Observatory', pos: [300, 78, -200], look: [300, 55, -260] },
+  { name: 'Alpine Peak', pos: [-340, 118, -130], look: [-340, 95, -190] },
+  { name: 'Harbor Light', pos: [280, 12, 200], look: [280, -10, 260] },
+  { name: 'Ember Hollow (below)', pos: [-10, -105, 85], look: [-40, -124, 60] },
+  { name: 'Alpine Citadel', pos: [420, 58, 195], look: [420, 30, 120] },
+  { name: 'Green Port', pos: [280, 22, 150], look: [280, -10, 260] }
+];
+
+// ---------- build world ----------
+const mainMesh = buildMainIsland();
+const castleMesh = buildCastle();
+const townMesh = buildTown();
+const viaductMesh = buildViaduct();
+const waterfallMesh = buildWaterfall();
+const world = buildWorld();
+initShips();
+const gardenMesh = buildGarden();
+const sailMesh = (() => {
+  const m = new Mesh();
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2;
+    m.box(Math.cos(a) * 4.4, Math.sin(a) * 4.4, 0, 1.1, 7.6, 0.35, C.white, { yaw: -a });
+  }
+  m.box(0, 0, 0, 1.4, 1.4, 1.4, C.woodDark);
+  return m.upload();
+})();
+
+// ---------- dragon ride ----------
+const EMERALD = hex('#2e9e5b'), EMERALD_D = hex('#1f7a44'), MEMBRANE = hex('#f2a65a');
+function buildDragonBody() {
+  const m = new Mesh();
+  m.box(0, 0, 2.2, 3.6, 2.6, 2.6, EMERALD);
+  m.box(0, 0, 0, 3.2, 2.4, 2.4, EMERALD_D);
+  m.box(0, -0.1, -2.2, 2.8, 2.2, 2.4, EMERALD);
+  m.box(0, -0.2, -4.4, 2.2, 1.9, 2.2, EMERALD_D);
+  m.box(0, 1.4, 4.2, 1.7, 1.7, 2.2, EMERALD);
+  m.box(0, 2.5, 5.6, 1.6, 1.6, 2.0, EMERALD_D);
+  m.box(0, 3.3, 7.2, 2.3, 1.9, 3.0, EMERALD);
+  m.box(0, 3.1, 8.9, 1.4, 1.2, 2.2, EMERALD_D);
+  m.spire(-1.15, 4.2, 6.6, 0.45, 2.6, C.gold);
+  m.spire(1.15, 4.2, 6.6, 0.45, 2.6, C.gold);
+  m.box(-1.2, 3.5, 7.6, 0.3, 0.5, 0.5, C.window, { emis: 1.2 });
+  m.box(1.2, 3.5, 7.6, 0.3, 0.5, 0.5, C.window, { emis: 1.2 });
+  for (const [lx, lz] of [[-1.6, 1.6], [1.6, 1.6], [-1.4, -3], [1.4, -3]])
+    m.box(lx, -1.8, lz, 1.1, 2.2, 1.1, EMERALD_D);
+  for (const z of [2.2, 0, -2.2, -4.4]) m.box(0, 1.5, z, 0.5, 1.1, 0.5, C.gold);
+  m.box(0, 1.9, -1, 2.6, 0.7, 3.2, C.woodDark); // saddle
+  m.box(0, 3.1, -1, 1.6, 1.8, 1.6, hex('#3a6ea8')); // rider torso
+  m.box(0, 4.5, -1, 1.1, 1.1, 1.1, hex('#e8c39a')); // rider head
+  return m.upload();
+}
+function buildDragonWing(sign) {
+  const m = new Mesh();
+  const x = v => v * sign;
+  // scalloped, tapered membrane: 4 finger segments, trailing edge notched between fingers
+  const lead = [[0, 0], [3.2, 0.7], [6.4, 1.4], [9.6, 2.1], [13, 2.8]];
+  const trail = [[0, -3.4], [3.2, -2.7], [6.4, -2.3], [9.6, -1.9], [13, -0.6]];
+  for (let i = 0; i < 4; i++) {
+    m.quad([x(lead[i][0]), 0, lead[i][1]], [x(lead[i + 1][0]), 0, lead[i + 1][1]],
+      [x(trail[i + 1][0]), 0, trail[i + 1][1]], [x(trail[i][0]), 0, trail[i][1]],
+      shade(MEMBRANE, 1 - i * 0.05), [0, 1, 0], 1, 0);
+    // contrasting finger bone along the leading edge
+    const mx = (lead[i][0] + lead[i + 1][0]) / 2, mz = (lead[i][1] + lead[i + 1][1]) / 2;
+    m.box(x(mx), 0.15, mz, 3.4, 0.45, 0.45, hex('#e8dcc0'), { yaw: -0.22 * sign });
+    // diagonal finger bone to the trailing notch
+    m.box(x((lead[i][0] + trail[i][0]) / 2), 0.1, (lead[i][1] + trail[i][1]) / 2, 2.2, 0.35, 0.35, hex('#d8c8a8'), { yaw: 0.5 * sign });
+  }
+  m.box(x(13), 0, 2.8, 0.8, 0.8, 0.8, C.gold);
+  return m.upload();
+}
+function buildDragonFin() {
+  const m = new Mesh();
+  m.quad([0, 0, 0], [0, 3.4, 0], [0, 1.4, -3.2], [0, 0, -3.2], shade(MEMBRANE, 0.95), [1, 0, 0], 1, 0);
+  m.box(0, 0, -1.6, 4.6, 0.4, 2.6, shade(MEMBRANE, 0.9));
+  m.box(0, 3.4, 0, 0.6, 0.6, 0.6, C.gold);
+  return m.upload();
+}
+function buildDragonTailSeg() {
+  const m = new Mesh();
+  m.box(0, 0, 0, 1.7, 1.7, 2.6, EMERALD);
+  m.box(0, 1.1, 0, 0.45, 1.0, 0.45, C.gold);
+  return m.upload();
+}
+const dragonBody = buildDragonBody();
+const dragonWingR = buildDragonWing(1);
+const dragonWingL = buildDragonWing(-1);
+const dragonTailSeg = buildDragonTailSeg();
+const dragonFin = buildDragonFin();
+const rideState = { active: false, pos: [90, 70, 130], yaw: -2.53, pitch: -0.05, roll: 0, speed: 45, flap: 0, wakes: [], lastWake: 0 };
+function mountDragon() {
+  endCourier();
+  rideState.active = true; rideState.pos = [90, 70, 130]; rideState.yaw = Math.atan2(-90, -130);
+  rideState.pitch = -0.05; rideState.roll = 0; rideState.speed = 45; rideState.wakes = [];
+  mode = 'ride'; fly = null;
+  document.getElementById('rideHint').style.display = 'block';
+  document.getElementById('btnRide').textContent = 'Dismount';
+}
+function dismountDragon() {
+  endCourier();
+  rideState.active = false;
+  mode = 'free'; fly = null;
+  cam.pos = [rideState.pos[0], rideState.pos[1] + 4, rideState.pos[2]];
+  cam.yaw = rideState.yaw; cam.pitch = rideState.pitch;
+  document.getElementById('rideHint').style.display = 'none';
+  document.getElementById('btnRide').textContent = 'Ride';
+}
+document.getElementById('btnRide').addEventListener('click', () => rideState.active ? dismountDragon() : mountDragon());
+
+// ---------- dragon courier run ----------
+function buildHoopMesh(col) {
+  const m = new Mesh();
+  for (let k = 0; k < 12; k++) {
+    const a = k / 12 * Math.PI * 2, a2 = (k + 1) / 12 * Math.PI * 2;
+    const mx = Math.cos((a + a2) / 2) * 9, my = Math.sin((a + a2) / 2) * 9;
+    m.box(mx, my, 0, 3.4, 3.4, 1.6, col, { yaw: -a, emis: 1.25 });
+  }
+  m.box(0, 0, 0, 1.2, 1.2, 1.2, col, { emis: 1.25 });
+  return m.upload();
+}
+const hoopGold = buildHoopMesh(C.gold);
+const hoopGreen = buildHoopMesh(hex('#4fe08a'));
+const COURSE_PTS = [[55, 62, 95], [20, 55, 55], [60, 45, 10], [95, 35, -10], [-20, 60, -40], [-60, 55, 20]];
+const course = { active: false, done: false, idx: 0, start: 0, fx: [], hoops: [] };
+function courseReset() {
+  course.hoops = COURSE_PTS.map((p, i) => {
+    const next = COURSE_PTS[Math.min(i + 1, COURSE_PTS.length - 1)];
+    const d = [next[0] - p[0], next[1] - p[1], next[2] - p[2]];
+    const l = Math.hypot(d[0], d[1], d[2]) || 1;
+    return { pos: p, normal: [d[0] / l, d[1] / l, d[2] / l], passed: false, pop: 0 };
+  });
+}
+courseReset();
+function startCourier() {
+  mountDragon();
+  courseReset();
+  course.active = true; course.done = false; course.idx = 0; course.start = time; course.fx = [];
+  const h = course.hoops[0];
+  rideState.yaw = Math.atan2(h.pos[0] - rideState.pos[0], h.pos[2] - rideState.pos[2]);
+  rideState.pitch = clamp(Math.atan2(h.pos[1] - rideState.pos[1], Math.hypot(h.pos[0] - rideState.pos[0], h.pos[2] - rideState.pos[2])), -0.7, 0.5);
+  document.getElementById('courierHud').style.display = 'block';
+}
+function endCourier() {
+  course.active = false; course.done = false; course.fx = [];
+  document.getElementById('courierHud').style.display = 'none';
+}
+function burstFx(pos, colors, n, speed) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, e = (Math.random() - 0.5) * 2;
+    course.fx.push({ x: pos[0], y: pos[1], z: pos[2], vx: Math.cos(a) * speed * (0.4 + Math.random() * 0.6), vy: e * speed * 0.7 + 4, vz: Math.sin(a) * speed * (0.4 + Math.random() * 0.6), life: 1.6 + Math.random() * 0.8, max: 2.2, col: colors[i % colors.length], s: 1.1 + Math.random() * 0.9 });
+  }
+}
+const STREAMER_COLS = [hex('#ffd76a'), hex('#ff6a8a'), hex('#4fe0d0'), hex('#7fa8ff'), hex('#b07fe8'), hex('#8ae86a')];
+document.getElementById('btnCourier').addEventListener('click', startCourier);
+
+// ---------- dynamic meshes ----------
+const dynOpaque = dynamicMesh();   // flags + birds
+const dynTrans = dynamicMesh();    // clouds
+const birds = [];
+for (let f = 0; f < 5; f++) {
+  const centers = [[0, 60, 0], [60, 40, -20], [-80, 45, 40], [120, 80, 80], [-120, 70, -80]];
+  for (let i = 0; i < 5; i++) birds.push({ c: centers[f], r: 16 + rng() * 14, h: 8 + rng() * 10, speed: 0.25 + rng() * 0.2, phase: rng() * 6.28, size: 1.6 + rng() * 0.8 });
+}
+function rebuildDynamic(time, camPos, camFwd) {
+  // flags
+  dynOpaque.pos.length = dynOpaque.col.length = dynOpaque.nrm.length = dynOpaque.ao.length = dynOpaque.emis.length = dynOpaque.uv.length = dynOpaque.idx.length = 0;
+  for (const fl of flags) {
+    const dx = Math.cos(fl.yaw), dz = -Math.sin(fl.yaw);
+    const seg = 4;
+    for (let i = 0; i < seg; i++) {
+      const t0 = i / seg, t1 = (i + 1) / seg;
+      const w0 = Math.sin(time * 6 + fl.phase + t0 * 5) * 0.35 * t0;
+      const w1 = Math.sin(time * 6 + fl.phase + t1 * 5) * 0.35 * t1;
+      const p = (t, w) => [fl.x + dx * fl.len * t, fl.y - 0.4 * t + w, fl.z + dz * fl.len * t];
+      const a = p(t0, w0), b = p(t1, w1);
+      const top = [a[0], a[1] + 1.1, a[2]], top2 = [b[0], b[1] + 1.1, b[2]];
+      dynOpaque.quad(a, b, top2, top, fl.color, [0, 0, 1], 1, 0);
+    }
+  }
+  // birds: two flapping wings + body
+  for (const b of birds) {
+    const a = time * b.speed + b.phase;
+    const x = b.c[0] + Math.cos(a) * b.r, z = b.c[2] + Math.sin(a) * b.r, y = b.c[1] + b.h + Math.sin(time * 0.7 + b.phase) * 2;
+    const flap = Math.sin(time * 9 + b.phase) * 0.9;
+    const dir = [-Math.sin(a), 0, Math.cos(a)];
+    const side = [dir[2], 0, -dir[0]];
+    const s = b.size;
+    const body = [[x, y, z], [x + dir[0] * s, y, z + dir[2] * s], [x - dir[0] * s * 0.6, y, z - dir[2] * s * 0.6]];
+    const wingL = [[x, y, z], [x + side[0] * s * 1.6, y + flap * s, z + side[2] * s * 1.6], [x - dir[0] * s * 0.5, y, z - dir[2] * s * 0.5]];
+    const wingR = [[x, y, z], [x - side[0] * s * 1.6, y + flap * s, z - side[2] * s * 1.6], [x - dir[0] * s * 0.5, y, z - dir[2] * s * 0.5]];
+    const col = hex('#2e3a4a');
+    for (const tri of [body, wingL, wingR]) dynOpaque.quad(tri[0], tri[1], tri[2], tri[1], col, [0, 1, 0], 1, 0);
+  }
+  // fireflies drifting around the hanging gardens
+  for (const f of fireflies) {
+    const a = time * f.speed + f.phase;
+    const x = f.cx + Math.cos(a) * f.r, z = f.cz + Math.sin(a) * f.r * 0.7;
+    const y = f.cy + f.h + Math.sin(time * 1.3 + f.phase * 2) * 2.2;
+    const tw = 0.6 + 0.4 * Math.sin(time * 3.1 + f.phase * 4);
+    dynOpaque.quad([x - 0.5, y - 0.5, z], [x + 0.5, y - 0.5, z], [x + 0.5, y + 0.5, z], [x - 0.5, y + 0.5, z],
+      [1.0, 0.85 * tw, 0.35 * tw], [0, 0, 1], 1, 1.4);
+  }
+  // courier celebration streamers
+  for (const f of course.fx) {
+    const a = f.life / f.max;
+    dynOpaque.quad([f.x - f.s * a, f.y - f.s * a, f.z], [f.x + f.s * a, f.y - f.s * a, f.z], [f.x + f.s * a, f.y + f.s * a, f.z], [f.x - f.s * a, f.y + f.s * a, f.z], f.col, [0, 0, 1], 1, 1.3);
+  }
+  dynOpaque.uploadDynamic();
+  // clouds (billboards) + lower cloud sea + waterfall spray
+  dynTrans.pos.length = dynTrans.col.length = dynTrans.nrm.length = dynTrans.ao.length = dynTrans.emis.length = dynTrans.uv.length = dynTrans.idx.length = 0;
+  const right = [camFwd[2], 0, -camFwd[0]];
+  const rl = Math.hypot(right[0], right[2]) || 1; right[0] /= rl; right[2] /= rl;
+  const up = [right[1] * camFwd[2] - right[2] * camFwd[1], right[2] * camFwd[0] - right[0] * camFwd[2], right[0] * camFwd[1] - right[1] * camFwd[0]];
+  const billboard = (c, hw, hh, col) => {
+    const corner = (sx, sy) => [c[0] + right[0] * sx * hw + up[0] * sy * hh, c[1] + right[1] * sx * hw + up[1] * sy * hh, c[2] + right[2] * sx * hw + up[2] * sy * hh];
+    dynTrans.quad(corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1), col, [0, 0, 1], 1, 0, [[0, 0], [1, 0], [1, 1], [0, 1]]);
+  };
+  for (let i = 0; i < adaptive.clouds; i++) {
+    const c = clouds[i];
+    if (Math.hypot(c.x - camPos[0], c.y - camPos[1], c.z - camPos[2]) > 1000) continue;
+    billboard([c.x, c.y, c.z], c.s / 2, c.s * 0.32, [0.35, 0.1, 1]);
+  }
+  for (const c of seaClouds) {
+    if (Math.hypot(c.x - camPos[0], c.y - camPos[1], c.z - camPos[2]) > 1300) continue;
+    billboard([c.x, c.y, c.z], c.s / 2, c.s * 0.22, [c.warmth, c.shadow, 1]);
+  }
+  for (const c of bankClouds) {
+    if (Math.hypot(c.x - camPos[0], c.y - camPos[1], c.z - camPos[2]) > 1300) continue;
+    billboard([c.x, c.y, c.z], c.s / 2, c.s * 0.3, [c.warmth, c.shadow, 1]);
+  }
+  // boost wakes trailing the dragon
+  for (const w of rideState.wakes) {
+    const age = 0.7 - w.life;
+    billboard([w.x, w.y, w.z], 3 + age * 12, 2 + age * 7, [0.95, 0.1, 1]);
+  }
+  // spray puffs dissolving at the foot of Cloudfall
+  for (let i = 0; i < 12; i++) {
+    const ph = (time * 0.35 + i / 12) % 1;
+    const x = -97 + Math.cos(i * 2.4) * (4 + ph * 14), z = -13 + Math.sin(i * 2.4) * (4 + ph * 12);
+    billboard([x, -30 + ph * 6, z], 5 + ph * 9, 3 + ph * 5, [0.9, 0.05, 1]);
+  }
+  dynTrans.uploadDynamic();
+}
+
+// ---------- input ----------
+let dragging = false, lastX = 0, lastY = 0, hintTimer = null;
+function dimHint() { document.getElementById('hint').classList.add('dim'); }
+setTimeout(dimHint, 8000);
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); dimHint(); });
+canvas.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+  if (mode === 'ride') { rideState.yaw += dx * 0.0032; rideState.pitch = clamp(rideState.pitch - dy * 0.0032, -0.7, 0.5); return; }
+  if (mode !== 'free') { mode = 'free'; fly = null; }
+  cam.yaw += dx * 0.0032; cam.pitch = clamp(cam.pitch - dy * 0.0032, -1.45, 1.45);
+});
+canvas.addEventListener('pointerup', () => dragging = false);
+canvas.addEventListener('pointercancel', () => dragging = false);
+if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
+document.querySelectorAll('#touch button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); touchKeys.add(k); if (mode !== 'free' && mode !== 'ride') { mode = 'free'; fly = null; } });
+  b.addEventListener('pointerup', () => touchKeys.delete(k));
+  b.addEventListener('pointerleave', () => touchKeys.delete(k));
+});
+window.addEventListener('keydown', e => {
+  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  keys.add(e.code);
+  if (e.code === 'KeyG') { rideState.active ? dismountDragon() : mountDragon(); }
+  if (e.code === 'KeyC') { startCourier(); }
+  if (e.code === 'KeyR') { if (rideState.active) dismountDragon(); mode = 'tour'; fly = null; }
+  if (e.code === 'KeyH') document.body.classList.toggle('ui-hidden');
+  if (e.code === 'KeyT') cycleDaylight();
+  if (e.code === 'KeyL' || e.code === 'KeyM') toggleAtlas();
+  if (e.code === 'Escape') toggleAtlas(false);
+  if (/^Digit[0-9]$/.test(e.code)) { const lm = LANDMARKS[e.code === 'Digit0' ? 9 : Number(e.code.slice(5)) - 1]; if (lm) flyTo(lm.pos, lm.look); }
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyE', 'KeyQ'].includes(e.code) && mode !== 'free' && mode !== 'ride') { mode = 'free'; fly = null; }
+});
+window.addEventListener('keyup', e => keys.delete(e.code));
+function cycleDaylight() {
+  dayIdx = (dayIdx + 1) % DAYLIGHT.length;
+  tgtDay = dayParams(DAYLIGHT[dayIdx]);
+  document.getElementById('btnDay').textContent = 'Daylight: ' + DAYLIGHT[dayIdx].name;
+}
+document.getElementById('btnTour').addEventListener('click', () => { mode = 'tour'; fly = null; });
+document.getElementById('btnDay').addEventListener('click', cycleDaylight);
+document.getElementById('btnHide').addEventListener('click', () => document.body.classList.add('ui-hidden'));
+document.getElementById('btnAtlas').addEventListener('click', toggleAtlas);
+function toggleAtlas(force) {
+  const el = document.getElementById('atlas');
+  const open = force !== undefined ? force : !el.classList.contains('open');
+  el.classList.toggle('open', open);
+  if (open) refreshAtlasList();
+}
+function refreshAtlasList() {
+  const list = document.getElementById('atlasList');
+  list.innerHTML = '';
+  LANDMARKS.forEach((lm, i) => {
+    const b = document.createElement('button');
+    const key = i === 9 ? '0' : String(i + 1);
+    if (i === 7 && !discovered) {
+      b.innerHTML = '<span class="key">?</span> Hidden Cavern &mdash; undiscovered';
+      b.disabled = true;
+    } else {
+      b.innerHTML = '<span class="key">' + key + '</span> ' + lm.name;
+      b.addEventListener('click', () => { toggleAtlas(false); flyTo(lm.pos, lm.look); });
+    }
+    list.appendChild(b);
+  });
+}
+// illustrated chart from the real island layout (world x,z -> 320px chart)
+(function buildAtlas() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 320 320');
+  const px = x => 160 + x * 0.26, py = z => 160 + z * 0.26;
+  const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  svg.appendChild(el('rect', { x: 0, y: 0, width: 320, height: 320, fill: '#dcebf5' }));
+  for (let g = 40; g < 320; g += 40) {
+    svg.appendChild(el('line', { x1: g, y1: 0, x2: g, y2: 320, stroke: '#b9cddc', 'stroke-width': 1 }));
+    svg.appendChild(el('line', { x1: 0, y1: g, x2: 320, y2: g, stroke: '#b9cddc', 'stroke-width': 1 }));
+  }
+  svg.appendChild(el('ellipse', { cx: 160, cy: 300, rx: 150, ry: 22, fill: '#ffffff', opacity: 0.55 }));
+  for (const im of islandMeshes) {
+    svg.appendChild(el('ellipse', { cx: px(im.cx), cy: py(im.cz), rx: Math.max(4, im.r * 0.26), ry: Math.max(3, im.r * 0.2), fill: '#b8a888', stroke: '#8a7a5e', 'stroke-width': 1 }));
+  }
+  svg.appendChild(el('ellipse', { cx: 160, cy: 160, rx: 24, ry: 18, fill: '#7fae5a', stroke: '#4a7a34', 'stroke-width': 1.5 }));
+  const label = (x, z, text, fill) => {
+    const t = el('text', { x: px(x), y: py(z) - 8, 'text-anchor': 'middle', 'font-size': 10, fill: fill || '#2a2118', 'font-family': 'Georgia, serif' });
+    t.textContent = text; svg.appendChild(t);
+  };
+  label(0, 0, 'Ivory Castle', '#2a5a1a');
+  label(420, 120, 'Alpine Citadel', '#8e2f2a');
+  label(280, 260, 'Green Port', '#1a6a4a');
+  label(300, -260, 'Observatory', '#5a4a8a');
+  label(-340, -190, 'Alpine Peak', '#3a5a8a');
+  // compass rose
+  svg.appendChild(el('circle', { cx: 288, cy: 32, r: 20, fill: '#f7ecd2', stroke: '#8a6d3b', 'stroke-width': 1.5 }));
+  const needle = el('polygon', { points: '288,16 293,32 283,32', fill: '#c23b3b' });
+  svg.appendChild(needle);
+  svg.appendChild(el('polygon', { points: '288,48 283,32 293,32', fill: '#8a6d3b' }));
+  for (const [dx, dy, ch] of [[0, -27, 'N'], [0, 55, 'S'], [27, 4, 'E'], [-27, 4, 'W']]) {
+    const t = el('text', { x: 288 + dx, y: 32 + dy, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 'bold', fill: '#2a2118' });
+    t.textContent = ch; svg.appendChild(t);
+  }
+  const heading = el('line', { id: 'atlasHeading', x1: 160, y1: 160, x2: 160, y2: 148, stroke: '#c23b3b', 'stroke-width': 2 });
+  svg.appendChild(heading);
+  const player = el('circle', { id: 'atlasPlayer', cx: 160, cy: 160, r: 5, fill: '#c23b3b', stroke: '#ffffff', 'stroke-width': 2 });
+  svg.appendChild(player);
+  document.getElementById('atlasMap').appendChild(svg);
+})();
+
+// ---------- resize / adaptive quality ----------
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+const adaptive = { clouds: 70, fpsEMA: 60, lowFrames: 0 };
+function resize() {
+  const w = Math.floor(innerWidth * dpr), h = Math.floor(innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, canvas.width, canvas.height);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- main loop ----------
+let lastT = performance.now(), time = 0, discovered = false, frames = 0;
+window.__sky = { frames: 0, islands: islandMeshes.length, mode: 'tour', discovered: false, fps: 0 };
+function forwardFromYawPitch(yaw, pitch) {
+  return [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; time += dt; frames++;
+  adaptive.fpsEMA = adaptive.fpsEMA * 0.95 + (1 / Math.max(dt, 1e-4)) * 0.05;
+  if (adaptive.fpsEMA < 26 && dpr > 1) { adaptive.lowFrames++; if (adaptive.lowFrames > 90) { dpr = Math.max(1, dpr - 0.25); adaptive.clouds = 42; adaptive.lowFrames = 0; resize(); } }
+  else adaptive.lowFrames = 0;
+  // daylight easing
+  curDay = lerpDay(curDay, tgtDay, Math.min(1, dt * 1.4));
+  if (mode !== 'fly') document.getElementById('cloudFade').style.opacity = '0';
+  // camera
+  let camFwd;
+  if (mode === 'tour') {
+    tourT = (tourT + dt) % tourTotal;
+    const st = tourState(tourT);
+    cam.pos = st.pos;
+    const yp = lookToYawPitch(st.pos, st.look);
+    cam.yaw = yp.yaw; cam.pitch = yp.pitch;
+    camFwd = forwardFromYawPitch(cam.yaw, cam.pitch);
+  } else if (mode === 'fly' && fly) {
+    fly.t += dt / fly.dur;
+    const u = easeIO(clamp(fly.t, 0, 1));
+    const w = 1 - u;
+    cam.pos = fly.fromPos.map((v, i) => w * w * v + 2 * w * u * fly.ctrl[i] + u * u * fly.toPos[i]);
+    const look = fly.fromLook.map((v, i) => lerp(v, fly.toLook[i], u));
+    const yp = lookToYawPitch(cam.pos, look);
+    cam.yaw = yp.yaw; cam.pitch = yp.pitch;
+    camFwd = forwardFromYawPitch(cam.yaw, cam.pitch);
+    document.getElementById('cloudFade').style.opacity = fly.cloudy ? (Math.sin(Math.PI * u) * 0.85).toFixed(2) : '0';
+    if (fly.t >= 1) { mode = 'free'; fly = null; document.getElementById('cloudFade').style.opacity = '0'; }
+  } else if (mode === 'ride') {
+    const r = rideState;
+    const boosting = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchKeys.has('boost');
+    const turnIn = (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) - (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0);
+    r.yaw += turnIn * 1.15 * (0.6 + r.speed / 70) * dt;
+    r.roll = lerp(r.roll, -turnIn * 0.65, Math.min(1, dt * 5));
+    if (keys.has('KeyE') || keys.has('Space') || touchKeys.has('up')) r.pitch = clamp(r.pitch + 0.9 * dt, -0.7, 0.5);
+    else if (keys.has('KeyQ') || keys.has('ControlLeft') || touchKeys.has('down')) r.pitch = clamp(r.pitch - 1.15 * dt, -0.7, 0.5);
+    else r.pitch = lerp(r.pitch, 0, Math.min(1, dt * 0.6));
+    const targetSpeed = boosting ? 100 : (keys.has('KeyW') || keys.has('ArrowUp') || touchKeys.has('fwd')) ? 72 : (keys.has('KeyS') || keys.has('ArrowDown')) ? 28 : 45;
+    r.speed = lerp(r.speed, targetSpeed, Math.min(1, dt * 1.6));
+    if (r.pitch > 0.2) r.speed = Math.max(30, r.speed - r.pitch * 10 * dt);
+    const fwd = forwardFromYawPitch(r.yaw, r.pitch);
+    r.pos = r.pos.map((v, i) => v + fwd[i] * r.speed * dt);
+    r.pos[1] = clamp(r.pos[1], -160, 220);
+    const rad = Math.hypot(r.pos[0], r.pos[2]);
+    if (rad > 1150) { r.pos[0] *= 1150 / rad; r.pos[2] *= 1150 / rad; }
+    r.flap += dt * (boosting ? 7.5 : r.pitch > 0.15 ? 5.5 : r.pitch < -0.25 ? 1.4 : 3.4);
+    if (boosting && time - r.lastWake > 0.06) {
+      r.lastWake = time;
+      r.wakes.push({ x: r.pos[0] - fwd[0] * 9 + (Math.random() - 0.5) * 2, y: r.pos[1] - fwd[1] * 9, z: r.pos[2] - fwd[2] * 9 + (Math.random() - 0.5) * 2, life: 0.7 });
+    }
+    for (let i = r.wakes.length - 1; i >= 0; i--) { r.wakes[i].life -= dt; if (r.wakes[i].life <= 0) r.wakes.splice(i, 1); }
+    // courier: generous hoop passage + celebration
+    for (let i = course.fx.length - 1; i >= 0; i--) {
+      const f = course.fx[i];
+      f.life -= dt; f.vy -= 7 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+      if (f.life <= 0) course.fx.splice(i, 1);
+    }
+    for (const h of course.hoops) h.pop = Math.max(0, h.pop - dt * 1.6);
+    if (course.active && !course.done && course.idx < course.hoops.length) {
+      const h = course.hoops[course.idx];
+      if (Math.hypot(r.pos[0] - h.pos[0], r.pos[1] - h.pos[1], r.pos[2] - h.pos[2]) < 10.5) {
+        h.passed = true; h.pop = 1;
+        burstFx(h.pos, [C.gold, hex('#fff2b0')], 14, 9);
+        course.idx++;
+        if (course.idx >= course.hoops.length) {
+          course.done = true;
+          burstFx(h.pos, STREAMER_COLS, 70, 16);
+        }
+      }
+    }
+    if (course.active) {
+      const hud = document.getElementById('courierHud');
+      const el = Math.max(0, time - course.start);
+      const mm = Math.floor(el / 60), ss = Math.floor(el % 60);
+      hud.textContent = course.done
+        ? 'Courier complete! ' + mm + ':' + String(ss).padStart(2, '0') + ' — press C to fly again, G to dismount'
+        : 'Gate ' + (course.idx + 1) + '/' + course.hoops.length + ' · ' + mm + ':' + String(ss).padStart(2, '0') + ' · ' + Math.round(Math.hypot(r.pos[0] - course.hoops[course.idx].pos[0], r.pos[1] - course.hoops[course.idx].pos[1], r.pos[2] - course.hoops[course.idx].pos[2])) + 'm to next';
+    }
+    // collision-aware chase camera: behind and slightly above, over the shoulders
+    const desired = [r.pos[0] - fwd[0] * 17, r.pos[1] - fwd[1] * 17 + 6.5, r.pos[2] - fwd[2] * 17];
+    cam.pos = cam.pos.map((v, i) => lerp(v, desired[i], Math.min(1, dt * 3.5)));
+    const spheres = [[0, 26, 0, 95]].concat(islandMeshes.map(im => [im.cx, im.cy, im.cz, im.r * 0.85]));
+    for (const [sx, sy, sz, sr] of spheres) {
+      const dx = cam.pos[0] - sx, dy = cam.pos[1] - sy, dz = cam.pos[2] - sz;
+      const d = Math.hypot(dx, dy, dz);
+      if (d < sr && d > 0.01) { cam.pos = [sx + dx / d * sr, sy + dy / d * sr, sz + dz / d * sr]; }
+    }
+    cam.pos[1] = clamp(cam.pos[1], -170, 230);
+    const look = [r.pos[0] + fwd[0] * 18, r.pos[1] + fwd[1] * 18 + 1.5, r.pos[2] + fwd[2] * 18];
+    const yp = lookToYawPitch(cam.pos, look);
+    cam.yaw = yp.yaw; cam.pitch = yp.pitch;
+    camFwd = forwardFromYawPitch(cam.yaw, cam.pitch);
+  } else {
+    const fwd = forwardFromYawPitch(cam.yaw, cam.pitch);
+    const right = [fwd[2], 0, -fwd[0]];
+    const boost = keys.has('ShiftLeft') || keys.has('ShiftRight') || touchKeys.has('boost');
+    const speed = boost ? 95 : 34;
+    const want = [0, 0, 0];
+    const add = (v, s) => { want[0] += v[0] * s; want[1] += v[1] * s; want[2] += v[2] * s; };
+    if (keys.has('KeyW') || keys.has('ArrowUp') || touchKeys.has('fwd')) add(fwd, 1);
+    if (keys.has('KeyS') || keys.has('ArrowDown')) add(fwd, -1);
+    if (keys.has('KeyA') || keys.has('ArrowLeft')) add(right, -1);
+    if (keys.has('KeyD') || keys.has('ArrowRight')) add(right, 1);
+    if (keys.has('KeyE') || keys.has('Space') || touchKeys.has('up')) want[1] += 1;
+    if (keys.has('KeyQ') || keys.has('ControlLeft') || touchKeys.has('down')) want[1] -= 1;
+    const wl = Math.hypot(want[0], want[1], want[2]) || 1;
+    const target = want.map(v => v / wl * speed);
+    cam.vel = cam.vel.map((v, i) => lerp(v, target[i], Math.min(1, dt * 6)));
+    cam.pos = cam.pos.map((v, i) => v + cam.vel[i] * dt);
+    cam.pos[1] = clamp(cam.pos[1], -175, 230);
+    const rad = Math.hypot(cam.pos[0], cam.pos[2]);
+    if (rad > 1150) { cam.pos[0] *= 1150 / rad; cam.pos[2] *= 1150 / rad; }
+    camFwd = fwd;
+  }
+  // discovery: Ember Hollow
+  if (!discovered) {
+    const d = Math.hypot(cam.pos[0] - world.bell[0], cam.pos[1] - world.bell[1], cam.pos[2] - world.bell[2]);
+    if (d < 62) {
+      discovered = true; window.__sky.discovered = true;
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 6000);
+    }
+  }
+  // clouds drift
+  for (const c of clouds) { c.x += c.speed * dt; if (c.x > 950) c.x = -950; }
+  for (const c of seaClouds) { c.x += c.speed * dt; if (c.x > 950) c.x = -950; }
+  for (const c of bankClouds) { c.x += c.speed * dt; if (c.x > 950) c.x = -950; }
+  rebuildDynamic(time, cam.pos, camFwd);
+  if (document.getElementById('atlas').classList.contains('open')) {
+    const p = document.getElementById('atlasPlayer'), h = document.getElementById('atlasHeading');
+    if (p) {
+      p.setAttribute('cx', 160 + cam.pos[0] * 0.26); p.setAttribute('cy', 160 + cam.pos[2] * 0.26);
+      const deg = Math.atan2(camFwd[0], -camFwd[2]) * 180 / Math.PI;
+      h.setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' 160 160)');
+    }
+  }
+  // render
+  resize();
+  const aspect = canvas.width / canvas.height;
+  const vp = M4.mul(M4.persp(1.05, aspect, 0.5, 2600), M4.lookAt(cam.pos, [cam.pos[0] + camFwd[0], cam.pos[1] + camFwd[1], cam.pos[2] + camFwd[2]], [0, 1, 0]));
+  // sky
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+  gl.useProgram(skyProg);
+  gl.bindVertexArray(null);
+  const skyBuf = (() => { if (!frame._skyBuf) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), gl.STATIC_DRAW); frame._skyBuf = b; } gl.bindBuffer(gl.ARRAY_BUFFER, frame._skyBuf); return frame._skyBuf; })();
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.uniform3fv(SU.uSunDir, curDay.sunDir); gl.uniform3fv(SU.uSunColor, curDay.sun);
+  gl.uniform3fv(SU.uSkyTop, curDay.top); gl.uniform3fv(SU.uHorizon, curDay.hor);
+  gl.uniform1f(SU.uNight, curDay.night); gl.uniform1f(SU.uTime, time);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disableVertexAttribArray(0);
+  // opaque world
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.useProgram(prog);
+  gl.uniformMatrix4fv(U.uVP, false, vp);
+  gl.uniform3fv(U.uSunDir, curDay.sunDir); gl.uniform3fv(U.uSunColor, curDay.sun);
+  gl.uniform1f(U.uSunI, curDay.sunI);
+  gl.uniform3fv(U.uAmbSky, curDay.ambSky); gl.uniform3fv(U.uAmbGround, curDay.ambGround);
+  gl.uniform3fv(U.uFogColor, curDay.fog);
+  gl.uniform1f(U.uFogNear, 260); gl.uniform1f(U.uFogFar, 1150);
+  gl.uniform3fv(U.uCamPos, cam.pos);
+  gl.uniform1f(U.uTime, time); gl.uniform1i(U.uMode, 0);
+  gl.uniform1f(U.uNight, curDay.night); gl.uniform1f(U.uEmisBoost, curDay.emis);
+  gl.disable(gl.BLEND);
+  mainMesh.draw(vp); castleMesh.draw(vp); townMesh.draw(vp); viaductMesh.draw(vp); gardenMesh.draw(vp);
+  for (const im of islandMeshes) {
+    const dx = im.cx - cam.pos[0], dy = im.cy - cam.pos[1], dz = im.cz - cam.pos[2];
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist > 1250) continue;
+    if (dist > im.r + 30 && (dx * camFwd[0] + dy * camFwd[1] + dz * camFwd[2]) < -0.12 * dist) continue;
+    im.mesh.draw(vp);
+  }
+  // airships
+  for (const s of ships) {
+    const st = shipState(s, time);
+    const model = M4.mul(M4.trans(st.x, st.y, st.z), M4.mul(M4.rotY(st.yaw), M4.mul(M4.rotX(st.pitch), M4.rotZ(st.roll))));
+    s.mesh.draw(vp, model);
+    const propModel = M4.mul(model, M4.mul(M4.trans(0, 0.6, -12.6), M4.rotZ(time * 9 + s.phase)));
+    s.prop.draw(vp, propModel);
+  }
+  // dragon (only while riding)
+  if (mode === 'ride') {
+    const r = rideState;
+    const base = M4.mul(M4.trans(r.pos[0], r.pos[1], r.pos[2]), M4.mul(M4.rotY(r.yaw), M4.mul(M4.rotX(r.pitch), M4.rotZ(r.roll))));
+    dragonBody.draw(vp, base);
+    const gliding = r.pitch < -0.25 || r.speed < 40;
+    const flapAmp = gliding ? 0.14 : 0.55;
+    const flap = Math.sin(r.flap) * flapAmp + (gliding ? 0.42 : 0.08);
+    dragonWingR.draw(vp, M4.mul(base, M4.mul(M4.trans(1.6, 2.2, 0), M4.rotZ(flap))));
+    dragonWingL.draw(vp, M4.mul(base, M4.mul(M4.trans(-1.6, 2.2, 0), M4.rotZ(-flap))));
+    const fwdH = [Math.sin(r.yaw), 0, Math.cos(r.yaw)];
+    const sideH = [fwdH[2], 0, -fwdH[0]];
+    for (let i = 1; i <= 8; i++) {
+      const sway = Math.sin(time * 2.2 + i * 0.55) * i * 0.22;
+      const tx = r.pos[0] - fwdH[0] * i * 2.4 + sideH[0] * sway;
+      const tz = r.pos[2] - fwdH[2] * i * 2.4 + sideH[2] * sway;
+      const ty = r.pos[1] - i * 0.35 + Math.sin(time * 1.8 + i) * 0.3;
+      const segModel = M4.mul(M4.trans(tx, ty, tz), M4.rotY(r.yaw + Math.cos(time * 2.2 + i * 0.55) * 0.12));
+      dragonTailSeg.draw(vp, segModel);
+      if (i === 8) dragonFin.draw(vp, segModel);
+    }
+  }
+  // courier hoops (only during a run)
+  if (course.active) {
+    course.hoops.forEach((h, i) => {
+      const pulse = i === course.idx && !course.done ? 1 + 0.07 * Math.sin(time * 4) : 1;
+      const s = pulse * (1 + h.pop * 0.35);
+      const yaw = Math.atan2(h.normal[0], h.normal[2]);
+      const pitch = -Math.asin(clamp(h.normal[1], -1, 1));
+      const model = M4.mul(M4.trans(h.pos[0], h.pos[1], h.pos[2]), M4.mul(M4.rotY(yaw), M4.rotX(pitch)));
+      const scaled = M4.mul(model, [s, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, 0, 0, 0, 1]);
+      (h.passed ? hoopGreen : hoopGold).draw(vp, scaled);
+    });
+  }
+  // windmill sails
+  for (const wm of windmills) {
+    const model = M4.mul(M4.trans(wm.x, wm.y, wm.z), M4.mul(M4.rotY(wm.yaw), M4.rotZ(time * 0.7)));
+    sailMesh.draw(vp, model);
+  }
+  dynOpaque.draw(vp);
+  // transparent: waterfall + clouds
+  gl.enable(gl.BLEND); gl.depthMask(false);
+  gl.uniform1i(U.uMode, 1);
+  waterfallMesh.draw(vp);
+  gl.uniform1i(U.uMode, 2);
+  dynTrans.draw(vp);
+  gl.depthMask(true); gl.disable(gl.BLEND);
+  window.__sky.frames = frames; window.__sky.mode = mode; window.__sky.fps = Math.round(adaptive.fpsEMA);
+  window.__sky.courier = { active: course.active, done: course.done, idx: course.idx };
+  window.__ride = rideState;
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
