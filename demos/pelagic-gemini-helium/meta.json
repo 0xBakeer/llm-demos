@@ -1,0 +1,78 @@
+{
+  "slug": "pelagic-gemini-helium",
+  "title": "Pelagic",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "Three original Three.js r180 custom-ShaderMaterial bioluminescent sea creatures built from scratch inside the Pelagic underwater exhibition harness: Ember Veil jellyfish (9 draw calls, 76k tris), Glasswing giant manta ray (9 draw calls, 48k tris), and Ribbon Drake sea dragon (8 draw calls, 31k tris).",
+  "featured": false,
+  "created_at": "2026-12-22T19:19:27Z",
+  "category": "Procedural Animation",
+  "tags": [
+    "Three.js",
+    "WebGL2",
+    "Custom Shaders",
+    "Bioluminescence",
+    "Procedural Animation",
+    "Zero Network"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) authored jelly.js, ray.js, and drake.js completely from scratch inside the unmodified Pelagic Three.js r180 exhibition harness using the exact same verbatim creature prompts as pelagic, with zero manual code edits.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 3,
+    "note": "Authored and visually refined jelly.js, ray.js, and drake.js across Metal GPU Chrome inspections (0 errors, 0 warnings) in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, Metal ANGLE, Playwright)",
+    "viewport": "1280x720 desktop",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome 1280x720 WebP capture"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 11,
+    "total_lines": 84277,
+    "total_bytes": 2179413,
+    "files": [
+      "THREE-LICENSE.txt",
+      "drake.js",
+      "drifters.js",
+      "index.html",
+      "jelly.js",
+      "main.js",
+      "ray.js",
+      "sea.js",
+      "three.core.js",
+      "three.js",
+      "wake.js"
+    ]
+  },
+  "highlights": [
+    "Ember Veil (jelly.js): 9 draw calls, 76,256 triangles, 2,500 additive points \u2014 translucent vermilion/tangerine/rose glass bell with 32 meridian ribs, 16-lappet scalloped rim, 4-lobed clover gonads, 6 crinkled coral silk oral arms, and 96 synchronized filaments.",
+    "Glasswing (ray.js): 9 draw calls, 47,640 triangles, 1,400 constellation points \u2014 7.8-unit wingspan mobuliform manta with stained-glass celestial lapis/turquoise/ice-mint dorsal patterns, pearly ventral gill slits, cephalic paddles, and curling whip tail.",
+    "Ribbon Drake (drake.js): 8 draw calls, 30,954 triangles, 764 stardust points \u2014 twist-free sinuous Eastern sea dragon with imbricated pearlescent scales, sculpted horned head with whiskers & amber slit eyes, and royal-violet/orchid betta silk sails.",
+    "Zero modifications to the shared Three.js r180 underwater exhibition harness; all GPU vertex shader animations run with zero per-frame geometry rebuilds."
+  ],
+  "controls": {
+    "species": "Switch between Ember Veil, Glasswing, and Ribbon Drake using the top navigation or 1\u20133",
+    "orbit": "Drag to orbit around each creature; scroll to zoom; click Feed to release plankton"
+  }
+}

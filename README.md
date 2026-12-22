@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-30 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 411,299 lines of zero-dependency code.
+31 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 495,576 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Ferrofluid Sculptor](demos/ferrofluid-sculptor-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 2 | - | - | - | 3,488 LOC | [app](demos/ferrofluid-sculptor-gemini-helium/app/index.html), [meta](demos/ferrofluid-sculptor-gemini-helium/meta.json), [prompt](demos/ferrofluid-sculptor-gemini-helium/prompt.txt) |
 | [Origami Metamorphosis](demos/origami-metamorphosis-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 3,962 LOC | [app](demos/origami-metamorphosis-gemini-helium/app/index.html), [meta](demos/origami-metamorphosis-gemini-helium/meta.json), [prompt](demos/origami-metamorphosis-gemini-helium/prompt.txt) |
 | [Strata Fracture](demos/strata-fracture-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 6,453 LOC | [app](demos/strata-fracture-gemini-helium/app/index.html), [meta](demos/strata-fracture-gemini-helium/meta.json), [prompt](demos/strata-fracture-gemini-helium/prompt.txt) |
+| [Pelagic](demos/pelagic-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 3 | - | - | - | 84,277 LOC | [app](demos/pelagic-gemini-helium/app/index.html), [meta](demos/pelagic-gemini-helium/meta.json), [prompt](demos/pelagic-gemini-helium/prompt.txt) |
 
 <!-- CATALOG:END -->
 
