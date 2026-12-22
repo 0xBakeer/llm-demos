@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>HELIOS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --enamel-deep: #040b10;
+      --brass-whisper: rgba(232, 212, 168, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--enamel-deep);
+      font-family: "Optima", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+      outline: none;
+    }
+
+    #stage.dragging {
+      cursor: grabbing;
+    }
+
+    #hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px));
+      transform: translateX(-50%);
+      color: var(--brass-whisper);
+      font-size: clamp(10px, 1.15vw, 11.5px);
+      font-weight: 400;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    #hint.visible {
+      opacity: 1;
+    }
+
+    #hint.hidden {
+      opacity: 0 !important;
+      transition: opacity 280ms ease-out;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="HELIOS mechanical eclipse instrument. Drag the outer brass rim to turn time. Press H to hide the hint."></canvas>
+  <div id="hint" aria-live="polite">Drag the rim to turn time</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ------------------------------------------------------------------ */
+      /*  Constants & Optical / Mechanical Geometry                         */
+      /* ------------------------------------------------------------------ */
+
+      const TAU = Math.PI * 2;
+      const DEG = Math.PI / 180;
+      const BLADE_COUNT = 12;
+      const PITCH = TAU / BLADE_COUNT;
+
+      // Key light from 10 o'clock (-150 deg in screen coordinates where +y is down).
+      const LIGHT_ANGLE = -150 * DEG;
+      const LX = Math.cos(LIGHT_ANGLE); // -0.866
+      const LY = Math.sin(LIGHT_ANGLE); // -0.500
+      const SX = -LX;                   // +0.866 (cast shadows fall toward 4 o'clock)
+      const SY = -LY;                   // +0.500
+
+      // Diamond ring flare placed near 10:36 to echo the 10 o'clock key light.
+      const DIAMOND_ANGLE = -132 * DEG;
+
+      // Concentric radii normalized to instrument outer radius R = 1.000.
+      const R_OUTER_LIP  = 1.000; // Fixed outer blued-steel housing seat
+      const R_BRASS_OUT  = 0.968; // Rotating champagne-brass control ring outer edge
+      const R_KNURL_IN   = 0.928; // Inner radius of straight-cut lens knurling band
+      const R_SCALE_OUT  = 0.914; // Outer edge of satin brushed dial face
+      const R_SCALE_IN   = 0.830; // Inner edge of dial face
+      const R_BRASS_IN   = 0.814; // Inner chamfer of rotating brass ring
+      const R_PLATE_OUT  = 0.806; // Fixed broad blue-black steel faceplate outer edge
+      const R_PLATE_IN   = 0.684; // Fixed steel faceplate inner edge
+      const R_THROAT_OUT = 0.678; // Stepped inner champagne-brass aperture throat collar
+      const R_IRIS       = 0.625; // Iris chamber outer wall / closed eclipse ring radius
+
+      // Rigid-body circular-arc iris parameters (exact cyclic 12-blade overlap).
+      const R_PIVOT = 0.660;
+      const R_ARC   = 0.520;
+      const HALF_CHORD = R_PIVOT * 0.5;
+      const ARC_D = Math.sqrt(R_ARC * R_ARC - HALF_CHORD * HALF_CHORD);
+      const V0X = HALF_CHORD - R_PIVOT; // -0.330
+      const V0Y = ARC_D;                // +0.40212
+
+      const KNURL_COUNT = 180;
+      const SCREW_ANGLES = [0, 60, 120, 180, 240, 300].map(a => a * DEG);
+      const SCREW_SLOTS  = [22, 74, 141, 18, 116, 52].map(a => a * DEG);
+      const SCREW_RADIUS = 0.745;
+
+      // Cycle timing & interaction feel
+      const OPENING_ANGLE = -124 * DEG;  // Half-open iris at t = 0
+      const INTRO_END_S   = 8.0;
+      const IDLE_RESUME_S = 14.0;        // Hold still long enough to film after drag
+      const DAMPING_RATE  = 2.65;        // Oil-damped heavy brass ring coasting
+      const DETENT_BAND   = 18 * DEG;    // Subtle magnetic catch band around totality
+      const DETENT_STRENGTH = 4.2;
+
+      /* ------------------------------------------------------------------ */
+      /*  Deterministic Math Helpers                                        */
+      /* ------------------------------------------------------------------ */
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      function lerp(a, b, t) {
+        return a + (b - a) * t;
+      }
+
+      function smoothstep(t) {
+        const x = clamp(t, 0, 1);
+        return x * x * (3 - 2 * x);
+      }
+
+      function smootherstep(t) {
+        const x = clamp(t, 0, 1);
+        return x * x * x * (x * (x * 6 - 15) + 10);
+      }
+
+      function wrapSigned(a) {
+        return Math.atan2(Math.sin(a), Math.cos(a));
+      }
+
+      function normAng(a) {
+        let x = a;
+        while (x <= -Math.PI) x += TAU;
+        while (x > Math.PI) x -= TAU;
+        return x;
+      }
+
+      function mulberry32(seed) {
+        let s = seed >>> 0;
+        return function () {
+          s = (s + 0x6d2b79f5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Smooth periodic 1D value noise for coronal streamers & boiling granulation
+      function hash2(ix, iy, seed) {
+        let h = (ix * 374761393 + iy * 668265263 + seed * 1442695041) | 0;
+        h = (h ^ (h >>> 13)) | 0;
+        h = Math.imul(h, 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+      }
+
+      function tileNoise2D(x, y, period, seed) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const fx = x - xi;
+        const fy = y - yi;
+        const u = fx * fx * (3 - 2 * fx);
+        const v = fy * fy * (3 - 2 * fy);
+        const x0 = ((xi % period) + period) % period;
+        const x1 = (x0 + 1) % period;
+        const y0 = ((yi % period) + period) % period;
+        const y1 = (y0 + 1) % period;
+        const a = hash2(x0, y0, seed);
+        const b = hash2(x1, y0, seed);
+        const c = hash2(x0, y1, seed);
+        const d = hash2(x1, y1, seed);
+        return lerp(lerp(a, b, u), lerp(c, d, u), v);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Canvas & State                                                    */
+      /* ------------------------------------------------------------------ */
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const hintEl = document.getElementById("hint");
+
+      let vw = 0;
+      let vh = 0;
+      let dpr = 1;
+      let cx = 0;
+      let cy = 0;
+      let R = 300;
+
+      // Offscreen cached textures (built once or on size threshold change)
+      let bgCanvas = null;
+      let outerChassisCanvas = null;
+      let rotatingBrassCanvas = null;
+      let brassSheenCanvas = null;
+      let knurlSheenCanvas = null;
+      let steelPlateBaseCanvas = null;
+      let bladeBrushCanvas = null;
+      let sunCanvasA = null;
+      let sunCanvasB = null;
+      let cachedR = 0;
+      let cachedVW = 0;
+      let cachedVH = 0;
+      let cachedDPR = 0;
+
+      // Precomputed coronal streamer profiles (deterministic, organic, silky filaments)
+      const STREAMER_COUNT = 128;
+      const streamers = [];
+      (function initStreamers() {
+        const rng = mulberry32(42077);
+        for (let i = 0; i < STREAMER_COUNT; i++) {
+          const theta = (i / STREAMER_COUNT) * TAU + (rng() - 0.5) * 0.022;
+          // Subtle asymmetric equatorial helmet-streamer wings + shorter polar brushes
+          const wingAxis = Math.cos(theta - (-24 * DEG));
+          const wing = Math.pow(Math.abs(wingAxis), 2.4);
+          const fine = Math.pow(rng(), 2.1);
+          const len = 0.075 + wing * 0.145 + fine * 0.125;
+          const width = 0.0055 + rng() * 0.0155;
+          const alpha = 0.13 + fine * 0.26 + wing * 0.12;
+          const speed = 0.22 + rng() * 0.62;
+          const phase = rng() * TAU;
+          const warm = rng();
+          streamers.push({ theta, len, width, alpha, speed, phase, warm });
+        }
+      })();
+
+      // Animation & interaction state
+      let dialAngle = OPENING_ANGLE;
+      let angularVel = 0;
+      let elapsedS = 0;
+      let lastFrameMs = 0;
+      let introActive = true;
+      let autoActive = true;
+      let idleTimerS = 0;
+      let isDragging = false;
+      let activePointerId = null;
+      let prevPointerAngle = 0;
+      let prevPointerTimeMs = 0;
+      let pointerVelBuffer = [];
+
+      // Whisper hint state
+      let hintDismissed = false;
+      let hintShown = false;
+      let overlaySuppressed = false; // Set permanently when user presses H
+
+      /* ------------------------------------------------------------------ */
+      /*  Phase Mapping: dialAngle -> Eclipse Mechanics & Optics            */
+      /* ------------------------------------------------------------------ */
+
+      function evaluateEclipse(angle) {
+        const d = wrapSigned(angle);
+        const absDeg = Math.abs(d) / DEG;
+
+        // Blade pivot opening angle (degrees): 0 = closed, 47 = wide open.
+        let betaDeg = 0;
+        if (absDeg > 31) {
+          const t = (absDeg - 31) / (180 - 31);
+          // Slight acceleration out of pinprick so the mechanism opens crisply
+          // while preserving generous sweeping travel around half-open.
+          const shaped = Math.pow(clamp(t, 0, 1), 0.90);
+          betaDeg = shaped * 47.0;
+        }
+
+        // Exact rigid-body circle center for blade 0 at betaDeg
+        const b = -betaDeg * DEG;
+        const cb = Math.cos(b);
+        const sb = Math.sin(b);
+        const c0x = R_PIVOT + V0X * cb - V0Y * sb;
+        const c0y = V0X * sb + V0Y * cb;
+        const oc = Math.hypot(c0x, c0y);
+        const rAp = Math.max(0, oc - R_ARC);
+
+        // Pinprick intensity peaks sharply right before sealing shut
+        const pinprick = absDeg > 30.2 && absDeg < 42
+          ? Math.pow(1 - Math.abs(absDeg - 34.5) / 7.5, 2)
+          : 0;
+
+        // Subtle dying ember right during the initial held breath (31 -> 26.2 deg)
+        const breathEmber = absDeg <= 31 && absDeg >= 25.5
+          ? smoothstep((absDeg - 25.5) / 5.5) * 0.28
+          : 0;
+
+        // Hairline of fire races around R_IRIS from DIAMOND_ANGLE (26.2 -> 12 deg)
+        const race = absDeg <= 26.2
+          ? smoothstep((26.2 - absDeg) / 14.2)
+          : 0;
+
+        // Delicate radial corona blossoms outward once ring closes (14.5 -> 0 deg)
+        const corona = absDeg <= 14.5
+          ? smootherstep((14.5 - absDeg) / 13.0)
+          : 0;
+
+        // One brilliant diamond ring on the rim (ignites as a tiny spark,
+        // then flares dramatically near totality).
+        const spark = absDeg <= 26.5 ? smoothstep((26.5 - absDeg) / 6.0) * 0.22 : 0;
+        const flare = absDeg <= 11.5 ? Math.pow(smoothstep((11.5 - absDeg) / 10.2), 1.2) * 0.86 : 0;
+        const diamond = clamp(spark + flare, 0, 1);
+
+        // Warm grazing rim glow on brass throat & steel bevels
+        const graze = clamp(race * 0.34 + corona * 0.66, 0, 1);
+
+        // Soft solar backlight onto blade inner edges when iris is open
+        const openGlow = smoothstep(rAp / 0.035) * (0.45 + 0.55 * clamp(rAp / 0.30, 0, 1));
+
+        return {
+          d,
+          absDeg,
+          betaDeg,
+          betaRad: b,
+          c0x,
+          c0y,
+          oc,
+          rAp,
+          pinprick: clamp(pinprick, 0, 1),
+          breathEmber,
+          race,
+          corona,
+          diamond,
+          graze,
+          openGlow
+        };
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Intro Timeline (First 8 Seconds) & Rare-Totality Auto Cycle       */
+      /* ------------------------------------------------------------------ */
+
+      function evalIntroAngle(t) {
+        // Keyframes designed to demonstrate the entire mechanism inside 8 seconds:
+        //  0.0s: half-open luminous sun (-124 deg)
+        //  3.25s: blades seal completely shut (-31 deg)
+        //  3.80s: held breath (-26.2 deg)
+        //  4.95s: hairline of fire finishes racing around R_IRIS (-12 deg)
+        //  5.65s: peak totality corona & diamond ring (0 deg)
+        //  6.30s: lingering glimpse of diamond (+4.8 deg)
+        //  8.00s: reopened into warm sunlight (+76 deg)
+        const kf = [
+          [0.00, -124.0],
+          [0.42, -120.5],
+          [2.75,  -39.5],
+          [3.25,  -31.0],
+          [3.80,  -26.2],
+          [4.95,  -12.0],
+          [5.65,   -0.2],
+          [6.30,    4.8],
+          [8.00,   76.0]
+        ];
+        if (t <= 0) return kf[0][1] * DEG;
+        if (t >= kf[kf.length - 1][0]) return kf[kf.length - 1][1] * DEG;
+        for (let i = 0; i < kf.length - 1; i++) {
+          const [t0, a0] = kf[i];
+          const [t1, a1] = kf[i + 1];
+          if (t >= t0 && t <= t1) {
+            const u = (t - t0) / (t1 - t0);
+            // Gentle mechanical easing on first launch and reopening, silky linear through totality
+            const ease = (i === 0 || i === kf.length - 2)
+              ? lerp(u, smoothstep(u), 0.45)
+              : (i === 1 ? lerp(u, smoothstep(u), 0.25) : smoothstep(u) * 0.25 + u * 0.75);
+            return lerp(a0, a1, ease) * DEG;
+          }
+        }
+        return OPENING_ANGLE;
+      }
+
+      function autoCycleSpeed(angle) {
+        // Rare totality: cruise slowly through wide daylight (~12 deg/s),
+        // slow down gracefully near closure/corona (~5.5 deg/s) for poetic poise.
+        const absDeg = Math.abs(wrapSigned(angle)) / DEG;
+        if (absDeg < 18) return 5.4 * DEG;
+        if (absDeg < 38) return 7.6 * DEG;
+        return 12.2 * DEG;
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Offscreen Procedural Texture Builders                             */
+      /* ------------------------------------------------------------------ */
+
+      function makeCanvas(w, h) {
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(w));
+        c.height = Math.max(1, Math.round(h));
+        return c;
+      }
+
+      function buildEnamelBackdrop() {
+        const W = Math.max(1, Math.round(vw * dpr));
+        const H = Math.max(1, Math.round(vh * dpr));
+        const c = makeCanvas(W, H);
+        const g = c.getContext("2d");
+        const pcx = cx * dpr;
+        const pcy = cy * dpr;
+        const pR  = R * dpr;
+
+        // Midnight petrol-blue vitreous enamel base lit gently from 10 o'clock
+        const lx = pcx + LX * pR * 0.85;
+        const ly = pcy + LY * pR * 0.85;
+        const diag = Math.hypot(W, H);
+        const bgGrad = g.createRadialGradient(lx, ly, pR * 0.1, pcx, pcy, diag * 0.72);
+        bgGrad.addColorStop(0.00, "#12303e");
+        bgGrad.addColorStop(0.28, "#0c222d");
+        bgGrad.addColorStop(0.58, "#07151d");
+        bgGrad.addColorStop(1.00, "#03080c");
+        g.fillStyle = bgGrad;
+        g.fillRect(0, 0, W, H);
+
+        // Subtle broad enamel lacquer sheen diagonal from 10 o'clock
+        const sheen = g.createLinearGradient(0, 0, W, H);
+        sheen.addColorStop(0.00, "rgba(130, 185, 206, 0.06)");
+        sheen.addColorStop(0.32, "rgba(65, 120, 145, 0.025)");
+        sheen.addColorStop(0.62, "rgba(0, 0, 0, 0)");
+        sheen.addColorStop(1.00, "rgba(0, 0, 0, 0.18)");
+        g.fillStyle = sheen;
+        g.fillRect(0, 0, W, H);
+
+        // Fine procedural vitreous grain (tiled micro-canvas for speed & quality)
+        const grainTile = makeCanvas(192, 192);
+        const gg = grainTile.getContext("2d");
+        const img = gg.createImageData(192, 192);
+        const rng = mulberry32(99173);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const n = Math.floor((rng() - 0.5) * 18 + 128);
+          d[i] = n;
+          d[i + 1] = n;
+          d[i + 2] = n + 3;
+          d[i + 3] = 15;
+        }
+        gg.putImageData(img, 0, 0);
+        const pat = g.createPattern(grainTile, "repeat");
+        if (pat) {
+          g.save();
+          g.globalCompositeOperation = "overlay";
+          g.fillStyle = pat;
+          g.fillRect(0, 0, W, H);
+          g.restore();
+        }
+
+        // Grounded multi-layered contact shadow cast toward 4 o'clock
+        const shadowPasses = [
+          { off: 0.068, blur: 0.095, rad: 1.050, alpha: 0.50 },
+          { off: 0.042, blur: 0.056, rad: 1.028, alpha: 0.56 },
+          { off: 0.020, blur: 0.028, rad: 1.012, alpha: 0.64 },
+          { off: 0.006, blur: 0.011, rad: 1.005, alpha: 0.72 }
+        ];
+        for (const s of shadowPasses) {
+          g.save();
+          g.beginPath();
+          const ox = pcx + SX * pR * s.off;
+          const oy = pcy + SY * pR * s.off;
+          const rOuter = pR * (s.rad + s.blur);
+          const sg = g.createRadialGradient(ox, oy, pR * 0.90, ox, oy, rOuter);
+          sg.addColorStop(0.0, `rgba(1, 3, 6, ${s.alpha})`);
+          sg.addColorStop(0.55, `rgba(1, 4, 8, ${s.alpha * 0.58})`);
+          sg.addColorStop(1.0, "rgba(1, 4, 8, 0)");
+          g.fillStyle = sg;
+          g.arc(ox, oy, rOuter, 0, TAU);
+          g.fill();
+          g.restore();
+        }
+
+        // Subtle dark enamel seat ring right beneath outer housing
+        g.save();
+        g.beginPath();
+        g.arc(pcx, pcy, pR * 1.010, 0, TAU);
+        g.lineWidth = Math.max(1.5, pR * 0.016);
+        g.strokeStyle = "rgba(0, 0, 0, 0.45)";
+        g.stroke();
+
+        // Tiny bright petrol-blue specular rim kiss on enamel opposite shadow side
+        const rimGrad = g.createLinearGradient(
+          pcx + LX * pR, pcy + LY * pR,
+          pcx + SX * pR, pcy + SY * pR
+        );
+        rimGrad.addColorStop(0.0, "rgba(115, 178, 200, 0.14)");
+        rimGrad.addColorStop(0.35, "rgba(70, 130, 155, 0.05)");
+        rimGrad.addColorStop(0.75, "rgba(0, 0, 0, 0)");
+        rimGrad.addColorStop(1.0, "rgba(125, 170, 190, 0.04)");
+        g.beginPath();
+        g.arc(pcx, pcy, pR * 1.006, 0, TAU);
+        g.lineWidth = Math.max(1, pR * 0.004);
+        g.strokeStyle = rimGrad;
+        g.stroke();
+        g.restore();
+
+        return c;
+      }
+
+      function buildBrushedRingBuffer(size, rInnerFrac, rOuterFrac, palette, seed) {
+        // Builds a crisp lathe-turned annular grain texture centered in (size x size).
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const half = size * 0.5;
+        const rIn = rInnerFrac * half;
+        const rOut = rOuterFrac * half;
+        const rng = mulberry32(seed);
+
+        // Base warm or cool neutral tone
+        g.save();
+        g.beginPath();
+        g.arc(half, half, rOut, 0, TAU);
+        g.arc(half, half, rIn, 0, TAU, true);
+        g.clip("evenodd");
+
+        g.fillStyle = palette.base;
+        g.fillRect(0, 0, size, size);
+
+        // Ultra-fine concentric lathe grooves with slight tonal variation so rotation reads physically
+        const grooveStep = Math.max(0.55, size / 1100);
+        for (let r = rIn; r <= rOut; r += grooveStep) {
+          const pick = rng();
+          const a = 0.04 + rng() * 0.11;
+          g.strokeStyle = pick > 0.52 ? palette.light : palette.dark;
+          g.globalAlpha = a;
+          g.lineWidth = 0.55 + rng() * 0.85;
+          g.beginPath();
+          // Occasional micro-break adds real turned-metal shimmer when rotated
+          if (rng() > 0.25) {
+            g.arc(half, half, r, 0, TAU);
+          } else {
+            const st = rng() * TAU;
+            g.arc(half, half, r, st, st + 0.6 + rng() * 4.4);
+          }
+          g.stroke();
+        }
+
+        // Subtle circumferential tone patches (very restrained patina/polish variation)
+        g.globalAlpha = 1;
+        for (let i = 0; i < 42; i++) {
+          const ang = rng() * TAU;
+          const span = 0.08 + rng() * 0.34;
+          const rr = rIn + rng() * (rOut - rIn);
+          const rw = 2 + rng() * (rOut - rIn) * 0.35;
+          g.strokeStyle = rng() > 0.48 ? palette.patinaLight : palette.patinaDark;
+          g.lineWidth = rw;
+          g.beginPath();
+          g.arc(half, half, rr, ang, ang + span);
+          g.stroke();
+        }
+
+        g.restore();
+        return c;
+      }
+
+      function buildBladeBrushTexture(size) {
+        // Fine curved satin brushing texture matching the iris blade arc grain.
+        // Centered at (0.5, 0.5) so we can align brushing right onto each blade!
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const rng = mulberry32(314159);
+        const half = size * 0.5;
+
+        g.fillStyle = "#1c2631";
+        g.fillRect(0, 0, size, size);
+
+        // Long delicate linear-curved satin brush lines across the face
+        const lines = 420;
+        for (let i = 0; i < lines; i++) {
+          const y = rng() * size;
+          const bend = (rng() - 0.5) * 18;
+          const bright = rng() > 0.48;
+          g.strokeStyle = bright
+            ? `rgba(176, 196, 214, ${0.03 + rng() * 0.075})`
+            : `rgba(5, 9, 14, ${0.08 + rng() * 0.14})`;
+          g.lineWidth = 0.6 + rng() * 1.1;
+          g.beginPath();
+          g.moveTo(-10, y);
+          g.quadraticCurveTo(half, y + bend, size + 10, y + (rng() - 0.5) * 8);
+          g.stroke();
+        }
+
+        // Ultra-subtle micro grain speckles
+        const img = g.getImageData(0, 0, size, size);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const j = (rng() - 0.5) * 10;
+          d[i]     = clamp(d[i] + j, 0, 255);
+          d[i + 1] = clamp(d[i + 1] + j, 0, 255);
+          d[i + 2] = clamp(d[i + 2] + j * 1.05, 0, 255);
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function buildConicSheenOverlay(size, rInnerFrac, rOuterFrac, opts) {
+        // Pixel-continuous anisotropic conic shading overlay — zero radial wedge seams!
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const img = g.createImageData(size, size);
+        const d = img.data;
+        const half = size * 0.5;
+        const rIn = rInnerFrac * half;
+        const rOut = rOuterFrac * half;
+        const hiRGB = opts.hiRGB;
+        const loRGB = opts.loRGB;
+        const hiStrength = opts.hiStrength;
+        const loStrength = opts.loStrength;
+        const lobePow = opts.lobePow || 3.4;
+
+        for (let y = 0; y < size; y++) {
+          const dy = y + 0.5 - half;
+          for (let x = 0; x < size; x++) {
+            const dx = x + 0.5 - half;
+            const r = Math.hypot(dx, dy);
+            if (r < rIn - 2 || r > rOut + 2) continue;
+
+            const theta = Math.atan2(dy, dx);
+            const delta = theta - LIGHT_ANGLE;
+            const cosD = Math.cos(delta);
+            const keyDir = 0.5 + 0.5 * cosD;
+
+            // Smooth double-lobe anisotropic reflection perpendicular to circular grooves
+            const lobePrimary = Math.pow(Math.max(0, cosD), lobePow) * 0.92;
+            const lobeOpp = Math.pow(Math.max(0, -cosD), lobePow + 1.6) * 0.42;
+            const cross = Math.pow(Math.abs(Math.sin(delta)), 2.0);
+            const hi = clamp((lobePrimary + lobeOpp) * hiStrength, 0, 0.72);
+            const lo = clamp(((1 - keyDir) * 0.85 + cross * 0.45) * loStrength, 0, 0.72);
+
+            // Soft radial feather at boundaries to keep masking spotless
+            const edgeFade = clamp(Math.min((r - (rIn - 2)) * 0.5, ((rOut + 2) - r) * 0.5), 0, 1);
+            const net = hi - lo;
+            const idx = (y * size + x) * 4;
+            if (net >= 0) {
+              d[idx] = hiRGB[0];
+              d[idx + 1] = hiRGB[1];
+              d[idx + 2] = hiRGB[2];
+              d[idx + 3] = Math.round(net * edgeFade * 255);
+            } else {
+              d[idx] = loRGB[0];
+              d[idx + 1] = loRGB[1];
+              d[idx + 2] = loRGB[2];
+              d[idx + 3] = Math.round(-net * edgeFade * 255);
+            }
+          }
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function buildRotatingBrassRingBuffer(size) {
+        // Pre-renders the entire rotating brass ring in local space (totality mark at 12 o'clock):
+        // fine smooth machined knurling flutes + brushed satin dial face + engraved scale + diamond glyph!
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const half = size * 0.5;
+        const pR = half;
+        const rOut = pR * R_BRASS_OUT;
+        const rKnurlIn = pR * R_KNURL_IN;
+        const rScaleOut = pR * R_SCALE_OUT;
+        const rScaleIn = pR * R_SCALE_IN;
+        const rIn = pR * R_BRASS_IN;
+
+        // 1. Pixel-continuous fine machined knurling band (180 rounded sinusoidal ridges!)
+        const img = g.createImageData(size, size);
+        const d = img.data;
+        const kInnerPx = rKnurlIn - pR * 0.004;
+        const kOuterPx = rOut;
+        const kBand = kOuterPx - kInnerPx;
+        for (let y = 0; y < size; y++) {
+          const dy = y + 0.5 - half;
+          for (let x = 0; x < size; x++) {
+            const dx = x + 0.5 - half;
+            const r = Math.hypot(dx, dy);
+            if (r < kInnerPx || r > kOuterPx) continue;
+            const theta = Math.atan2(dy, dx);
+            // Smooth rounded-trapezoid machined flute profile (no flat piano keys!)
+            const phase = theta * KNURL_COUNT;
+            const ridge = 0.5 + 0.5 * Math.cos(phase);
+            const profile = Math.pow(ridge, 0.72);
+            // Slight bevel taper at outer tip & recessed root of each flute
+            const u = (r - kInnerPx) / kBand;
+            const crown = smoothstep(clamp(u / 0.14, 0, 1)) * smoothstep(clamp((1 - u) / 0.16, 0, 1));
+            const lum = lerp(0.24, 0.88, profile) * lerp(0.55, 1.0, crown);
+            // Slight fine micro-turn lines along the ridge
+            const micro = 0.96 + 0.04 * Math.sin(r * 0.9);
+            const v = clamp(lum * micro, 0.08, 0.98);
+            const idx = (y * size + x) * 4;
+            d[idx]     = Math.round(lerp(42, 240, Math.pow(v, 0.88)));
+            d[idx + 1] = Math.round(lerp(30, 210, Math.pow(v, 1.00)));
+            d[idx + 2] = Math.round(lerp(13, 148, Math.pow(v, 1.24)));
+            d[idx + 3] = 255;
+          }
+        }
+        g.putImageData(img, 0, 0);
+
+        // Soft rim shadows bordering the knurling band
+        g.beginPath();
+        g.arc(half, half, rOut - pR * 0.002, 0, TAU);
+        g.lineWidth = Math.max(1.2, pR * 0.0055);
+        g.strokeStyle = "rgba(26, 18, 6, 0.62)";
+        g.stroke();
+
+        g.beginPath();
+        g.arc(half, half, rKnurlIn, 0, TAU);
+        g.lineWidth = Math.max(1.2, pR * 0.006);
+        g.strokeStyle = "rgba(18, 12, 4, 0.72)";
+        g.stroke();
+
+        // 2. Turned brass shoulder ring separating knurling and scale face
+        g.beginPath();
+        g.arc(half, half, rKnurlIn - pR * 0.002, 0, TAU);
+        g.arc(half, half, rScaleOut, 0, TAU, true);
+        g.fillStyle = "#c8a66a";
+        g.fill("evenodd");
+        g.beginPath();
+        g.arc(half, half, (rKnurlIn + rScaleOut) * 0.5, 0, TAU);
+        g.lineWidth = Math.max(0.8, pR * 0.003);
+        g.strokeStyle = "rgba(255, 242, 206, 0.36)";
+        g.stroke();
+
+        // 3. Broad brushed champagne-brass dial face (rotating concentric lathe grooves)
+        const faceBuf = buildBrushedRingBuffer(size, R_BRASS_IN, R_SCALE_OUT, {
+          base: "#c8a96c",
+          light: "#f8eac4",
+          dark: "#6d552d",
+          patinaLight: "rgba(255, 240, 198, 0.075)",
+          patinaDark: "rgba(74, 53, 22, 0.085)"
+        }, 10103);
+        g.drawImage(faceBuf, 0, 0);
+
+        // 4. Crisp diamond-cut astronomical scale (index 0 at 12 o'clock = totality!)
+        const totalTicks = 72;
+        const step = TAU / totalTicks;
+        const rBase = rScaleOut - pR * 0.009;
+        g.save();
+        g.translate(half, half);
+        for (let i = 0; i < totalTicks; i++) {
+          const a = -Math.PI * 0.5 + i * step;
+          if (i === 0) {
+            const midR = (rScaleIn + rScaleOut) * 0.50;
+            const sz = pR * 0.021;
+            g.save();
+            g.translate(Math.cos(a) * midR, Math.sin(a) * midR);
+            g.rotate(a + Math.PI * 0.5);
+            g.beginPath();
+            g.moveTo(0, -sz * 1.15);
+            g.lineTo(sz * 0.78, 0);
+            g.lineTo(0, sz * 1.15);
+            g.lineTo(-sz * 0.78, 0);
+            g.closePath();
+            g.fillStyle = "#181007";
+            g.fill();
+            g.lineWidth = Math.max(1.0, pR * 0.0038);
+            g.strokeStyle = "rgba(255, 242, 208, 0.45)";
+            g.stroke();
+            g.beginPath();
+            g.arc(0, 0, Math.max(1.3, pR * 0.006), 0, TAU);
+            g.fillStyle = "#f7d188";
+            g.fill();
+            g.restore();
+            continue;
+          }
+          const isMajor = i % 6 === 0;
+          const isMid   = i % 3 === 0;
+          const len = isMajor ? pR * 0.044 : (isMid ? pR * 0.027 : pR * 0.016);
+          const lw  = isMajor ? Math.max(1.2, pR * 0.0044) : Math.max(0.75, pR * 0.0023);
+          const ca = Math.cos(a);
+          const sa = Math.sin(a);
+          g.beginPath();
+          g.moveTo(ca * rBase, sa * rBase);
+          g.lineTo(ca * (rBase - len), sa * (rBase - len));
+          g.lineWidth = lw;
+          g.lineCap = "butt";
+          g.strokeStyle = isMajor ? "rgba(32, 21, 7, 0.90)" : "rgba(44, 30, 12, 0.68)";
+          g.stroke();
+
+          if (i === 18 || i === 36 || i === 54) {
+            const dr = rBase - len - pR * 0.013;
+            g.beginPath();
+            g.arc(ca * dr, sa * dr, Math.max(1.4, pR * 0.0052), 0, TAU);
+            g.fillStyle = "rgba(32, 21, 7, 0.88)";
+            g.fill();
+          }
+        }
+        g.restore();
+
+        return c;
+      }
+
+      function buildOuterChassisBuffer(size) {
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const half = size * 0.5;
+        const pR = half;
+        const rOut = pR * R_OUTER_LIP;
+        const rIn = pR * R_BRASS_OUT;
+
+        g.save();
+        g.translate(half, half);
+
+        g.beginPath();
+        g.arc(0, 0, rOut, 0, TAU);
+        g.arc(0, 0, rIn - pR * 0.006, 0, TAU, true);
+        const bodyGrad = g.createLinearGradient(LX * rOut, LY * rOut, SX * rOut, SY * rOut);
+        bodyGrad.addColorStop(0.00, "#3a4e61");
+        bodyGrad.addColorStop(0.22, "#1f2e3c");
+        bodyGrad.addColorStop(0.55, "#111a24");
+        bodyGrad.addColorStop(0.85, "#0a1017");
+        bodyGrad.addColorStop(1.00, "#15202b");
+        g.fillStyle = bodyGrad;
+        g.fill("evenodd");
+
+        // Crisp outer bevel highlight
+        const bevelGrad = g.createLinearGradient(LX * rOut, LY * rOut, SX * rOut, SY * rOut);
+        bevelGrad.addColorStop(0.00, "rgba(202, 224, 240, 0.45)");
+        bevelGrad.addColorStop(0.35, "rgba(130, 162, 186, 0.14)");
+        bevelGrad.addColorStop(0.58, "rgba(0,0,0,0)");
+        bevelGrad.addColorStop(1.00, "rgba(2, 5, 9, 0.85)");
+        g.beginPath();
+        g.arc(0, 0, rOut - pR * 0.004, 0, TAU);
+        g.lineWidth = Math.max(1.4, pR * 0.0072);
+        g.strokeStyle = bevelGrad;
+        g.stroke();
+
+        // Recessed dark seating lip bordering the rotating brass ring
+        g.beginPath();
+        g.arc(0, 0, rIn + pR * 0.003, 0, TAU);
+        g.lineWidth = Math.max(1.6, pR * 0.0082);
+        g.strokeStyle = "rgba(2, 5, 9, 0.90)";
+        g.stroke();
+
+        // Thin inner rim catchlight facing opposite 10 o'clock
+        const innerGrad = g.createLinearGradient(SX * rIn, SY * rIn, LX * rIn, LY * rIn);
+        innerGrad.addColorStop(0.00, "rgba(168, 198, 220, 0.30)");
+        innerGrad.addColorStop(0.45, "rgba(0,0,0,0)");
+        innerGrad.addColorStop(1.00, "rgba(0,0,0,0.45)");
+        g.beginPath();
+        g.arc(0, 0, rIn + pR * 0.0085, 0, TAU);
+        g.lineWidth = Math.max(0.9, pR * 0.0034);
+        g.strokeStyle = innerGrad;
+        g.stroke();
+
+        // Fixed 12 o'clock brass datum triangle inlaid into the outer chassis lip
+        const tipR = pR * 0.967;
+        const baseR = pR * 0.995;
+        const halfW = pR * 0.0145;
+        g.beginPath();
+        g.moveTo(0, -tipR);
+        g.lineTo(-halfW, -baseR);
+        g.lineTo(halfW, -baseR);
+        g.closePath();
+        g.fillStyle = "#080d12";
+        g.fill();
+        g.lineWidth = Math.max(0.8, pR * 0.0022);
+        g.strokeStyle = "rgba(182, 204, 224, 0.25)";
+        g.stroke();
+
+        g.beginPath();
+        g.moveTo(0, -pR * 0.971);
+        g.lineTo(-halfW * 0.62, -pR * 0.991);
+        g.lineTo(halfW * 0.62, -pR * 0.991);
+        g.closePath();
+        const pipGrad = g.createLinearGradient(-halfW, -baseR, halfW, -tipR);
+        pipGrad.addColorStop(0.0, "#faecc8");
+        pipGrad.addColorStop(0.55, "#d8b878");
+        pipGrad.addColorStop(1.0, "#8f6f38");
+        g.fillStyle = pipGrad;
+        g.fill();
+
+        g.restore();
+        return c;
+      }
+
+      function buildSteelPlateBaseBuffer(size) {
+        // Fixed brushed gunmetal steel faceplate + continuous anisotropic sheen + chamfer bevels
+        const c = buildBrushedRingBuffer(size, R_PLATE_IN, R_PLATE_OUT, {
+          base: "#1a2531",
+          light: "#4e647a",
+          dark: "#080d14",
+          patinaLight: "rgba(130, 164, 194, 0.05)",
+          patinaDark: "rgba(4, 8, 13, 0.08)"
+        }, 20207);
+        const sheen = buildConicSheenOverlay(size, R_PLATE_IN, R_PLATE_OUT, {
+          hiRGB: [186, 210, 232],
+          loRGB: [3, 7, 13],
+          hiStrength: 0.24,
+          loStrength: 0.48,
+          lobePow: 3.6
+        });
+        const g = c.getContext("2d");
+        g.drawImage(sheen, 0, 0);
+
+        const half = size * 0.5;
+        const pR = half;
+        const rOut = pR * R_PLATE_OUT;
+        const rIn = pR * R_PLATE_IN;
+
+        g.save();
+        g.translate(half, half);
+
+        // Fixed brass index needle at 12 o'clock pointing to the moving scale
+        const nw = Math.max(1.4, pR * 0.0048);
+        g.beginPath();
+        g.moveTo(0, -rOut + pR * 0.003);
+        g.lineTo(-nw * 1.15, -rOut + pR * 0.025);
+        g.lineTo(nw * 1.15, -rOut + pR * 0.025);
+        g.closePath();
+        g.fillStyle = "#060a0f";
+        g.fill();
+        g.beginPath();
+        g.moveTo(0, -rOut + pR * 0.005);
+        g.lineTo(-nw * 0.72, -rOut + pR * 0.023);
+        g.lineTo(nw * 0.72, -rOut + pR * 0.023);
+        g.closePath();
+        g.fillStyle = "#e8cb8e";
+        g.fill();
+
+        // Outer & inner bevel chamfers
+        const outerBevel = g.createLinearGradient(LX * rOut, LY * rOut, SX * rOut, SY * rOut);
+        outerBevel.addColorStop(0.0, "rgba(196, 218, 236, 0.36)");
+        outerBevel.addColorStop(0.42, "rgba(0, 0, 0, 0)");
+        outerBevel.addColorStop(1.0, "rgba(0, 0, 0, 0.65)");
+        g.beginPath();
+        g.arc(0, 0, rOut - pR * 0.0015, 0, TAU);
+        g.lineWidth = Math.max(1.0, pR * 0.0038);
+        g.strokeStyle = outerBevel;
+        g.stroke();
+
+        const innerBevel = g.createLinearGradient(SX * rIn, SY * rIn, LX * rIn, LY * rIn);
+        innerBevel.addColorStop(0.0, "rgba(170, 198, 222, 0.25)");
+        innerBevel.addColorStop(0.48, "rgba(0, 0, 0, 0)");
+        innerBevel.addColorStop(1.0, "rgba(0, 0, 0, 0.78)");
+        g.beginPath();
+        g.arc(0, 0, rIn + pR * 0.0015, 0, TAU);
+        g.lineWidth = Math.max(1.0, pR * 0.0038);
+        g.strokeStyle = innerBevel;
+        g.stroke();
+
+        g.beginPath();
+        g.arc(0, 0, (rIn + pR * R_THROAT_OUT) * 0.5, 0, TAU);
+        g.lineWidth = Math.max(1.4, pR * (R_PLATE_IN - R_THROAT_OUT));
+        g.strokeStyle = "#03070b";
+        g.stroke();
+
+        g.restore();
+        return c;
+      }
+
+      function buildSolarGranulationBuffer(size, seed, scale) {
+        // Rich high-contrast incandescent apricot convective plasma granulation
+        const c = makeCanvas(size, size);
+        const g = c.getContext("2d");
+        const img = g.createImageData(size, size);
+        const d = img.data;
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const nx = (x / size) * scale;
+            const ny = (y / size) * scale;
+            const n1 = tileNoise2D(nx, ny, scale, seed);
+            const n2 = tileNoise2D(nx * 2, ny * 2, scale * 2, seed + 17);
+            const n3 = tileNoise2D(nx * 4, ny * 4, scale * 4, seed + 53);
+            const n4 = tileNoise2D(nx * 8, ny * 8, scale * 8, seed + 97);
+            // Crisp dark intergranular lanes + bright rounded boiling convection domes
+            const fbm = n1 * 0.44 + n2 * 0.30 + n3 * 0.17 + n4 * 0.09;
+            const dome = 1 - Math.abs(n2 * 2 - 1);
+            const ridge = Math.pow(clamp(fbm * 0.68 + dome * 0.42, 0, 1), 1.35);
+            const idx = (y * size + x) * 4;
+            // Rich apricot-amber solar palette (deep rust lanes -> glowing apricot -> white-gold hot peaks)
+            d[idx]     = Math.round(lerp(138, 255, Math.pow(ridge, 0.48)));
+            d[idx + 1] = Math.round(lerp(34, 224, Math.pow(ridge, 1.06)));
+            d[idx + 2] = Math.round(lerp(4, 152, Math.pow(ridge, 2.15)));
+            d[idx + 3] = 255;
+          }
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function ensureTextures() {
+        const sizeChanged = vw !== cachedVW || vh !== cachedVH || dpr !== cachedDPR;
+        if (sizeChanged || !bgCanvas) {
+          bgCanvas = buildEnamelBackdrop();
+          cachedVW = vw;
+          cachedVH = vh;
+          cachedDPR = dpr;
+        }
+        const targetTex = Math.min(1280, Math.max(768, Math.round(R * dpr * 2.04)));
+        if (!rotatingBrassCanvas || Math.abs(R * dpr - cachedR) > 36) {
+          cachedR = R * dpr;
+          outerChassisCanvas = buildOuterChassisBuffer(targetTex);
+          rotatingBrassCanvas = buildRotatingBrassRingBuffer(targetTex);
+          brassSheenCanvas = buildConicSheenOverlay(targetTex, R_BRASS_IN, R_SCALE_OUT, {
+            hiRGB: [255, 244, 212],
+            loRGB: [26, 17, 6],
+            hiStrength: 0.40,
+            loStrength: 0.46,
+            lobePow: 3.1
+          });
+          knurlSheenCanvas = buildConicSheenOverlay(targetTex, R_KNURL_IN - 0.004, R_BRASS_OUT, {
+            hiRGB: [255, 243, 210],
+            loRGB: [18, 12, 4],
+            hiStrength: 0.44,
+            loStrength: 0.52,
+            lobePow: 2.6
+          });
+          steelPlateBaseCanvas = buildSteelPlateBaseBuffer(targetTex);
+
+          if (!bladeBrushCanvas) {
+            bladeBrushCanvas = buildBladeBrushTexture(512);
+          }
+          if (!sunCanvasA) {
+            sunCanvasA = buildSolarGranulationBuffer(256, 701, 7);
+            sunCanvasB = buildSolarGranulationBuffer(256, 919, 12);
+          }
+        }
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vw = Math.max(1, window.innerWidth);
+        vh = Math.max(1, window.innerHeight);
+        canvas.width = Math.round(vw * dpr);
+        canvas.height = Math.round(vh * dpr);
+        cx = vw * 0.5;
+        cy = vh * 0.5;
+        // Monumental presence with slim breathing margin on desktop and phone alike
+        const minSide = Math.min(vw, vh);
+        R = minSide * (vw < vh ? 0.455 : 0.440);
+        // On tall phone screens, nudge instrument slightly above center to leave calm room for the hint
+        if (vh > vw * 1.15) {
+          cy = vh * 0.485;
+        }
+        ensureTextures();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Helper: Draw Chamfered Bevel Rim Stroke                           */
+      /* ------------------------------------------------------------------ */
+
+      function drawBevelArc(radius, thickness, litColor, shadowColor, flipInner) {
+        const s = flipInner ? -1 : 1;
+        const grad = ctx.createLinearGradient(
+          LX * radius * s, LY * radius * s,
+          SX * radius * s, SY * radius * s
+        );
+        grad.addColorStop(0.00, litColor);
+        grad.addColorStop(0.32, litColor.replace(/[\d.]+\)$/, (m) => `${(parseFloat(m) * 0.35).toFixed(3)})`));
+        grad.addColorStop(0.55, "rgba(0,0,0,0)");
+        grad.addColorStop(1.00, shadowColor);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, TAU);
+        ctx.lineWidth = thickness;
+        ctx.strokeStyle = grad;
+        ctx.stroke();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 1: Outer Fixed Blue-Black Steel Chassis Collar              */
+      /* ------------------------------------------------------------------ */
+
+      function drawOuterChassis() {
+        ctx.drawImage(outerChassisCanvas, -R, -R, R * 2, R * 2);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 2: Heavy Rotating Champagne-Brass Control Ring              */
+      /* ------------------------------------------------------------------ */
+
+      function drawRotatingBrassRing(ec) {
+        const rKnurlIn = R * R_KNURL_IN;
+        const rScaleOut = R * R_SCALE_OUT;
+        const rScaleIn = R * R_SCALE_IN;
+        const rIn = R * R_BRASS_IN;
+
+        // Cast subtle directional shadow under brass ring onto the inner seam gap
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(SX * R * 0.005, SY * R * 0.005, R * (R_BRASS_OUT + 0.002), 0, TAU);
+        ctx.arc(0, 0, rIn, 0, TAU, true);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+        ctx.fill("evenodd");
+        ctx.restore();
+
+        // Single fast rotated draw of knurling + brushed brass + engraved scale!
+        ctx.save();
+        ctx.rotate(dialAngle);
+        ctx.drawImage(rotatingBrassCanvas, -R, -R, R * 2, R * 2);
+        ctx.restore();
+
+        // Smooth pixel-continuous fixed 10 o'clock studio sheen sliding over moving metal!
+        ctx.drawImage(knurlSheenCanvas, -R, -R, R * 2, R * 2);
+        ctx.drawImage(brassSheenCanvas, -R, -R, R * 2, R * 2);
+
+        // Warm eclipse reflection kissing inner shoulder of brass ring during totality
+        if (ec.graze > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, rScaleOut, 0, TAU);
+          ctx.arc(0, 0, rIn, 0, TAU, true);
+          ctx.clip("evenodd");
+          const wg = ctx.createRadialGradient(0, 0, rIn, 0, 0, rScaleOut);
+          wg.addColorStop(0.00, `rgba(255, 168, 86, ${(ec.graze * 0.32).toFixed(3)})`);
+          wg.addColorStop(0.42, `rgba(255, 148, 66, ${(ec.graze * 0.14).toFixed(3)})`);
+          wg.addColorStop(1.00, "rgba(255, 140, 60, 0)");
+          ctx.fillStyle = wg;
+          ctx.fillRect(-rScaleOut, -rScaleOut, rScaleOut * 2, rScaleOut * 2);
+          ctx.restore();
+        }
+
+        // Crisp turned shoulder & bevel chamfers ringing the brass control dial
+        ctx.save();
+        drawBevelArc((rKnurlIn + rScaleOut) * 0.5, R * (R_KNURL_IN - R_SCALE_OUT) + R * 0.001,
+          "rgba(255, 245, 214, 0.56)", "rgba(38, 25, 8, 0.54)", false);
+        drawBevelArc(rScaleOut - R * 0.0015, Math.max(0.9, R * 0.0038),
+          "rgba(255, 246, 222, 0.56)", "rgba(30, 20, 7, 0.56)", false);
+        drawBevelArc(rScaleIn, Math.max(0.9, R * 0.0038),
+          "rgba(255, 243, 212, 0.36)", "rgba(26, 17, 6, 0.54)", true);
+
+        // Sloped inner brass chamfer descending into the dark mechanical seam
+        ctx.beginPath();
+        ctx.arc(0, 0, rScaleIn - R * 0.001, 0, TAU);
+        ctx.arc(0, 0, rIn, 0, TAU, true);
+        const innerBevelGrad = ctx.createLinearGradient(LX * rScaleIn, LY * rScaleIn, SX * rScaleIn, SY * rScaleIn);
+        innerBevelGrad.addColorStop(0.00, "#755a2e");
+        innerBevelGrad.addColorStop(0.38, "#c9a668");
+        innerBevelGrad.addColorStop(0.76, "#faeac2");
+        innerBevelGrad.addColorStop(1.00, "#d7b676");
+        ctx.fillStyle = innerBevelGrad;
+        ctx.fill("evenodd");
+
+        // Crisp dark undercut shadow seam separating moving brass from fixed steel plate
+        ctx.beginPath();
+        ctx.arc(0, 0, (rIn + R * R_PLATE_OUT) * 0.5, 0, TAU);
+        ctx.lineWidth = Math.max(1.8, R * (R_BRASS_IN - R_PLATE_OUT) + R * 0.002);
+        ctx.strokeStyle = "#03070b";
+        ctx.stroke();
+
+        // Subtle warm lip catchlight during corona bloom
+        if (ec.graze > 0.02) {
+          ctx.beginPath();
+          ctx.arc(0, 0, rIn + R * 0.003, 0, TAU);
+          ctx.lineWidth = Math.max(1.0, R * 0.005);
+          ctx.strokeStyle = `rgba(255, 198, 122, ${(ec.graze * 0.56).toFixed(3)})`;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 3: Fixed Broad Blue-Black Steel Faceplate, HELIOS & Screws  */
+      /* ------------------------------------------------------------------ */
+
+      function drawFixedSteelPlate(ec) {
+        const rOut = R * R_PLATE_OUT;
+        const rIn  = R * R_PLATE_IN;
+
+        // Pre-baked brushed gunmetal steel faceplate + continuous conic sheen + index + bevels
+        ctx.drawImage(steelPlateBaseCanvas, -R, -R, R * 2, R * 2);
+
+        // Soft warm corona light grazing inward across the blue-black steel faceplate
+        if (ec.corona > 0.005 || ec.race > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, rOut, 0, TAU);
+          ctx.arc(0, 0, rIn, 0, TAU, true);
+          ctx.clip("evenodd");
+          const glow = ec.corona * 0.28 + ec.race * 0.09;
+          const eg = ctx.createRadialGradient(0, 0, rIn, 0, 0, rOut);
+          eg.addColorStop(0.00, `rgba(255, 162, 82, ${glow.toFixed(3)})`);
+          eg.addColorStop(0.45, `rgba(218, 118, 48, ${(glow * 0.38).toFixed(3)})`);
+          eg.addColorStop(1.00, "rgba(180, 90, 30, 0)");
+          ctx.fillStyle = eg;
+          ctx.fillRect(-rOut, -rOut, rOut * 2, rOut * 2);
+          ctx.restore();
+        }
+
+        // Engraved "HELIOS" along 6 o'clock upright arc
+        drawEngravedHelios(ec);
+
+        // 6 tiny countersunk slotted champagne-brass screws
+        for (let i = 0; i < SCREW_ANGLES.length; i++) {
+          drawSlottedScrew(SCREW_ANGLES[i], SCREW_SLOTS[i], ec);
+        }
+      }
+
+      function drawEngravedHelios(ec) {
+        // Curved upright intaglio engraving along the bottom (6 o'clock) arc of the steel plate.
+        const text = "HELIOS";
+        const rText = R * SCREW_RADIUS;
+        const fontPx = Math.max(8.5, R * 0.056);
+        const charSpread = 0.072; // Angular spacing in radians per glyph (generous wide tracking)
+
+        ctx.save();
+        ctx.font = `500 ${fontPx.toFixed(2)}px "Optima", "Avenir Next", "Helvetica Neue", Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const totalArc = (text.length - 1) * charSpread;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          // Read left-to-right at 6 o'clock: angle sweeps from +90+half down to +90-half
+          const a = Math.PI * 0.5 + totalArc * 0.5 - i * charSpread;
+          const x = Math.cos(a) * rText;
+          const y = Math.sin(a) * rText;
+
+          ctx.save();
+          ctx.translate(x, y);
+          // Rotate upright relative to the bottom arc
+          ctx.rotate(a - Math.PI * 0.5);
+
+          // Tiny incised highlight lip inside lower-right edge facing 10 o'clock light
+          const dLip = Math.max(0.55, R * 0.0020);
+          ctx.fillStyle = ec.corona > 0.1
+            ? `rgba(255, 212, 152, ${(0.34 + ec.corona * 0.24).toFixed(3)})`
+            : "rgba(232, 206, 154, 0.30)";
+          ctx.fillText(ch, SX * dLip, SY * dLip);
+
+          // Deep engraved groove body
+          ctx.fillStyle = "rgba(3, 6, 10, 0.92)";
+          ctx.fillText(ch, 0, 0);
+
+          // Very soft champagne-gold gilt wash sitting inside the engraved stroke
+          ctx.fillStyle = "rgba(218, 190, 132, 0.56)";
+          ctx.fillText(ch, 0, -dLip * 0.22);
+
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawSlottedScrew(angle, slotAngle, ec) {
+        const sr = R * SCREW_RADIUS;
+        const x = Math.cos(angle) * sr;
+        const y = Math.sin(angle) * sr;
+        const rHead = Math.max(3.2, R * 0.0175);
+        const rWell = rHead * 1.24;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Countersunk dark steel bore well
+        ctx.beginPath();
+        ctx.arc(0, 0, rWell, 0, TAU);
+        ctx.fillStyle = "#060a0f";
+        ctx.fill();
+
+        // Catchlight on the steel bore edge opposite 10 o'clock
+        ctx.beginPath();
+        ctx.arc(0, 0, rWell - 0.5, 0, TAU);
+        ctx.lineWidth = Math.max(0.7, R * 0.002);
+        const wellGrad = ctx.createLinearGradient(LX * rWell, LY * rWell, SX * rWell, SY * rWell);
+        wellGrad.addColorStop(0.0, "rgba(0, 0, 0, 0.7)");
+        wellGrad.addColorStop(0.7, "rgba(155, 182, 206, 0.30)");
+        wellGrad.addColorStop(1.0, "rgba(195, 218, 236, 0.42)");
+        ctx.strokeStyle = wellGrad;
+        ctx.stroke();
+
+        // Slightly domed brushed champagne-brass screw head
+        ctx.beginPath();
+        ctx.arc(0, 0, rHead, 0, TAU);
+        const hg = ctx.createRadialGradient(
+          LX * rHead * 0.42, LY * rHead * 0.42, rHead * 0.08,
+          0, 0, rHead
+        );
+        hg.addColorStop(0.00, "#faecc8");
+        hg.addColorStop(0.45, "#d2b172");
+        hg.addColorStop(0.88, "#7e6131");
+        hg.addColorStop(1.00, "#4c3818");
+        ctx.fillStyle = hg;
+        ctx.fill();
+
+        // Warm eclipse glint on screws closest to the diamond flare
+        if (ec.diamond > 0.08) {
+          const proximity = Math.pow(Math.max(0, Math.cos(angle - DIAMOND_ANGLE)), 2);
+          if (proximity > 0.1) {
+            ctx.beginPath();
+            ctx.arc(0, 0, rHead, 0, TAU);
+            ctx.fillStyle = `rgba(255, 198, 128, ${(proximity * ec.diamond * 0.32).toFixed(3)})`;
+            ctx.fill();
+          }
+        }
+
+        // Machined screw slot with inner wall shadow & light-facing catchlight
+        ctx.save();
+        ctx.rotate(slotAngle);
+        const slotW = rHead * 1.92;
+        const slotH = Math.max(1.2, rHead * 0.30);
+
+        // Clip slot cleanly to screw head circle
+        ctx.beginPath();
+        ctx.arc(0, 0, rHead * 0.98, 0, TAU);
+        ctx.clip();
+
+        ctx.fillStyle = "#161009";
+        ctx.fillRect(-slotW * 0.5, -slotH * 0.5, slotW, slotH);
+
+        // Tiny bright lip along the slot wall catching the 10 o'clock light
+        const localLX = LX * Math.cos(-slotAngle) - LY * Math.sin(-slotAngle);
+        const localLY = LX * Math.sin(-slotAngle) + LY * Math.cos(-slotAngle);
+        const lipSide = localLY >= 0 ? -slotH * 0.5 : slotH * 0.5;
+        ctx.strokeStyle = "rgba(255, 245, 214, 0.52)";
+        ctx.lineWidth = Math.max(0.6, rHead * 0.10);
+        ctx.beginPath();
+        ctx.moveTo(-slotW * 0.5, lipSide);
+        ctx.lineTo(slotW * 0.5, lipSide);
+        ctx.stroke();
+
+        // Subtle shadow hint on opposing wall
+        ctx.strokeStyle = `rgba(0,0,0,${localLX > 0 ? 0.5 : 0.65})`;
+        ctx.beginPath();
+        ctx.moveTo(-slotW * 0.5, -lipSide);
+        ctx.lineTo(slotW * 0.5, -lipSide);
+        ctx.stroke();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 4: Stepped Inner Champagne-Brass Aperture Throat Collar     */
+      /* ------------------------------------------------------------------ */
+
+      function drawInnerBrassThroat(ec) {
+        const rOut = R * R_THROAT_OUT;
+        const rIn  = R * R_IRIS;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, rOut, 0, TAU);
+        ctx.arc(0, 0, rIn, 0, TAU, true);
+        // Sloped recessed chamfer: darker on top-left wall, catches warm light on bottom-right wall!
+        const tg = ctx.createLinearGradient(LX * rOut, LY * rOut, SX * rOut, SY * rOut);
+        tg.addColorStop(0.00, "#5e4620");
+        tg.addColorStop(0.28, "#a28246");
+        tg.addColorStop(0.58, "#dfbe7d");
+        tg.addColorStop(0.84, "#faecc8");
+        tg.addColorStop(1.00, "#cfa96a");
+        ctx.fillStyle = tg;
+        ctx.fill("evenodd");
+
+        // Fine concentric machining rings inside throat collar
+        ctx.clip("evenodd");
+        for (let f = 0.008; f < R_THROAT_OUT - R_IRIS; f += 0.009) {
+          ctx.beginPath();
+          ctx.arc(0, 0, R * (R_IRIS + f), 0, TAU);
+          ctx.lineWidth = 0.6;
+          ctx.strokeStyle = (Math.round(f * 1000) % 2 === 0)
+            ? "rgba(255, 240, 200, 0.14)"
+            : "rgba(32, 20, 6, 0.18)";
+          ctx.stroke();
+        }
+
+          // Dynamic warm solar / corona fire grazing the angled brass throat collar!
+        const throatFire = clamp(ec.graze * 0.72 + ec.openGlow * 0.16, 0, 1);
+        if (throatFire > 0.01) {
+          const fg = ctx.createRadialGradient(0, 0, rIn, 0, 0, rOut);
+          fg.addColorStop(0.00, `rgba(255, 178, 92, ${(throatFire * 0.56).toFixed(3)})`);
+          fg.addColorStop(0.45, `rgba(240, 128, 48, ${(throatFire * 0.28).toFixed(3)})`);
+          fg.addColorStop(1.00, "rgba(210, 88, 24, 0)");
+          ctx.fillStyle = fg;
+          ctx.fillRect(-rOut, -rOut, rOut * 2, rOut * 2);
+        }
+
+        // Directional highlight on the throat bevel near the blazing diamond ring
+        if (ec.diamond > 0.03) {
+          const dx = Math.cos(DIAMOND_ANGLE) * rIn;
+          const dy = Math.sin(DIAMOND_ANGLE) * rIn;
+          const dg = ctx.createRadialGradient(dx, dy, 0, dx, dy, R * 0.18);
+          dg.addColorStop(0.0, `rgba(255, 246, 214, ${(ec.diamond * 0.85).toFixed(3)})`);
+          dg.addColorStop(0.4, `rgba(255, 178, 92, ${(ec.diamond * 0.36).toFixed(3)})`);
+          dg.addColorStop(1.0, "rgba(255, 140, 50, 0)");
+          ctx.fillStyle = dg;
+          ctx.fillRect(-rOut, -rOut, rOut * 2, rOut * 2);
+        }
+
+        ctx.restore();
+
+        // Crisp outer rim lip of throat collar & deep undercut shadow right above blade chamber
+        ctx.save();
+        drawBevelArc(rOut - R * 0.001, Math.max(0.8, R * 0.003),
+          "rgba(255, 244, 212, 0.32)", "rgba(25, 16, 5, 0.65)", true);
+        ctx.beginPath();
+        ctx.arc(0, 0, rIn + R * 0.002, 0, TAU);
+        ctx.lineWidth = Math.max(1.5, R * 0.0075);
+        ctx.strokeStyle = "rgba(2, 4, 8, 0.90)";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 5: Boiling Incandescent Apricot Sun (Inside Aperture)       */
+      /* ------------------------------------------------------------------ */
+
+      function drawSun(ec, timeS) {
+        const rIris = R * R_IRIS;
+
+        // Deep obsidian void behind the blades
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, rIris + 1, 0, TAU);
+        ctx.fillStyle = "#04070b";
+        ctx.fill();
+        ctx.restore();
+
+        // Pinprick flash or boiling solar disc visible through the aperture
+        if (ec.rAp <= 0.0008 && ec.breathEmber <= 0.005) {
+          return;
+        }
+
+        // Solar disc extends comfortably beyond rAp so limb darkening hugs the real aperture edge
+        const discR = Math.max(R * 0.018, R * (ec.rAp * 1.18 + 0.018));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(rIris, discR * 1.45), 0, TAU);
+        ctx.clip();
+
+        if (ec.rAp > 0.001) {
+          // Base deep incandescent apricot photosphere
+          const sunGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, discR);
+          sunGrad.addColorStop(0.00, "#ffd898");
+          sunGrad.addColorStop(0.38, "#f7a246");
+          sunGrad.addColorStop(0.74, "#d65d1a");
+          sunGrad.addColorStop(0.93, "#8f2c09");
+          sunGrad.addColorStop(1.00, "#501404");
+          ctx.fillStyle = sunGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, discR, 0, TAU);
+          ctx.fill();
+
+          // Two counter-drifting procedural granulation layers = rich slow boiling convection!
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, discR, 0, TAU);
+          ctx.clip();
+
+          const scaleA = R * 0.74;
+          const rotA = timeS * 0.044;
+          const driftAX = Math.sin(timeS * 0.16) * R * 0.036;
+          const driftAY = Math.cos(timeS * 0.12) * R * 0.036;
+
+          ctx.globalAlpha = 0.86;
+          ctx.globalCompositeOperation = "source-over";
+          ctx.save();
+          ctx.translate(driftAX, driftAY);
+          ctx.rotate(rotA);
+          ctx.drawImage(sunCanvasA, -scaleA, -scaleA, scaleA * 2, scaleA * 2);
+          ctx.restore();
+
+          const scaleB = R * 0.54;
+          const rotB = -timeS * 0.032 + 1.1;
+          const driftBX = Math.cos(timeS * 0.21) * R * 0.028;
+          const driftBY = Math.sin(timeS * 0.18) * R * 0.028;
+          ctx.globalAlpha = 0.52;
+          ctx.globalCompositeOperation = "overlay";
+          ctx.save();
+          ctx.translate(driftBX, driftBY);
+          ctx.rotate(rotB);
+          ctx.drawImage(sunCanvasB, -scaleB, -scaleB, scaleB * 2, scaleB * 2);
+          ctx.restore();
+
+          // Realistic solar limb darkening & warm apricot-to-white-gold core depth
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1.0;
+          const ld = ctx.createRadialGradient(0, 0, 0, 0, 0, discR);
+          ld.addColorStop(0.00, "rgba(255, 242, 206, 0.30)");
+          ld.addColorStop(0.44, "rgba(252, 174, 82, 0.08)");
+          ld.addColorStop(0.80, "rgba(156, 46, 8, 0.34)");
+          ld.addColorStop(1.00, "rgba(62, 12, 2, 0.78)");
+          ctx.fillStyle = ld;
+          ctx.fillRect(-discR, -discR, discR * 2, discR * 2);
+
+          // Restrained thin incandescent chromospheric limb glow right inside aperture rim
+          const limbR = R * Math.max(0.01, ec.rAp * 1.015);
+          const lg = ctx.createRadialGradient(0, 0, limbR * 0.80, 0, 0, limbR * 1.12);
+          lg.addColorStop(0.00, "rgba(255, 224, 152, 0)");
+          lg.addColorStop(0.68, "rgba(255, 232, 176, 0.28)");
+          lg.addColorStop(0.90, "rgba(255, 250, 228, 0.54)");
+          lg.addColorStop(1.00, "rgba(255, 162, 68, 0)");
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.arc(0, 0, limbR * 1.12, 0, TAU);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        // Pinprick glare boost right as the iris closes to a needle point
+        if (ec.pinprick > 0.01 || ec.breathEmber > 0.01) {
+          const boost = Math.max(ec.pinprick * 0.95, ec.breathEmber);
+          const pr = R * (0.025 + ec.pinprick * 0.065);
+          const pg = ctx.createRadialGradient(0, 0, 0, 0, 0, pr);
+          pg.addColorStop(0.00, `rgba(255, 252, 240, ${boost.toFixed(3)})`);
+          pg.addColorStop(0.28, `rgba(255, 202, 128, ${(boost * 0.65).toFixed(3)})`);
+          pg.addColorStop(1.00, "rgba(255, 120, 40, 0)");
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(0, 0, pr, 0, TAU);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 6: Exact Interlocking 12-Blade Mechanical Iris              */
+      /* ------------------------------------------------------------------ */
+
+      function computeBladeTemplate(ec) {
+        // Exact analytical geometry for blade k = 0; blades 1..11 are rotated by k * PITCH.
+        // Circle C0 of radius R_ARC contains blade 0's metal inside it; its leading edge
+        // runs strictly counterclockwise (decreasing screen angle) from outer wall O0
+        // through neighbor vertex V_{-1} all the way to inner vertex V0.
+        const c0x = ec.c0x;
+        const c0y = ec.c0y;
+        const oc = ec.oc;
+        const tc = Math.atan2(c0y, c0x);
+
+        // Outer intersection O0 with R_IRIS (pick branch near pivot angle 0)
+        const cosOut = clamp((R_IRIS * R_IRIS + oc * oc - R_ARC * R_ARC) / (2 * R_IRIS * oc), -1, 1);
+        const ao1 = tc - Math.acos(cosOut);
+        const ao2 = tc + Math.acos(cosOut);
+        const aO_origin = Math.abs(normAng(ao1)) < Math.abs(normAng(ao2)) ? ao1 : ao2;
+        const o0x = R_IRIS * Math.cos(aO_origin);
+        const o0y = R_IRIS * Math.sin(aO_origin);
+
+        // Next blade circle C1 rotated by +PITCH
+        const cp = Math.cos(PITCH);
+        const sp = Math.sin(PITCH);
+        const c1x = c0x * cp - c0y * sp;
+        const c1y = c0x * sp + c0y * cp;
+
+        // Inner intersection V0 between C0 and C1
+        let v0x = 0;
+        let v0y = 0;
+        if (ec.betaDeg > 0.02) {
+          const dc = Math.hypot(c1x - c0x, c1y - c0y);
+          const mx = (c0x + c1x) * 0.5;
+          const my = (c0y + c1y) * 0.5;
+          const perp = Math.sqrt(Math.max(0, R_ARC * R_ARC - (dc * 0.5) * (dc * 0.5)));
+          const ux = -(c1y - c0y) / dc;
+          const uy = (c1x - c0x) / dc;
+          const x1 = mx + ux * perp;
+          const y1 = my + uy * perp;
+          const x2 = mx - ux * perp;
+          const y2 = my - uy * perp;
+          if (Math.hypot(x1, y1) < Math.hypot(x2, y2)) {
+            v0x = x1;
+            v0y = y1;
+          } else {
+            v0x = x2;
+            v0y = y2;
+          }
+        }
+
+        // Previous vertex V_{-1} is V0 rotated by -PITCH
+        const vmx = v0x * cp + v0y * sp;
+        const vmy = -v0x * sp + v0y * cp;
+
+        // Angles around C0
+        const aO  = Math.atan2(o0y - c0y, o0x - c0x);
+        const aVm = Math.atan2(vmy - c0y, vmx - c0x);
+        const aV0 = Math.atan2(v0y - c0y, v0x - c0x);
+
+        return {
+          c0x, c0y, c1x, c1y,
+          o0x, o0y,
+          v0x, v0y,
+          vmx, vmy,
+          aO_origin,
+          aO, aVm, aV0,
+          // On circle C1 (rotated +PITCH), V0 sits at aVm + PITCH and O1 sits at aO + PITCH
+          aV0_on_C1: aVm + PITCH,
+          aO1_on_C1: aO + PITCH
+        };
+      }
+
+      function traceBladeTile(b, k) {
+        // Traces the exact disjoint visible curvilinear tile S_k for blade k.
+        // Every single seam 0->1, 1->2, ..., 10->11, 11->0 shares the exact same boundary!
+        const ang = k * PITCH;
+        const ca = Math.cos(ang);
+        const sa = Math.sin(ang);
+
+        const ckx = (b.c0x * ca - b.c0y * sa) * R;
+        const cky = (b.c0x * sa + b.c0y * ca) * R;
+        const cnx = (b.c1x * ca - b.c1y * sa) * R;
+        const cny = (b.c1x * sa + b.c1y * ca) * R;
+        const okx = (b.o0x * ca - b.o0y * sa) * R;
+        const oky = (b.o0x * sa + b.o0y * ca) * R;
+
+        const rArc = R_ARC * R;
+        const rIris = R_IRIS * R;
+
+        ctx.beginPath();
+        ctx.moveTo(okx, oky);
+        // Leading edge of blade k (O_k -> V_{k-1} -> V_k), CCW (decreasing screen angle)
+        ctx.arc(ckx, cky, rArc, b.aO + ang, b.aV0 + ang, true);
+        // Trailing boundary tucked under blade k+1 (V_k -> O_{k+1}), CW (increasing angle)
+        ctx.arc(cnx, cny, rArc, b.aV0_on_C1 + ang, b.aO1_on_C1 + ang, false);
+        // Outer housing perimeter (O_{k+1} -> O_k), CCW
+        ctx.arc(0, 0, rIris, b.aO_origin + PITCH + ang, b.aO_origin + ang, true);
+        ctx.closePath();
+
+        return { ckx, cky, cnx, cny, ang };
+      }
+
+      function drawIrisBlades(ec) {
+        const b = computeBladeTemplate(ec);
+        const rArc = R_ARC * R;
+        const rIris = R_IRIS * R;
+
+        // Clip entire iris chamber cleanly inside throat collar
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, rIris + 0.5, 0, TAU);
+        ctx.clip();
+
+        // Subtle dark base inside chamber behind blades (eliminates any subpixel anti-alias leaks)
+        if (ec.betaDeg <= 0.1) {
+          ctx.fillStyle = "#080d13";
+          ctx.fillRect(-rIris, -rIris, rIris * 2, rIris * 2);
+        }
+
+        // Precompute mid-blade normal/seam angles for anisotropic sheen & micro tone variation
+        const seamMid = b.aO * 0.5 + b.aVm * 0.5;
+
+        // Pass 1: Disjoint exact cyclic tiles S_0..S_11 (no 11->0 discontinuity possible!)
+        for (let k = 0; k < BLADE_COUNT; k++) {
+          ctx.save();
+          const meta = traceBladeTile(b, k);
+          ctx.clip();
+
+          // 1a. Curved satin-brushed forged steel texture aligned rigidly to each moving blade
+          const bladeRot = meta.ang + ec.betaRad + 0.52;
+          const midRad = rIris * 0.62;
+          const texSize = rIris * 1.48;
+          ctx.save();
+          ctx.translate(
+            Math.cos(meta.ang + seamMid * 0.18 + 0.36) * midRad * 0.32,
+            Math.sin(meta.ang + seamMid * 0.18 + 0.36) * midRad * 0.32
+          );
+          ctx.rotate(bladeRot);
+          ctx.drawImage(bladeBrushCanvas, -texSize * 0.5, -texSize * 0.5, texSize, texSize);
+          ctx.restore();
+
+          // 1b. Anisotropic satin face tone: alternates bright cool silver-slate & deep blue-black
+          //     across the 12 spiral blades and slides continuously as they pivot!
+          const faceAng = meta.ang + 0.34;
+          const fx = Math.cos(faceAng);
+          const fy = Math.sin(faceAng);
+          const keyDot = fx * LX + fy * LY;
+          const aniso = Math.pow(Math.abs(Math.cos(bladeRot - (LIGHT_ANGLE + Math.PI * 0.5))), 2.2);
+          const microShift = ((k * 7) % 12 - 5.5) * 0.008;
+          const bright = clamp(0.24 + 0.34 * (0.5 + 0.5 * keyDot) + 0.28 * aniso + microShift, 0.06, 0.92);
+
+          // Gradient across the blade width so each curved leaf feels softly crowned & three-dimensional
+          const gA = meta.ang + 0.12;
+          const gB = meta.ang + 0.72;
+          const bg = ctx.createLinearGradient(
+            Math.cos(gA) * rIris * 0.78, Math.sin(gA) * rIris * 0.78,
+            Math.cos(gB) * rIris * 0.44, Math.sin(gB) * rIris * 0.44
+          );
+          const hiR = Math.round(lerp(36, 98, bright));
+          const hiG = Math.round(lerp(48, 118, bright));
+          const hiB = Math.round(lerp(62, 138, bright));
+          const loR = Math.round(lerp(12, 34, bright));
+          const loG = Math.round(lerp(18, 44, bright));
+          const loB = Math.round(lerp(26, 58, bright));
+          bg.addColorStop(0.00, `rgba(${hiR}, ${hiG}, ${hiB}, 0.74)`);
+          bg.addColorStop(0.55, `rgba(${Math.round((hiR + loR) * 0.5)}, ${Math.round((hiG + loG) * 0.5)}, ${Math.round((hiB + loB) * 0.5)}, 0.70)`);
+          bg.addColorStop(1.00, `rgba(${loR}, ${loG}, ${loB}, 0.84)`);
+          ctx.fillStyle = bg;
+          ctx.fillRect(-rIris, -rIris, rIris * 2, rIris * 2);
+
+          // 1c. Global directional 10 o'clock studio shading across the whole turbine disk
+          const studio = ctx.createLinearGradient(LX * rIris, LY * rIris, SX * rIris, SY * rIris);
+          studio.addColorStop(0.00, "rgba(182, 206, 228, 0.18)");
+          studio.addColorStop(0.45, "rgba(120, 145, 168, 0.04)");
+          studio.addColorStop(0.75, "rgba(4, 8, 14, 0.22)");
+          studio.addColorStop(1.00, "rgba(2, 5, 10, 0.46)");
+          ctx.fillStyle = studio;
+          ctx.fillRect(-rIris, -rIris, rIris * 2, rIris * 2);
+
+          // 1d. Warm solar backlight grazing the inner portion of blades when sun is open
+          if (ec.openGlow > 0.01 && ec.rAp > 0.002) {
+            const innerR = ec.rAp * R;
+            const sg = ctx.createRadialGradient(0, 0, innerR, 0, 0, innerR + R * 0.17);
+            sg.addColorStop(0.00, `rgba(255, 182, 98, ${(ec.openGlow * 0.40).toFixed(3)})`);
+            sg.addColorStop(0.40, `rgba(232, 118, 44, ${(ec.openGlow * 0.14).toFixed(3)})`);
+            sg.addColorStop(1.00, "rgba(180, 72, 20, 0)");
+            ctx.fillStyle = sg;
+            ctx.fillRect(-rIris, -rIris, rIris * 2, rIris * 2);
+          }
+
+          // 1e. Warm eclipse corona bounce grazing the outer curved shoulders during totality
+          if (ec.graze > 0.01) {
+            const cg = ctx.createRadialGradient(0, 0, rIris * 0.56, 0, 0, rIris);
+            cg.addColorStop(0.00, "rgba(255, 145, 62, 0)");
+            cg.addColorStop(0.76, `rgba(228, 120, 46, ${(ec.graze * 0.14).toFixed(3)})`);
+            cg.addColorStop(1.00, `rgba(255, 186, 108, ${(ec.graze * 0.38).toFixed(3)})`);
+            ctx.fillStyle = cg;
+            ctx.fillRect(-rIris, -rIris, rIris * 2, rIris * 2);
+          }
+
+          // 1f. EXACT RAY-PROJECTED CAST SHADOW from neighbor blade k+1 onto blade k!
+          //     Shifting blade k+1's leading circle along (SX, SY) casts a naturally
+          //     wider shadow where the raised edge faces away from 10 o'clock and
+          //     shrinks into a crisp AO crease where it faces into the light.
+          const shPasses = [
+            { off: 0.0180, alpha: 0.24 },
+            { off: 0.0110, alpha: 0.34 },
+            { off: 0.0056, alpha: 0.46 },
+            { off: 0.0020, alpha: 0.62 }
+          ];
+          for (const sp of shPasses) {
+            ctx.beginPath();
+            ctx.arc(
+              meta.cnx + SX * R * sp.off,
+              meta.cny + SY * R * sp.off,
+              rArc,
+              0, TAU
+            );
+            ctx.fillStyle = `rgba(1, 3, 7, ${sp.alpha})`;
+            ctx.fill();
+          }
+
+          // Crisp narrow crevice AO running strictly along neighbor's leading edge
+          ctx.beginPath();
+          ctx.arc(meta.cnx, meta.cny, rArc, b.aV0_on_C1 + meta.ang, b.aO1_on_C1 + meta.ang, false);
+          ctx.lineWidth = Math.max(1.4, R * 0.0085);
+          ctx.strokeStyle = "rgba(1, 3, 6, 0.72)";
+          ctx.stroke();
+
+          // Subtle recessed shadow cast by outer brass throat collar onto blade outer ends
+          ctx.beginPath();
+          ctx.arc(SX * R * 0.010, SY * R * 0.010, rIris, 0, TAU, true);
+          ctx.arc(0, 0, rIris * 1.4, 0, TAU, false);
+          ctx.fillStyle = "rgba(1, 4, 8, 0.42)";
+          ctx.fill("evenodd");
+
+          ctx.restore();
+        }
+
+        // Pass 2: Razor-sharp beveled polished leading edges + crisp seams + backlit lips
+        //         Looping identically over all k = 0..11 guarantees 100% cyclic perfection!
+        for (let k = 0; k < BLADE_COUNT; k++) {
+          const ang = k * PITCH;
+          const ca = Math.cos(ang);
+          const sa = Math.sin(ang);
+          const ckx = (b.c0x * ca - b.c0y * sa) * R;
+          const cky = (b.c0x * sa + b.c0y * ca) * R;
+
+          // Edge normal near midpoint of overlapping seam O_k -> V_{k-1}
+          const midA = b.aO * 0.5 + b.aVm * 0.5 + ang;
+          const enx = Math.cos(midA);
+          const eny = Math.sin(midA);
+          // Edges whose outward step-down normal faces 10 o'clock catch the strongest specular bevel!
+          const lit = clamp(0.5 + 0.5 * (enx * LX + eny * LY), 0, 1);
+          const spec = Math.pow(lit, 1.5);
+
+          // 2a. Razor-thin dark physical step seam separating blade k over blade k-1
+          ctx.beginPath();
+          ctx.arc(ckx, cky, rArc + Math.max(0.5, R * 0.0016), b.aO + ang, b.aVm + ang, true);
+          ctx.lineWidth = Math.max(0.9, R * 0.0028);
+          ctx.strokeStyle = "rgba(1, 3, 6, 0.88)";
+          ctx.stroke();
+
+          // 2b. Fine polished metallic chamfer highlight INSIDE blade k's leading edge
+          const edgeColor = ec.graze > 0.08
+            ? `rgba(${Math.round(lerp(140, 255, Math.max(spec, ec.graze * 0.72)))}, ${Math.round(lerp(166, 214, spec))}, ${Math.round(lerp(190, 152, spec))}, ${(0.24 + spec * 0.56 + ec.graze * 0.18).toFixed(3)})`
+            : `rgba(${Math.round(lerp(122, 232, spec))}, ${Math.round(lerp(148, 240, spec))}, ${Math.round(lerp(174, 248, spec))}, ${(0.22 + spec * 0.58).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(ckx, cky, rArc - Math.max(0.7, R * 0.0024), b.aO + ang, b.aVm + ang, true);
+          ctx.lineWidth = Math.max(0.9, R * 0.0038);
+          ctx.strokeStyle = edgeColor;
+          ctx.stroke();
+
+          // Secondary whisper-soft specular glint right inside the chamfer on brightest edges
+          if (spec > 0.45) {
+            ctx.beginPath();
+            ctx.arc(ckx, cky, rArc - Math.max(1.6, R * 0.0062), b.aO + ang, b.aVm + ang, true);
+            ctx.lineWidth = Math.max(0.7, R * 0.0020);
+            ctx.strokeStyle = `rgba(244, 248, 252, ${((spec - 0.45) * 0.42).toFixed(3)})`;
+            ctx.stroke();
+          }
+
+          // Warm amber grazing line running softly along outer half of seam during totality
+          if (ec.graze > 0.04) {
+            const warmMid = b.aO + (b.aVm - b.aO) * 0.52;
+            ctx.beginPath();
+            ctx.arc(ckx, cky, rArc - Math.max(0.7, R * 0.0022), b.aO + ang, warmMid + ang, true);
+            ctx.lineWidth = Math.max(0.9, R * 0.0035);
+            ctx.strokeStyle = `rgba(255, 198, 128, ${(ec.graze * 0.52).toFixed(3)})`;
+            ctx.stroke();
+          }
+
+          // 2c. Open inner aperture lip (V_{k-1} -> V_k): razor-sharp backlit solar rim!
+          if (ec.betaDeg > 0.12) {
+            ctx.beginPath();
+            ctx.arc(ckx, cky, rArc - Math.max(0.6, R * 0.0022), b.aVm + ang, b.aV0 + ang, true);
+            ctx.lineWidth = Math.max(0.9, R * 0.0034);
+            ctx.strokeStyle = `rgba(255, 188, 108, ${(0.36 + ec.openGlow * 0.44).toFixed(3)})`;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(ckx, cky, rArc + Math.max(0.3, R * 0.0008), b.aVm + ang, b.aV0 + ang, true);
+            ctx.lineWidth = Math.max(0.8, R * 0.0022);
+            ctx.strokeStyle = `rgba(255, 250, 232, ${(0.58 + ec.openGlow * 0.38).toFixed(3)})`;
+            ctx.stroke();
+          }
+        }
+
+        // Subtle crisp inner shadow ring at outer iris housing wall
+        ctx.beginPath();
+        ctx.arc(0, 0, rIris - R * 0.001, 0, TAU);
+        ctx.lineWidth = Math.max(1.4, R * 0.0072);
+        ctx.strokeStyle = "rgba(1, 4, 8, 0.72)";
+        ctx.stroke();
+
+        // Micro central pin-point seal shadow when blades are completely shut
+        if (ec.betaDeg <= 0.12) {
+          const vg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.032);
+          vg.addColorStop(0.0, "rgba(0, 0, 0, 0.85)");
+          vg.addColorStop(0.5, "rgba(2, 5, 10, 0.25)");
+          vg.addColorStop(1.0, "rgba(2, 5, 10, 0)");
+          ctx.fillStyle = vg;
+          ctx.beginPath();
+          ctx.arc(0, 0, R * 0.032, 0, TAU);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 7: Restrained Solar Limb & Inner Halo (Open Iris)           */
+      /* ------------------------------------------------------------------ */
+
+      function drawOpenSolarHalo(ec) {
+        if (ec.rAp <= 0.002) return;
+        const innerR = ec.rAp * R;
+
+        // Very thin crisp white-hot limb & restrained apricot atmospheric kiss around open hole
+        // (kept tightly disciplined so metal blade edges stay razor sharp!).
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+
+        const haloOuter = innerR + R * (0.032 + ec.pinprick * 0.032);
+        const hg = ctx.createRadialGradient(0, 0, Math.max(0.5, innerR * 0.90), 0, 0, haloOuter);
+        const strength = 0.22 * ec.openGlow + 0.36 * ec.pinprick;
+        hg.addColorStop(0.00, "rgba(255, 236, 198, 0)");
+        hg.addColorStop(0.28, `rgba(255, 206, 134, ${(strength * 0.85).toFixed(3)})`);
+        hg.addColorStop(0.56, `rgba(244, 128, 46, ${(strength * 0.34).toFixed(3)})`);
+        hg.addColorStop(1.00, "rgba(208, 78, 18, 0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(0, 0, haloOuter, 0, TAU);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Layer 8: Totality — Hairline of Fire, Delicate Corona & Diamond   */
+      /* ------------------------------------------------------------------ */
+
+      function drawTotality(ec, timeS) {
+        if (ec.race <= 0.002 && ec.corona <= 0.002 && ec.diamond <= 0.002) {
+          return;
+        }
+
+        const rIris = R * R_IRIS;
+        ctx.save();
+
+        // ---- 8A. Delicate Radial Corona Streamers Tracing R_IRIS ----
+        // Strictly fades out before the outer brass edge so petrol enamel stays deep & crisp!
+        if (ec.corona > 0.004) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+
+          // Soft circular inner corona halo hugging R_IRIS (traces the circle, never washes frame)
+          const coronaOut = rIris + R * (0.225 * (0.42 + 0.58 * ec.corona));
+          const cGrad = ctx.createRadialGradient(0, 0, rIris - R * 0.006, 0, 0, coronaOut);
+          cGrad.addColorStop(0.00, "rgba(255, 224, 170, 0)");
+          cGrad.addColorStop(0.04, `rgba(255, 232, 188, ${(ec.corona * 0.34).toFixed(3)})`);
+          cGrad.addColorStop(0.18, `rgba(248, 162, 82, ${(ec.corona * 0.22).toFixed(3)})`);
+          cGrad.addColorStop(0.46, `rgba(218, 108, 42, ${(ec.corona * 0.095).toFixed(3)})`);
+          cGrad.addColorStop(0.78, `rgba(168, 68, 22, ${(ec.corona * 0.025).toFixed(3)})`);
+          cGrad.addColorStop(1.00, "rgba(120, 48, 16, 0)");
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, coronaOut, 0, TAU);
+          ctx.fill();
+
+          // Individual silky coronal plumes & streamers radiating strictly outward from R_IRIS
+          const maxRay = R * 0.29;
+          for (let i = 0; i < streamers.length; i++) {
+            const s = streamers[i];
+            const shimmer = 0.88 + 0.12 * Math.sin(timeS * s.speed + s.phase);
+            const len = s.len * R * ec.corona * shimmer;
+            if (len < 2) continue;
+
+            // Gently stronger & warmer near the diamond side without losing 360-degree poise
+            const dBoost = 0.78 + 0.34 * Math.pow(Math.max(0, Math.cos(s.theta - DIAMOND_ANGLE)), 2);
+            const rayLen = Math.min(maxRay, len * dBoost);
+            const baseR = rIris + R * 0.001;
+            const tipR  = baseR + rayLen;
+            const ca = Math.cos(s.theta);
+            const sa = Math.sin(s.theta);
+
+            const halfW = s.width * R * (0.62 + 0.38 * ec.corona);
+            const nx = -sa * halfW;
+            const ny =  ca * halfW;
+
+            const rg = ctx.createLinearGradient(
+              ca * baseR, sa * baseR,
+              ca * tipR, sa * tipR
+            );
+            const alpha = clamp(s.alpha * ec.corona * dBoost * 0.76, 0, 0.48);
+            const midR = Math.round(lerp(245, 255, s.warm));
+            const midG = Math.round(lerp(166, 212, s.warm));
+            const midB = Math.round(lerp(88, 148, s.warm));
+            rg.addColorStop(0.00, `rgba(255, 244, 212, ${(alpha * 0.92).toFixed(3)})`);
+            rg.addColorStop(0.24, `rgba(${midR}, ${midG}, ${midB}, ${(alpha * 0.56).toFixed(3)})`);
+            rg.addColorStop(0.68, `rgba(218, 108, 42, ${(alpha * 0.14).toFixed(3)})`);
+            rg.addColorStop(1.00, "rgba(180, 74, 24, 0)");
+
+            ctx.fillStyle = rg;
+            ctx.beginPath();
+            ctx.moveTo(ca * baseR + nx, sa * baseR + ny);
+            ctx.lineTo(ca * tipR, sa * tipR);
+            ctx.lineTo(ca * baseR - nx, sa * baseR - ny);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        // ---- 8B. Hairline of Fire Racing Around Closed Iris Perimeter ----
+        if (ec.race > 0.003) {
+          const halfArc = ec.race * Math.PI;
+          const aStart = DIAMOND_ANGLE - halfArc;
+          const aEnd   = DIAMOND_ANGLE + halfArc;
+
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.lineCap = "round";
+
+          // Tight apricot chromosphere halo so the beveled brass throat gleams right behind it
+          ctx.beginPath();
+          ctx.arc(0, 0, rIris, aStart, aEnd, false);
+          ctx.lineWidth = Math.max(2.6, R * (0.011 + ec.corona * 0.006));
+          ctx.strokeStyle = `rgba(244, 122, 38, ${(0.34 * Math.min(1, ec.race * 1.6) + ec.corona * 0.22).toFixed(3)})`;
+          ctx.stroke();
+
+          // Molten gold fire ribbon
+          ctx.beginPath();
+          ctx.arc(0, 0, rIris, aStart, aEnd, false);
+          ctx.lineWidth = Math.max(1.3, R * (0.0048 + ec.corona * 0.0020));
+          ctx.strokeStyle = `rgba(255, 192, 98, ${(0.76 * Math.min(1, ec.race * 1.5) + ec.corona * 0.20).toFixed(3)})`;
+          ctx.stroke();
+
+          // Razor-thin incandescent white-hot photosphere hairline
+          ctx.beginPath();
+          ctx.arc(0, 0, rIris, aStart, aEnd, false);
+          ctx.lineWidth = Math.max(0.85, R * 0.0023);
+          ctx.strokeStyle = `rgba(255, 252, 238, ${(0.90 + ec.corona * 0.10).toFixed(3)})`;
+          ctx.stroke();
+
+          // Crisp advancing molten spark beads while the hairline is still racing
+          if (ec.race < 0.995) {
+            const tips = [aStart, aEnd];
+            for (const ta of tips) {
+              const tx = Math.cos(ta) * rIris;
+              const ty = Math.sin(ta) * rIris;
+              const tr = R * 0.024;
+              const tg = ctx.createRadialGradient(tx, ty, 0, tx, ty, tr);
+              tg.addColorStop(0.00, "rgba(255, 255, 248, 0.96)");
+              tg.addColorStop(0.28, "rgba(255, 202, 118, 0.72)");
+              tg.addColorStop(1.00, "rgba(255, 112, 32, 0)");
+              ctx.fillStyle = tg;
+              ctx.beginPath();
+              ctx.arc(tx, ty, tr, 0, TAU);
+              ctx.fill();
+            }
+          }
+
+          ctx.restore();
+        }
+
+        // ---- 8C. One Brilliant Diamond of Light on the Rim ----
+        if (ec.diamond > 0.01) {
+          const d = ec.diamond * (0.94 + 0.06 * Math.sin(timeS * 4.3));
+          const dx = Math.cos(DIAMOND_ANGLE) * rIris;
+          const dy = Math.sin(DIAMOND_ANGLE) * rIris;
+
+          ctx.save();
+          ctx.translate(dx, dy);
+          ctx.globalCompositeOperation = "lighter";
+
+          // Restrained warm apricot chromatic bloom around diamond bead
+          const outerBloom = R * (0.125 * d + 0.020);
+          const bg = ctx.createRadialGradient(0, 0, 0, 0, 0, outerBloom);
+          bg.addColorStop(0.00, `rgba(255, 255, 250, ${(d * 0.98).toFixed(3)})`);
+          bg.addColorStop(0.10, `rgba(255, 238, 198, ${(d * 0.78).toFixed(3)})`);
+          bg.addColorStop(0.30, `rgba(255, 158, 68, ${(d * 0.34).toFixed(3)})`);
+          bg.addColorStop(1.00, "rgba(220, 92, 24, 0)");
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, outerBloom, 0, TAU);
+          ctx.fill();
+
+          // 6 ultra-fine tapered diffraction spikes (authentic optical lens starburst)
+          const spikeAngles = [
+            0, Math.PI / 3, (2 * Math.PI) / 3
+          ];
+          ctx.rotate(DIAMOND_ANGLE + Math.PI * 0.25);
+          for (let i = 0; i < spikeAngles.length; i++) {
+            const len = R * (i === 0 ? 0.255 : 0.165) * (0.35 + 0.65 * d);
+            const thick = Math.max(0.65, R * (i === 0 ? 0.0028 : 0.0018));
+            ctx.save();
+            ctx.rotate(spikeAngles[i]);
+            const sg = ctx.createLinearGradient(-len, 0, len, 0);
+            sg.addColorStop(0.00, "rgba(255, 180, 90, 0)");
+            sg.addColorStop(0.34, `rgba(255, 224, 158, ${(d * 0.44).toFixed(3)})`);
+            sg.addColorStop(0.50, `rgba(255, 255, 252, ${(d * 0.98).toFixed(3)})`);
+            sg.addColorStop(0.66, `rgba(255, 224, 158, ${(d * 0.44).toFixed(3)})`);
+            sg.addColorStop(1.00, "rgba(255, 180, 90, 0)");
+            ctx.fillStyle = sg;
+            ctx.beginPath();
+            ctx.moveTo(-len, 0);
+            ctx.lineTo(0, -thick);
+            ctx.lineTo(len, 0);
+            ctx.lineTo(0, thick);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Razor-crisp diamond white-hot center pearl
+          const coreR = Math.max(1.8, R * (0.0125 * d + 0.0032));
+          const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR);
+          cg.addColorStop(0.00, "rgba(255, 255, 255, 1)");
+          cg.addColorStop(0.42, "rgba(255, 252, 236, 0.94)");
+          cg.addColorStop(1.00, "rgba(255, 218, 146, 0)");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, coreR, 0, TAU);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Main Render Loop                                                  */
+      /* ------------------------------------------------------------------ */
+
+      function renderFrame(timeS) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(bgCanvas, 0, 0);
+
+        ctx.setTransform(dpr, 0, 0, dpr, cx * dpr, cy * dpr);
+
+        const ec = evaluateEclipse(dialAngle);
+
+        drawOuterChassis();
+        drawRotatingBrassRing(ec);
+        drawFixedSteelPlate(ec);
+        drawInnerBrassThroat(ec);
+        drawSun(ec, timeS);
+        drawIrisBlades(ec);
+        drawOpenSolarHalo(ec);
+        drawTotality(ec, timeS);
+
+        ctx.restore();
+      }
+
+      function updateHint(timeS) {
+        if (overlaySuppressed || hintDismissed) {
+          hintEl.classList.remove("visible");
+          hintEl.classList.add("hidden");
+          return;
+        }
+        // Show once around t = 0.8s, fade cleanly by t = 5.4s (never returns).
+        if (!hintShown && timeS >= 0.75) {
+          hintShown = true;
+          hintEl.classList.add("visible");
+        } else if (hintShown && timeS >= 5.35) {
+          hintDismissed = true;
+          hintEl.classList.remove("visible");
+        }
+      }
+
+      function dismissHintImmediately() {
+        if (!hintDismissed) {
+          hintDismissed = true;
+          hintEl.classList.remove("visible");
+        }
+      }
+
+      function tick(nowMs) {
+        if (!lastFrameMs) lastFrameMs = nowMs;
+        const dt = clamp((nowMs - lastFrameMs) / 1000, 0.001, 0.05);
+        lastFrameMs = nowMs;
+        elapsedS += dt;
+
+        if (!isDragging) {
+          if (introActive) {
+            if (elapsedS <= INTRO_END_S) {
+              dialAngle = evalIntroAngle(elapsedS);
+            } else {
+              introActive = false;
+              autoActive = true;
+            }
+          } else if (autoActive) {
+            dialAngle += autoCycleSpeed(dialAngle) * dt;
+          } else {
+            // Weighted oil-damped coasting after drag release
+            const d = wrapSigned(dialAngle);
+            if (Math.abs(d) < DETENT_BAND && Math.abs(angularVel) < 1.85) {
+              // Subtle magnetic catch pulls slowly into dead-center totality
+              const falloff = 1 - Math.abs(d) / DETENT_BAND;
+              const pull = -d * DETENT_STRENGTH * falloff * falloff;
+              angularVel += pull * dt;
+            }
+            dialAngle += angularVel * dt;
+            angularVel *= Math.exp(-DAMPING_RATE * dt);
+
+            if (Math.abs(angularVel) < 0.0035 && (Math.abs(d) >= DETENT_BAND || Math.abs(d) < 0.0025)) {
+              angularVel = 0;
+              idleTimerS += dt;
+              if (idleTimerS >= IDLE_RESUME_S) {
+                autoActive = true;
+                idleTimerS = 0;
+              }
+            } else {
+              idleTimerS = 0;
+            }
+          }
+        }
+
+        updateHint(elapsedS);
+        renderFrame(elapsedS);
+        window.requestAnimationFrame(tick);
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Pointer, Touch, Wheel & Keyboard Interaction                      */
+      /* ------------------------------------------------------------------ */
+
+      function pointerAngleFromEvent(e) {
+        return Math.atan2(e.clientY - cy, e.clientX - cx);
+      }
+
+      function onPointerDown(e) {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+        // Generous grab area anywhere on the instrument (easy on both mouse and phone)
+        if (dist < R * 0.14 || dist > R * 1.18) return;
+
+        isDragging = true;
+        activePointerId = e.pointerId;
+        introActive = false;
+        autoActive = false;
+        idleTimerS = 0;
+        angularVel = 0;
+        prevPointerAngle = pointerAngleFromEvent(e);
+        prevPointerTimeMs = performance.now();
+        pointerVelBuffer = [];
+        dismissHintImmediately();
+
+        canvas.classList.add("dragging");
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {
+          // Ignore environments that disallow pointer capture
+        }
+        e.preventDefault();
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging || e.pointerId !== activePointerId) return;
+        const nowMs = performance.now();
+        const curAngle = pointerAngleFromEvent(e);
+        // Unwrapped shortest-arc angular delta: seamless across +/-PI & 12 o'clock!
+        const delta = Math.atan2(
+          Math.sin(curAngle - prevPointerAngle),
+          Math.cos(curAngle - prevPointerAngle)
+        );
+        dialAngle += delta;
+
+        const dtS = Math.max(0.002, (nowMs - prevPointerTimeMs) / 1000);
+        const instVel = clamp(delta / dtS, -12, 12);
+        pointerVelBuffer.push({ v: instVel, t: nowMs });
+        while (pointerVelBuffer.length > 0 && nowMs - pointerVelBuffer[0].t > 120) {
+          pointerVelBuffer.shift();
+        }
+
+        prevPointerAngle = curAngle;
+        prevPointerTimeMs = nowMs;
+        e.preventDefault();
+      }
+
+      function onPointerUp(e) {
+        if (!isDragging || (e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        isDragging = false;
+        activePointerId = null;
+        canvas.classList.remove("dragging");
+
+        // Compute weighted release velocity from recent pointer samples
+        const nowMs = performance.now();
+        let sum = 0;
+        let wSum = 0;
+        for (const s of pointerVelBuffer) {
+          const age = nowMs - s.t;
+          if (age <= 140) {
+            const w = 1 - age / 150;
+            sum += s.v * w;
+            wSum += w;
+          }
+        }
+        angularVel = wSum > 0 ? clamp(sum / wSum, -7.5, 7.5) : 0;
+        pointerVelBuffer = [];
+        idleTimerS = 0;
+
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch (_) {
+          // Ignore
+        }
+      }
+
+      function onWheel(e) {
+        e.preventDefault();
+        introActive = false;
+        autoActive = false;
+        idleTimerS = 0;
+        dismissHintImmediately();
+        const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
+        angularVel = clamp(delta * 0.0042, -3.5, 3.5);
+        dialAngle += delta * 0.0024;
+      }
+
+      function onKeyDown(e) {
+        if (e.key === "h" || e.key === "H") {
+          overlaySuppressed = !overlaySuppressed;
+          if (overlaySuppressed) {
+            hintEl.classList.remove("visible");
+            hintEl.classList.add("hidden");
+          } else {
+            hintEl.classList.remove("hidden");
+          }
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          introActive = false;
+          autoActive = false;
+          idleTimerS = 0;
+          angularVel = 0;
+          dismissHintImmediately();
+          dialAngle += (e.key === "ArrowRight" ? 1 : -1) * 5 * DEG;
+        } else if (e.key === " ") {
+          e.preventDefault();
+          introActive = false;
+          autoActive = !autoActive;
+          angularVel = 0;
+          idleTimerS = 0;
+          dismissHintImmediately();
+        }
+      }
+
+      /* ------------------------------------------------------------------ */
+      /*  Boot                                                              */
+      /* ------------------------------------------------------------------ */
+
+      canvas.addEventListener("pointerdown", onPointerDown);
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+      window.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("keydown", onKeyDown);
+      window.addEventListener("resize", resize);
+
+      resize();
+      renderFrame(0);
+      window.requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

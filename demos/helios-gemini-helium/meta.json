@@ -1,0 +1,68 @@
+{
+  "slug": "helios-gemini-helium",
+  "title": "HELIOS",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "A single-file playable mechanical eclipse instrument set into midnight petrol-blue enamel: 12 continuous cyclic-weave steel iris blades, 180-flute milled champagne-brass grip ring, boiling solar granulation, hairline fire race, 128-filament radial corona with diamond ring, and oil-damped interactive rim scrubbing.",
+  "featured": false,
+  "created_at": "2026-12-22T18:12:29Z",
+  "category": "Interactive Instrument",
+  "tags": [
+    "Canvas 2D",
+    "Eclipse",
+    "Mechanical Iris",
+    "Interactive Instrument",
+    "Single File",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch on a clean checkout using the exact same verbatim prompt as helios, with zero manual code edits. The shared verbatim prompt names the original HY4 Flash / OpenCode setup.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 3,
+    "note": "Built and visually refined across 3 Chrome inspection passes (including 2x Retina and mobile) in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, Playwright)",
+    "viewport": "1280x720 desktop (2x Retina) and 390x844 mobile",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome 2x Retina totality capture downsampled to 1280x720 WebP, 78500 bytes"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 1,
+    "total_lines": 2317,
+    "total_bytes": 92733,
+    "files": [
+      "index.html"
+    ]
+  },
+  "highlights": [
+    "12 interlocking curved steel iris blades drawn as exact cyclic tiles (continuous weave including blade 12 over blade 1) with directional cast shadows and polished beveled edges.",
+    "Pre-baked pixel-continuous conic brushed metal sheen, 180-flute rounded milled brass grip, intaglio HELIOS engraving, 6 countersunk slotted screws, and 10 o'clock key lighting.",
+    "Full mechanical eclipse cycle: boiling apricot solar granulation contracts to a pinprick, holds a breath, ignites a hairline of fire around the throat collar, and blooms into a 128-filament corona with a 6-spike diamond ring.",
+    "Unwrapped pointer/touch/wheel scrubbing across the \u00b1180\u00b0 seam with oil-damped coasting, totality catch detent, 14s film hold, and Hide UI (H); runs cleanly over both file:// and HTTP."
+  ],
+  "controls": {
+    "scrub": "Drag the brass rim clockwise or counterclockwise (mouse, touch, wheel, or arrows) to scrub the eclipse",
+    "hide_ui": "H hides or restores the subtle hint overlay"
+  }
+}

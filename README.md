@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-25 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 387,970 lines of zero-dependency code.
+26 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 390,287 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Reversible Machine](demos/reversible-machine-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 3,913 LOC | [app](demos/reversible-machine-gemini-helium/app/index.html), [meta](demos/reversible-machine-gemini-helium/meta.json), [prompt](demos/reversible-machine-gemini-helium/prompt.txt) |
 | [Event Horizon](demos/event-horizon-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 2 | - | - | - | 4,002 LOC | [app](demos/event-horizon-gemini-helium/app/index.html), [meta](demos/event-horizon-gemini-helium/meta.json), [prompt](demos/event-horizon-gemini-helium/prompt.txt) |
 | [The Last Dragon](demos/the-last-dragon-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 6 | - | - | - | 6,549 LOC | [app](demos/the-last-dragon-gemini-helium/app/index.html), [meta](demos/the-last-dragon-gemini-helium/meta.json), [prompt](demos/the-last-dragon-gemini-helium/prompt.txt) |
+| [HELIOS](demos/helios-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 3 | - | - | - | 2,317 LOC | [app](demos/helios-gemini-helium/app/index.html), [meta](demos/helios-gemini-helium/meta.json), [prompt](demos/helios-gemini-helium/prompt.txt) |
 
 <!-- CATALOG:END -->
 
