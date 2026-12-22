@@ -1,0 +1,35 @@
+Build a complete, self-contained, jaw-dropping 3D real-time structural engineering & seismic collapse visualization called "STRATA FRACTURE" in the current directory with `index.html` as the entry point (modular local CSS and ES module JS files are encouraged; use zero external CDN dependencies, zero external libraries, zero remote fonts, and zero external images — implement all 3D WebGL2 rendering, procedural canyon terrain, animated water river, structural truss physics, stress-strain solver, fracture dynamics, and dust/splash particle systems from scratch so it runs cleanly on any local static HTTP server).
+
+Visual & Architectural Vision:
+- A breathtaking sunlit alpine canyon 3D diorama with stratified sculpted limestone cliffs, a shimmering flowing turquoise-and-slate canyon river below (with animated surface ripples and dynamic water splash rings whenever debris hits the water), golden-hour directional sunlight with dramatic shadows, atmospheric canyon haze, and a monumental engineered structure spanning the chasm.
+- 3 Selectable Monumental Structures (built from hundreds of physically simulated interconnected beams, steel cables, stone masonry arches, road deck segments, and concrete piers):
+  1. "Canyon Suspension Bridge" (default): twin towering terracotta-and-steel H-pylons, sweeping parabolic main cables, vertical suspender cables, triangulated under-deck steel trusses, concrete cliff abutments, and tiny glowing articulated autonomous vehicles driving smoothly across the bridge deck!
+  2. "Roman Stone Aqueduct": a grand multi-tiered arched travertine masonry viaduct with individual interlocking voussoir arch stones, slender colonnade piers, and a flowing blue water channel along the top trough that spills cascading waterfalls when a span breaches!
+  3. "Cantilever Cliff Tower": a daring brutalist glass-and-steel terraced skyscraper cantilevered dramatically out over the canyon abyss, with tension tie-back anchors embedded into the cliff face and illuminated interior floors.
+
+Real-Time Structural Physics & Progressive Collapse:
+- Genuine 3D spring-damper / truss-and-joint structural solver computing live axial tension, compression, and bending load on every beam, cable, and masonry joint each frame.
+- Live Visual Stress Propagation: structures naturally show crisp architectural materials (brushed steel, travertine stone, dark asphalt, glowing glass), AND every member smoothly shifts color toward luminous amber -> incandescent crimson-white as its internal stress approaches yield threshold before violently snapping!
+- Progressive Chain Failure: severing a single key cable or pier redistributes load dynamically across neighboring struts, triggering realistic buckling, whipping snapped cables, deck segments hinging and tearing apart, vehicles tumbling off tilting spans, tumbling masonry/steel fragments colliding with the terraced canyon walls, billowing volumetric dust plumes, and concentric frothy splash plumes on the river surface!
+
+Rich Interactive Disaster & Engineering Tools (compact, sleek, collapsible corner dock — never blocking the canyon):
+- Interactive Mouse Tools (mode pills):
+  - "Orbit" (smooth damped 3D orbit camera + scroll zoom)
+  - "Laser Cutter" (click or drag a glowing red plasma cut line across any cable, truss beam, or pier in 3D space to slice it cleanly in half and watch loads redistribute!)
+  - "Wrecking Pendulum" (releases a massive swinging bronze-and-iron demolition sphere on a crane chain that slams into the structure with devastating momentum)
+  - "Meteor Impact" (click anywhere on the structure to call down a blazing hypersonic meteoroid with shockwave crater and sparks)
+- Instant Disaster Triggers:
+  - "Seismic Rupture" (triggers a dramatic tectonic fault earthquake — the left and right canyon cliff plates physically shake and shear apart with seismic ground waves!)
+  - "Wind Gale" (activates fierce oscillating cross-canyon aerodynamic vortices causing Tacoma-Narrows-style torsional resonance waves in the bridge deck!)
+  - "Bullet-Time" toggle (smooth 0.18x cinematic slow motion during collapse while camera orbit stays silky 60fps!)
+  - "Rebuild Structure" (cleanly reconstructs the selected monument with a crisp rising assembly animation)
+- View & Parameter Controls:
+  - "Stress X-Ray" toggle (shifts rendering into dramatic engineering stress-heatmap visualization showing tension in cyan/blue and critical compression/yield in glowing gold/magenta/red)
+  - Sliders for Quake Intensity and Material Strength, plus Structure Preset selector and "Hide UI" toggle.
+
+Strict Visual Cleanliness:
+- Full-bleed 100vw x 100vh high-DPI WebGL2 viewport with zero scrollbars.
+- Do NOT display any FPS counter, frame-time numbers, speed benchmarks, simulation timers, or debug telemetry overlays anywhere on screen — keep the visual presentation pure, clean, and cinematic.
+- Start immediately with the sunlit "Canyon Suspension Bridge" intact, animated canyon river flowing below, tiny vehicles gliding across the deck, and gentle structural wind micro-sway.
+
+Create all necessary files directly in the current working directory. Keep the architecture cohesive and well-structured (around 5–8 clean files); build the full WebGL2 renderer, physics, and interactive UI directly without spending loops on throwaway Node test scripts, always declare explicit GLSL ES 3.00 precision qualifiers (including `precision highp sampler2DShadow;` if shadow samplers are used), then run `node --check` on every JS file and do one quick headless Chrome check (using python3 playwright with `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` and `--use-gl=angle --use-angle=metal` against a temporary local static HTTP server) to confirm zero console/page/shader errors across all 3 structures before finishing.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 29,
+    "demo_count": 30,
     "model_count": 11,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 404846,
-    "total_files": 229
+    "total_lines": 411299,
+    "total_files": 237
   },
   "facets": {
     "models": [
@@ -61,6 +61,7 @@
       "Aurora",
       "Black Hole",
       "Boids",
+      "Bridge",
       "Canvas 2D",
       "Cellular Automata",
       "Cellular Automaton",
@@ -115,11 +116,13 @@
       "Rigid-Body Physics",
       "SDF Raymarching",
       "SSAO",
+      "Seismic Collapse",
       "Shaders",
       "Single File",
       "Single Pass",
       "Skeletal Skinning",
       "Sky Chart",
+      "Structural Physics",
       "Three.js",
       "Tidal Disruption",
       "Toroidal",
@@ -2913,6 +2916,83 @@
         "interact": "Move pointer for localized fold ripples/wind; click for harmonic fold wave pulse; drag to orbit; scroll to zoom",
         "actions": "Space Fold Wave Pulse \u00b7 F Release/Regroup Flock \u00b7 B Crease Blueprint \u00b7 A Auto-Breathe \u00b7 H Hide UI"
       }
+    },
+    {
+      "slug": "strata-fracture-gemini-helium",
+      "title": "Strata Fracture",
+      "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+      "summary": "Real-time WebGL2 3D structural engineering and seismic collapse simulator with 10-substep XPBD truss/cable/masonry solver, 2048\u00d72048 PCF shadows, dual-plate tectonic canyon, animated turquoise river with splash rings, 3 structures (Canyon Suspension Bridge, Roman Stone Aqueduct, Cantilever Cliff Tower), Laser Cutter, Wrecking Pendulum, Meteor Impact, Seismic Rupture, Wind Gale, Stress X-Ray, and Bullet-Time.",
+      "featured": false,
+      "created_at": "2026-12-22T19:02:14Z",
+      "category": "Structural Physics",
+      "tags": [
+        "WebGL2",
+        "Structural Physics",
+        "XPBD",
+        "Seismic Collapse",
+        "Bridge",
+        "PCF Shadows",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as strata-fracture, with zero manual code edits.",
+      "model": {
+        "name": "Gemini 4 Helium",
+        "deployment": "cloud",
+        "provider": "Google DeepMind",
+        "checkpoint": "gemini-4-helium"
+      },
+      "runtime": {
+        "harness": "Antigravity",
+        "reasoning_effort": "xhigh"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "note": "Built and verified with Node rest-stability checks and Metal GPU Chrome visual inspections (0 errors, 0 warnings) in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Metal ANGLE, Playwright)",
+        "viewport": "1280x720 desktop",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "preview": "Actual Chrome 1280x720 WebP capture"
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 8,
+        "total_lines": 6453,
+        "total_bytes": 242258,
+        "files": [
+          "index.html",
+          "main.js",
+          "math.js",
+          "physics.js",
+          "renderer.js",
+          "structures.js",
+          "styles.css",
+          "terrain.js"
+        ]
+      },
+      "highlights": [
+        "Sub-stepped 3D XPBD truss, cable, and masonry solver (10 substeps/frame) with signed axial tension/compression and bending overload glow before progressive chain failure.",
+        "Three rest-stable monumental structures spanning a dual-plate stratified limestone alpine canyon: Canyon Suspension Bridge (438 members + autonomous vehicles), Roman Stone Aqueduct (942 members + breaching waterfalls), and Cantilever Cliff Tower (262 members + shattering glass bays).",
+        "Interactive destruction suite: Laser Cutter plasma slicing, swinging Wrecking Pendulum, hypersonic Meteor Impact, tectonic Seismic Rupture fault shear, Tacoma-Narrows Wind Gale torsion, Bullet-Time (0.18x), and animated Rebuild.",
+        "2048x2048 hardware PCF shadows, golden-hour Rayleigh/Mie sky dome, animated turquoise river with concentric debris splash rings, and Stress X-Ray engineering heatmap mode."
+      ],
+      "controls": {
+        "tools": "1\u20134 switch Orbit, Laser Cutter, Wrecking Pendulum, and Meteor Impact",
+        "disasters": "E Seismic Rupture \u00b7 W Wind Gale \u00b7 B Bullet-Time (0.18x) \u00b7 R Rebuild Structure",
+        "view": "X Stress X-Ray heatmap \u00b7 H Hide UI \u00b7 Drag to orbit, scroll to zoom"
+      }
     }
   ],
   "comparisons": [
@@ -2928,6 +3008,10 @@
     [
       "domino-cathedral",
       "domino-cathedral-gemini-helium"
+    ],
+    [
+      "strata-fracture",
+      "strata-fracture-gemini-helium"
     ],
     [
       "origami-metamorphosis",
