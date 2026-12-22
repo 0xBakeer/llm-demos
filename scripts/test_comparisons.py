@@ -86,6 +86,50 @@ class LiveGallery(unittest.TestCase):
         page.click("#emptyState .reset")
         expect(page.locator(".card")).to_have_count(9)
 
+    def test_star_invite_every_five_successful_copies(self):
+        page = self.page
+        page.set_viewport_size({"width": 360, "height": 800})
+        page.add_init_script("""
+            Object.defineProperty(navigator, "clipboard", {value: {
+              async writeText(text) {
+                if (window.denyCopy) throw new Error("Copy denied");
+                window.copiedText = text;
+              }
+            }});
+        """)
+        page.goto(self.url + "#specs=pelagic")
+        popup = page.locator("#starInvite")
+        copy = page.locator("#copyPromptBtn")
+        for _ in range(4):
+            copy.click()
+            expect(popup).to_be_hidden()
+        page.evaluate("window.denyCopy = true")
+        copy.click()
+        expect(copy).to_have_text("Text selected")
+        expect(popup).to_be_hidden()
+
+        # Continue in a different prompt viewer after reloading the same tab.
+        page.reload()
+        page.goto(self.url + "#compare=reversible-machine-flash,reversible-machine-nano")
+        page.click("#pairPrompt")
+        page.click("#pairCopy")
+        expect(popup).to_be_visible()
+        self.assertEqual(page.evaluate("window.copiedText"), page.locator("#pairText").text_content())
+        self.assertEqual(len(page.context.pages), 1)
+        link = popup.locator("a")
+        expect(link).to_have_attribute("href", "https://github.com/0xBakeer/llm-demos")
+        expect(link).to_have_attribute("target", "_blank")
+        popup.get_by_text("Maybe later").click()
+        expect(page.locator("#sharedPrompt")).to_be_visible()
+        for _ in range(4):
+            page.click("#pairCopy")
+            expect(popup).to_be_hidden()
+        page.click("#pairCopy")
+        expect(popup).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(popup).to_be_hidden()
+        expect(page.locator("#sharedPrompt")).to_be_visible()
+
     def test_two_independent_runs(self):
         page, url = self.page, self.url
         page.goto(url)

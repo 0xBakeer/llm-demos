@@ -1,4 +1,4 @@
-import { initComparisons, compareLink, syncComparison } from "./compare.js?v=pelagic-1";
+import { initComparisons, compareLink, syncComparison } from "./compare.js?v=star-1";
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -427,7 +427,7 @@ async function openDrawer(slug) {
     <div class="drawer-section">
       <div class="prompt-header">
         <h3 style="margin:0">Original prompt</h3>
-        <button id="copyPromptBtn" class="table-btn" type="button">Copy prompt</button>
+        <button id="copyPromptBtn" disabled class="table-btn" type="button">Copy prompt</button>
       </div>
       <pre id="drawerPromptBox" class="prompt-box">Loading prompt...</pre>
     </div>
@@ -460,21 +460,56 @@ async function openDrawer(slug) {
     }
     if (state.activeDrawerSlug === slug) {
       promptBox.textContent = promptText;
-      copyBtn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(promptText);
-          copyBtn.textContent = "Copied";
-          setTimeout(() => (copyBtn.textContent = "Copy prompt"), 1500);
-        } catch {
-          copyBtn.textContent = "Copy failed";
-        }
-      };
+      copyBtn.disabled = false;
+      copyBtn.onclick = () => copyPrompt(copyBtn, promptBox, "Copy prompt");
     }
   } catch (err) {
     if (state.activeDrawerSlug === slug) {
       promptBox.textContent = `Could not load prompt (${err.message}).`;
     }
   }
+}
+
+const invite = $("starInvite");
+const copyCountKey = "llm-demos:prompt-copies";
+let copyCount = 0;
+
+// Re-read on each copy to include other tabs. Keep counting in memory when
+// the browser blocks storage. Only the count is saved, never the prompt.
+function recordCopy() {
+  try {
+    const saved = Number(localStorage.getItem(copyCountKey));
+    if (Number.isSafeInteger(saved) && saved >= 0) copyCount = Math.max(saved, copyCount);
+  } catch {}
+  copyCount++;
+  try { localStorage.setItem(copyCountKey, String(copyCount)); } catch {}
+  return copyCount;
+}
+
+invite.onclick = event => {
+  // The form fills the dialog so only a backdrop click targets the dialog itself.
+  if (event.target === invite || event.target.closest("a")) invite.close();
+};
+
+async function copyPrompt(button, source, label) {
+  const parent = button.closest("dialog");
+  const text = source.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    if (parent.open && button.isConnected) {
+      window.getSelection().selectAllChildren(source);
+      button.textContent = "Text selected";
+    }
+    return;
+  }
+  const copies = recordCopy();
+  if (!parent.open || !button.isConnected || source.textContent !== text) return;
+  button.textContent = "Copied";
+  setTimeout(() => {
+    if (button.textContent === "Copied") button.textContent = label;
+  }, 2000);
+  if (copies % 5 === 0 && !invite.open) invite.showModal();
 }
 
 function clearHash(prefix) {
@@ -533,6 +568,7 @@ $("stageFullscreenBtn").onclick = () => {
 };
 
 function syncFromHash() {
+  if (invite.open) invite.close();
   const hash = location.hash;
   const demo = state.demos.find(d => hash === "#demo=" + encodeURIComponent(d.slug));
   const specs = state.demos.find(d => hash === "#specs=" + encodeURIComponent(d.slug));
@@ -565,7 +601,7 @@ async function init() {
   const rank = d => picks.has(d.slug) ? order.indexOf(d.slug) : order.length;
   state.demos = [...manifest.demos].sort((a,b) => rank(a) - rank(b));
   setupGallery(manifest);
-  initComparisons(manifest, {esc, demoEntryUrl, demoPreviewUrl, demoPromptUrl, fmtInt, fmtDuration, pager});
+  initComparisons(manifest, {esc, demoEntryUrl, demoPreviewUrl, demoPromptUrl, fmtInt, fmtDuration, pager, copyPrompt});
   window.addEventListener("hashchange",syncFromHash);
   syncFromHash();
 }

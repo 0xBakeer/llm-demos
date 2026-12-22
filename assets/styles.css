@@ -163,6 +163,28 @@ footer a:last-child { margin-left: auto }
 dialog { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border-strong); border-radius: 20px; padding: 0; width: min(660px,96vw); max-width: none; max-height: 92dvh; overscroll-behavior: contain }
 dialog::backdrop { background: #010810aa; backdrop-filter: blur(7px) }
 dialog[open] { display: flex; flex-direction: column }
+#starInvite {
+  width: min(420px, 92vw);
+  text-align: center;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 10%, transparent), transparent 68%), var(--bg-elevated);
+}
+#starInvite form { padding: 28px clamp(18px, 5vw, 32px) 32px }
+#starInvite .icon { position: absolute; top: 8px; right: 8px; color: var(--text-muted) }
+.star-art { width: 120px; height: 78px; color: var(--accent); stroke-width: 1.2 }
+#starTitle { margin: 10px 0; font-size: 27px }
+#starMessage { color: var(--text-muted); line-height: 1.6; text-wrap: balance }
+#starInvite form div { margin-top: 24px; display: flex; justify-content: center; gap: 12px }
+#starInvite .btn { flex: 1; padding-inline: 8px }
+#starInvite a svg { width: 16px }
+@media (max-width: 400px) {
+  #starInvite form div { flex-direction: column-reverse; gap: 8px }
+  #starInvite .btn { flex: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #starInvite[open] { animation: surface .22s ease-out }
+  #starInvite[open] .star-art { animation: starrise .52s cubic-bezier(.2,.8,.25,1.3) }
+  @keyframes starrise { from { opacity: 0; transform: scale(.65) rotate(-15deg) } }
+}
 .drawer-head,.pass-top,.prompt-header,.bar-head,.stage-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px }
 .drawer-head,.drawer-body { padding: 22px 26px; overflow-wrap: anywhere }
 .drawer-head { border-bottom: 1px solid var(--border-strong) }

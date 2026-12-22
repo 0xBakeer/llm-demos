@@ -73,15 +73,7 @@ export function initComparisons(manifest, helpers) {
   };
   document.getElementById("pairPrompt").onclick = showPrompt;
   document.getElementById("promptClose").onclick = () => promptDialog.close();
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(promptText.textContent);
-      copy.textContent = "Copied";
-    } catch {
-      window.getSelection().selectAllChildren(promptText);
-      copy.textContent = "Text selected";
-    }
-  };
+  copy.onclick = () => ui.copyPrompt(copy, promptText, "Copy");
   panes.onchange = event => {
     const next = [...pair];
     next[Number(event.target.dataset.side)] = bySlug.get(event.target.value);
