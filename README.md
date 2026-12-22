@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-23 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 377,419 lines of zero-dependency code.
+24 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 381,421 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Skyward Marches](demos/skyward-marches-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 7 | - | - | - | 8,078 LOC | [app](demos/skyward-marches-gemini-helium/app/index.html), [meta](demos/skyward-marches-gemini-helium/meta.json), [prompt](demos/skyward-marches-gemini-helium/prompt.txt) |
 | [The Lantern Tide](demos/lantern-tide-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 4 | - | - | - | 5,776 LOC | [app](demos/lantern-tide-gemini-helium/app/index.html), [meta](demos/lantern-tide-gemini-helium/meta.json), [prompt](demos/lantern-tide-gemini-helium/prompt.txt) |
 | [The Reversible Machine](demos/reversible-machine-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 3,913 LOC | [app](demos/reversible-machine-gemini-helium/app/index.html), [meta](demos/reversible-machine-gemini-helium/meta.json), [prompt](demos/reversible-machine-gemini-helium/prompt.txt) |
+| [Event Horizon](demos/event-horizon-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 2 | - | - | - | 4,002 LOC | [app](demos/event-horizon-gemini-helium/app/index.html), [meta](demos/event-horizon-gemini-helium/meta.json), [prompt](demos/event-horizon-gemini-helium/prompt.txt) |
 
 <!-- CATALOG:END -->
 

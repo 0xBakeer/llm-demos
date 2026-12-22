@@ -1,0 +1,77 @@
+{
+  "slug": "event-horizon-gemini-helium",
+  "title": "Event Horizon",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "Multi-pass HDR WebGL2 spinning black hole with RK2 null-geodesic gravitational lensing, relativistic Doppler beaming, razor-sharp photon ring, 16,000-particle Roche-limit tidal disruption sandbox, drag-to-slingshot star launcher, warped spacetime fabric grid with gravitational wave ripples, and helical polar jets.",
+  "featured": false,
+  "created_at": "2026-12-22T17:40:29Z",
+  "category": "Astrophysics",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "Black Hole",
+    "Gravitational Lensing",
+    "Tidal Disruption",
+    "HDR Bloom",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as event-horizon-sandbox and event-horizon-flash, with zero manual code edits.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 2,
+    "note": "Built and visually refined across 2 Metal GPU Chrome inspection passes in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, Metal ANGLE, Playwright)",
+    "viewport": "1280x720 desktop",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome 1280x720 WebP capture"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 4002,
+    "total_bytes": 131902,
+    "files": [
+      "index.html",
+      "js/app.js",
+      "js/geometry.js",
+      "js/math.js",
+      "js/physics.js",
+      "js/shaders.js",
+      "styles.css"
+    ]
+  },
+  "highlights": [
+    "RK2 midpoint Schwarzschild null-geodesic raymarching with Kerr-inspired frame dragging, exact equatorial disk crossing refinement, photon ring + secondary lensed echo, and Einstein-ring background deflection.",
+    "Multi-pass HDR RGBA16F pipeline with dual-level separable Gaussian bloom, ACES Filmic tone mapping, and 3 disk palettes (Gargantua Gold, Quasar Blue-White, Crimson Singularity).",
+    "Depth-matched 3D Tidal Disruption Event (TDE) sandbox with Paczy\u0144ski\u2013Wiita orbital physics, real-time Roche-limit spaghettification into 16,000 plasma particles, polar jet surges, and Drag-to-Slingshot aiming.",
+    "Warped Flamm-paraboloid spacetime fabric grid with expanding gravitational wave ripples and 4 instant presets (Tidal Disruption, Binary Star Dance, Accretion Storm, Quiescent Gargantua)."
+  ],
+  "controls": {
+    "orbit": "Drag to orbit 360\u00b0 around the accretion plane; scroll to zoom",
+    "slingshot": "Switch to Slingshot Star mode and drag to launch a Blue Giant, Red Giant, or Neutron Star",
+    "presets": "1\u20134 trigger Tidal Disruption, Binary Star Dance, Accretion Storm, and Quiescent Gargantua",
+    "toggles": "G Spacetime Grid \u00b7 J Polar Jets \u00b7 D Doppler Beaming \u00b7 Space Time Dilation \u00b7 H Hide UI"
+  }
+}

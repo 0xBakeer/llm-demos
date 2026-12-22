@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Event Horizon — Relativistic Sandbox</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2305070c'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f3b562' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23000'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-palette="gold" data-mode="orbit">
+  <canvas id="gl-canvas" aria-label="Event Horizon interactive 3D black hole simulation"></canvas>
+
+  <header class="wordmark ui-chrome" aria-hidden="true">
+    <div class="wordmark-title">EVENT HORIZON</div>
+    <div class="wordmark-sub">RELATIVISTIC SANDBOX</div>
+  </header>
+
+  <div class="interaction-hint ui-chrome" id="interaction-hint">
+    Drag to orbit &middot; Scroll to zoom
+  </div>
+
+  <div class="slingshot-badge ui-chrome" id="slingshot-badge" aria-live="polite">
+    <span class="badge-dot"></span>
+    <span id="slingshot-label">Aiming Blue Supergiant &mdash; drag &amp; release to launch</span>
+  </div>
+
+  <aside class="dock ui-chrome" id="control-dock" aria-label="Simulation controls">
+    <div class="dock-header">
+      <button type="button" class="dock-toggle" id="dock-collapse-btn" aria-expanded="true" aria-controls="dock-body" title="Collapse controls">
+        <span class="dock-toggle-label">CONTROLS</span>
+        <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="dock-body" id="dock-body">
+      <section class="dock-section">
+        <div class="section-label">Interaction</div>
+        <div class="segmented" role="group" aria-label="Mouse interaction mode">
+          <button type="button" class="seg-btn active" data-mode="orbit" id="mode-orbit">Orbit Camera</button>
+          <button type="button" class="seg-btn" data-mode="slingshot" id="mode-slingshot">Slingshot Star</button>
+        </div>
+
+        <div class="star-picker" id="star-picker" aria-label="Star archetype to launch">
+          <button type="button" class="star-chip active" data-star="blue_supergiant">
+            <span class="chip-swatch swatch-blue"></span>
+            <span>Blue Giant</span>
+          </button>
+          <button type="button" class="star-chip" data-star="red_giant">
+            <span class="chip-swatch swatch-red"></span>
+            <span>Red Giant</span>
+          </button>
+          <button type="button" class="star-chip" data-star="neutron_star">
+            <span class="chip-swatch swatch-neutron"></span>
+            <span>Neutron</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="dock-section">
+        <div class="section-label">Cosmic Events</div>
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="tde">
+            <span class="preset-dot dot-tde"></span>
+            <span>Tidal Disruption</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="binary">
+            <span class="preset-dot dot-binary"></span>
+            <span>Binary Star Dance</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="storm">
+            <span class="preset-dot dot-storm"></span>
+            <span>Accretion Storm</span>
+          </button>
+          <button type="button" class="preset-btn active" data-preset="quiescent">
+            <span class="preset-dot dot-quiescent"></span>
+            <span>Quiescent Gargantua</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="dock-section">
+        <div class="section-label">Optics &amp; Physics</div>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span class="toggle-name">Spacetime Grid</span>
+            <input type="checkbox" id="toggle-grid" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-name">Polar Jets</span>
+            <input type="checkbox" id="toggle-jets" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-name">Doppler Beaming</span>
+            <input type="checkbox" id="toggle-doppler" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-name">Time Dilation <span class="muted-tag">0.2&times;</span></span>
+            <input type="checkbox" id="toggle-slowmo" />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="dock-section">
+        <div class="section-label">Accretion &amp; Spacetime</div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="slider-spin">Spin / Lensing</label>
+          </div>
+          <input type="range" id="slider-spin" min="0" max="1" step="0.01" value="0.78" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="slider-speed">Orbital Speed</label>
+          </div>
+          <input type="range" id="slider-speed" min="0.25" max="2.2" step="0.01" value="1.0" />
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-head">
+            <label for="slider-temp">Disk Temperature</label>
+          </div>
+          <input type="range" id="slider-temp" min="0.7" max="1.45" step="0.01" value="1.0" />
+        </div>
+
+        <div class="palette-row" role="group" aria-label="Accretion disk palette">
+          <button type="button" class="palette-btn active" data-palette="gold" title="Gargantua Gold">
+            <span class="pal-swatch pal-gold"></span>
+            <span>Gargantua</span>
+          </button>
+          <button type="button" class="palette-btn" data-palette="quasar" title="Quasar Blue-White">
+            <span class="pal-swatch pal-quasar"></span>
+            <span>Quasar</span>
+          </button>
+          <button type="button" class="palette-btn" data-palette="crimson" title="Crimson Singularity">
+            <span class="pal-swatch pal-crimson"></span>
+            <span>Crimson</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="dock-footer">
+        <button type="button" class="hide-ui-btn" id="hide-ui-btn">Hide UI</button>
+        <button type="button" class="reset-cam-btn" id="reset-cam-btn">Reset View</button>
+      </div>
+    </div>
+  </aside>
+
+  <button type="button" class="restore-ui-btn" id="restore-ui-btn" aria-label="Show user interface">Show UI</button>
+
+  <div class="fallback-error" id="fallback-error" hidden>
+    <div class="fallback-card">
+      <h1>WebGL2 Required</h1>
+      <p>This relativistic simulation uses WebGL2 floating-point raymarching shaders and GPU particle pipelines. Open it in a modern browser with hardware WebGL2 acceleration enabled.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
