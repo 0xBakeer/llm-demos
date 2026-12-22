@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 22,
+    "demo_count": 23,
     "model_count": 11,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 373506,
-    "total_files": 193
+    "total_lines": 377419,
+    "total_files": 194
   },
   "facets": {
     "models": [
@@ -61,6 +61,7 @@
       "Aurora",
       "Canvas 2D",
       "Cellular Automata",
+      "Cellular Automaton",
       "Cloud Sea",
       "Courier Run",
       "DGX Spark",
@@ -83,6 +84,7 @@
       "Lyria 4",
       "Machined Metal",
       "Magnetics",
+      "Margolus Partition",
       "Marine life",
       "N-Body",
       "NVFP4",
@@ -95,11 +97,14 @@
       "Procedural Geometry",
       "Raymarching",
       "Reversible Computing",
+      "Reversible Physics",
       "Rigid Body",
       "Shaders",
+      "Single File",
       "Single Pass",
       "Sky Chart",
       "Three.js",
+      "Toroidal",
       "Voxels",
       "Water",
       "Water Reflections",
@@ -2364,6 +2369,78 @@
         "view": "Close-up / Wide view button toggles framing",
         "hide_ui": "H or Hide UI hides all interface elements for filming"
       }
+    },
+    {
+      "slug": "reversible-machine-gemini-helium",
+      "title": "The Reversible Machine",
+      "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+      "summary": "A single-file obsidian-and-brass scientific instrument simulating the toroidal 8\u00d78 Margolus block cellular automaton with strict O(1) 64-byte state, smooth mid-arc direction reversal, dual-clip toroidal edge/corner rotation animations, live partition overlays, tile tracking, paused grid editor, and a 5.1M ticks/s 100,000-tick reversibility verifier.",
+      "featured": false,
+      "created_at": "2026-12-22T17:33:12Z",
+      "category": "Simulation",
+      "tags": [
+        "Canvas 2D",
+        "Cellular Automaton",
+        "Reversible Physics",
+        "Margolus Partition",
+        "Toroidal",
+        "Single File",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as reversible-machine-deepseek, reversible-machine-flash, and reversible-machine-nano, with zero manual code edits.",
+      "model": {
+        "name": "Gemini 4 Helium",
+        "deployment": "cloud",
+        "provider": "Google DeepMind",
+        "checkpoint": "gemini-4-helium"
+      },
+      "runtime": {
+        "harness": "Antigravity",
+        "reasoning_effort": "xhigh"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "note": "Built and verified with Node physics tests and Playwright E2E/visual review in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Playwright)",
+        "viewport": "1440x900, 1280x720 desktop and 390x844 mobile",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "preview": "Actual Chrome 1280x720 WebP capture"
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 3913,
+        "total_bytes": 139361,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Pure O(1) SimulationEngine (64-byte Uint8Array grid + signed tick, zero history snapshots) verified for 100,000 forward \u2192 100,000 backward exact 64/64 recovery and negative-time reversibility.",
+        "Dual-clip toroidal Canvas 2D aperture rendering continuous curved rotation arcs across opposite edges and corners with smooth mid-arc direction reversal.",
+        "Obsidian-and-brass instrument console with mechanical odometer tick counter, auto-inverting SVG rule diagrams, hairline 2\u00d72 partition overlays, click-to-track wake trail, and paused drag/drop + ASCII grid editor.",
+        "Built-in non-blocking 10K, 100K (~5.1M ticks/s), and Zigzag reversibility tests with FNV-1a Start/Midpoint/Recovered checksum verification."
+      ],
+      "controls": {
+        "playback": "Space plays/pauses; ArrowRight / ArrowLeft step forward/backward; Shift+Arrows toggle reverse",
+        "partitions": "P toggles active 2\u00d72 Margolus partition brackets and pivot hubs",
+        "track": "Click any tile on the 8\u00d78 grid to highlight and trace its trajectory",
+        "editor": "E opens the paused grid editor (drag/swap, add/remove, ASCII import)",
+        "test": "Run built-in 10K, 100K, or Zigzag automated reversibility tests"
+      }
     }
   ],
   "comparisons": [
@@ -2379,7 +2456,8 @@
     [
       "reversible-machine-deepseek",
       "reversible-machine-flash",
-      "reversible-machine-nano"
+      "reversible-machine-nano",
+      "reversible-machine-gemini-helium"
     ],
     [
       "skyward-marches",

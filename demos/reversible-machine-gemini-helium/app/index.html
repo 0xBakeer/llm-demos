@@ -1,0 +1,3913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reversible Machine — Symplectic Toroidal Automaton</title>
+<style>
+  :root {
+    --bg-void: #0b0d0f;
+    --bg-chassis-hi: #1b1e22;
+    --bg-chassis: #15181b;
+    --bg-chassis-lo: #0f1215;
+    --bg-well: #0d1013;
+    --bg-panel: #121519;
+    --bg-control: #1a1e23;
+    --bg-control-hi: #22272e;
+
+    --brass: #c9a45c;
+    --brass-hi: #e0bf7a;
+    --brass-dim: #7a6235;
+    --brass-line: rgba(201, 164, 92, 0.24);
+    --brass-glow: rgba(201, 164, 92, 0.16);
+
+    --verdigris: #56aba0;
+    --verdigris-hi: #77c8bd;
+    --verdigris-dim: rgba(86, 171, 160, 0.18);
+
+    --terracotta: #d17458;
+    --terracotta-hi: #e69277;
+    --terracotta-dim: rgba(209, 116, 88, 0.18);
+
+    --ivory: #ece4d2;
+    --ivory-mid: #b9b09e;
+    --ivory-dim: #757066;
+    --ivory-ghost: rgba(236, 228, 210, 0.22);
+
+    --line-soft: rgba(236, 228, 210, 0.08);
+    --line-mid: rgba(236, 228, 210, 0.14);
+    --shadow-deep: rgba(0, 0, 0, 0.62);
+
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --font-ui: "Avenir Next", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", ui-monospace, monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 7px;
+    --radius-lg: 12px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-void);
+    background-image:
+      radial-gradient(ellipse 110% 80% at 50% -10%, rgba(198, 163, 94, 0.09), transparent 56%),
+      radial-gradient(ellipse 80% 60% at 15% 100%, rgba(86, 171, 160, 0.04), transparent 55%),
+      radial-gradient(ellipse 80% 60% at 88% 95%, rgba(209, 116, 88, 0.035), transparent 55%);
+    color: var(--ivory);
+    font-family: var(--font-ui);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 18px 20px 28px;
+  }
+
+  /* Subtle grain layer generated via canvas background data URL at boot */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 99;
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+  }
+
+  /* Main Recovered Instrument Chassis */
+  .instrument {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    background: linear-gradient(168deg, var(--bg-chassis-hi) 0%, var(--bg-chassis) 42%, var(--bg-chassis-lo) 100%);
+    border: 1px solid rgba(201, 164, 92, 0.28);
+    border-radius: var(--radius-lg);
+    box-shadow:
+      0 34px 90px rgba(0, 0, 0, 0.72),
+      0 4px 18px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 240, 205, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+    padding: 15px 20px 16px;
+  }
+
+  /* Corner Machined Brass Fasteners */
+  .screw {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 30%, #e7cd8d 0%, #9b7a3d 55%, #4a391b 100%);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.85),
+      inset 0 1px 1px rgba(255, 244, 214, 0.45);
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .screw::after {
+    content: "";
+    position: absolute;
+    left: 1.5px;
+    right: 1.5px;
+    top: 50%;
+    height: 1.2px;
+    background: rgba(24, 18, 9, 0.85);
+    transform: translateY(-50%) rotate(var(--slot-rot, 28deg));
+  }
+  .screw-tl { top: 9px; left: 9px; --slot-rot: 32deg; }
+  .screw-tr { top: 9px; right: 9px; --slot-rot: -24deg; }
+  .screw-bl { bottom: 9px; left: 9px; --slot-rot: -48deg; }
+  .screw-br { bottom: 9px; right: 9px; --slot-rot: 16deg; }
+
+  /* Engraved Header Bar */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 2px 10px 15px;
+    border-bottom: 1px solid var(--line-mid);
+    position: relative;
+  }
+  .header::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brass-dim) 20%, var(--brass) 50%, var(--brass-dim) 80%, transparent);
+    opacity: 0.55;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+  .brand-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-kicker::before {
+    content: "";
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    background: var(--brass);
+    opacity: 0.7;
+  }
+  .brand-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    line-height: 1.08;
+    color: var(--ivory);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.75);
+  }
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    color: var(--ivory-mid);
+  }
+
+  /* Mechanical Odometer Readout Cluster */
+  .telemetry-header {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .odometer-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: linear-gradient(180deg, #090b0d 0%, #101317 65%, #0c0f12 100%);
+    border: 1px solid rgba(201, 164, 92, 0.32);
+    border-radius: var(--radius-md);
+    padding: 6px 14px 7px;
+    box-shadow:
+      inset 0 2px 9px rgba(0, 0, 0, 0.9),
+      0 1px 0 rgba(255, 244, 214, 0.07);
+    min-width: 176px;
+  }
+  .odo-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    margin-bottom: 2px;
+  }
+  .odo-dir {
+    font-weight: 600;
+    color: var(--verdigris);
+    transition: color 180ms ease;
+  }
+  .odo-dir.reverse { color: var(--terracotta); }
+  .odo-dir.paused { color: var(--brass); }
+  .odo-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    line-height: 1.05;
+    color: var(--ivory);
+    text-align: right;
+    text-shadow: 0 0 18px rgba(236, 228, 210, 0.12);
+    white-space: nowrap;
+  }
+  .odo-value .lead-zero {
+    color: rgba(236, 228, 210, 0.22);
+  }
+  .odo-value.negative .sign {
+    color: var(--terracotta-hi);
+  }
+  .odo-value .sign {
+    color: var(--brass);
+    margin-right: 1px;
+  }
+
+  .status-pills {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+    min-width: 136px;
+  }
+  .pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-well);
+    border: 1px solid var(--line-mid);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ivory-mid);
+    white-space: nowrap;
+  }
+  .pill-label { color: var(--ivory-dim); }
+  .pill-value { color: var(--ivory); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .lamp {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--verdigris);
+    box-shadow: 0 0 7px var(--verdigris), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+  }
+  .lamp.even {
+    background: var(--brass-hi);
+    box-shadow: 0 0 7px var(--brass), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  }
+
+  /* Main Console Grid */
+  .console-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.24fr) minmax(330px, 376px);
+    gap: 18px;
+    margin-top: 15px;
+    align-items: start;
+  }
+
+  /* Left Primary Stage Column */
+  .stage-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .stage-frame {
+    position: relative;
+    background: linear-gradient(180deg, #0b0d10 0%, #0e1114 100%);
+    border: 1px solid rgba(201, 164, 92, 0.30);
+    border-radius: var(--radius-md);
+    padding: 10px;
+    box-shadow:
+      inset 0 4px 24px rgba(0, 0, 0, 0.88),
+      0 1px 0 rgba(255, 240, 205, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .stage-caption-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px 7px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+  .stage-caption-bar strong {
+    color: var(--ivory-mid);
+    font-weight: 600;
+  }
+  .stage-banner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--line-mid);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--ivory-mid);
+    transition: all 180ms ease;
+  }
+  .stage-banner-chip.edit {
+    border-color: rgba(201, 164, 92, 0.65);
+    background: rgba(201, 164, 92, 0.14);
+    color: var(--brass-hi);
+  }
+  .stage-banner-chip.testing {
+    border-color: rgba(86, 171, 160, 0.65);
+    background: rgba(86, 171, 160, 0.15);
+    color: var(--verdigris-hi);
+  }
+  .stage-banner-chip.reverse {
+    border-color: rgba(209, 116, 88, 0.5);
+    background: rgba(209, 116, 88, 0.12);
+    color: var(--terracotta-hi);
+  }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 575px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#machine-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas#machine-canvas.edit-mode {
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas#machine-canvas.edit-mode.dragging {
+    cursor: grabbing;
+  }
+
+  /* Transport Control Deck */
+  .transport-deck {
+    background: linear-gradient(180deg, #171b20 0%, #121519 100%);
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.05);
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button {
+    font-family: var(--font-ui);
+    cursor: pointer;
+    color: var(--ivory);
+    background: linear-gradient(180deg, var(--bg-control-hi) 0%, var(--bg-control) 100%);
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-sm);
+    padding: 0 11px;
+    height: 36px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 244, 214, 0.09);
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 70ms ease, box-shadow 140ms ease;
+    white-space: nowrap;
+  }
+  button:hover:not(:disabled) {
+    background: linear-gradient(180deg, #2b313a 0%, #20252c 100%);
+    border-color: rgba(201, 164, 92, 0.45);
+  }
+  button:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+  }
+  button:focus-visible {
+    outline: 2px solid var(--brass-hi);
+    outline-offset: 2px;
+  }
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-icon {
+    width: 38px;
+    padding: 0;
+  }
+  .btn-icon svg, button svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  button.btn-play-fwd.active,
+  button.btn-play-fwd.active:hover:not(:disabled) {
+    background: linear-gradient(180deg, #357c73 0%, #235852 100%);
+    border-color: var(--verdigris-hi);
+    color: #eef9f7;
+    box-shadow:
+      0 0 16px rgba(86, 171, 160, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  button.btn-play-rev.active,
+  button.btn-play-rev.active:hover:not(:disabled) {
+    background: linear-gradient(180deg, #914732 0%, #6b3121 100%);
+    border-color: var(--terracotta-hi);
+    color: #fcf0ec;
+    box-shadow:
+      0 0 16px rgba(209, 116, 88, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+  button.btn-pause.active,
+  button.btn-pause.active:hover:not(:disabled) {
+    background: linear-gradient(180deg, #524224 0%, #3a2e19 100%);
+    border-color: var(--brass);
+    color: var(--brass-hi);
+  }
+
+  .btn-toggle {
+    height: 31px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    padding: 0 11px;
+  }
+  .btn-toggle .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ivory-dim);
+    transition: all 160ms ease;
+  }
+  .btn-toggle.active {
+    border-color: var(--brass);
+    background: linear-gradient(180deg, rgba(201, 164, 92, 0.22) 0%, rgba(201, 164, 92, 0.11) 100%);
+    color: var(--brass-hi);
+  }
+  .btn-toggle.active .dot {
+    background: var(--brass-hi);
+    box-shadow: 0 0 7px var(--brass);
+  }
+
+  .btn-brass {
+    background: linear-gradient(180deg, #b89149 0%, #8c6b2f 100%);
+    border-color: var(--brass-hi);
+    color: #141008;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    box-shadow:
+      0 2px 10px rgba(201, 164, 92, 0.2),
+      inset 0 1px 0 rgba(255, 244, 214, 0.45);
+  }
+  .btn-brass:hover:not(:disabled) {
+    background: linear-gradient(180deg, #d2ad63 0%, #a27d39 100%);
+    border-color: #f3d89c;
+  }
+
+  .btn-subtle {
+    height: 27px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 9px;
+    color: var(--ivory-mid);
+  }
+
+  /* Calibrated Speed Fader */
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 200px;
+    min-width: 190px;
+  }
+  .speed-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    white-space: nowrap;
+  }
+  .speed-readout {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+    color: var(--brass-hi);
+    min-width: 56px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #0b0d0f, #262b32);
+    border: 1px solid rgba(236, 228, 210, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 18px;
+    margin-top: -8px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #ead196 0%, #a5803c 65%, #755823 100%);
+    border: 1px solid rgba(255, 245, 215, 0.55);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: #1b2026;
+    border: 1px solid rgba(236, 228, 210, 0.14);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 18px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #ead196 0%, #a5803c 100%);
+    border: 1px solid rgba(255, 245, 215, 0.55);
+  }
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .mode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+    flex-wrap: wrap;
+  }
+  .hotkey-hint {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ivory-dim);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 4.5px;
+    border: 1px solid var(--line-mid);
+    border-radius: 3px;
+    background: #0e1114;
+    color: var(--ivory-mid);
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  /* Conditional Edit Drawer */
+  .edit-panel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(201, 164, 92, 0.06) 0%, rgba(18, 21, 25, 0.96) 100%);
+    border: 1px solid rgba(201, 164, 92, 0.38);
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+  }
+  .edit-panel.open {
+    display: flex;
+  }
+  .edit-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .edit-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brass-hi);
+  }
+  .edit-tip {
+    font-size: 11px;
+    color: var(--ivory-mid);
+  }
+  .edit-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .seg-group {
+    display: inline-flex;
+    background: var(--bg-well);
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    height: 25px;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+  .seg-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: transparent;
+    color: var(--ivory);
+  }
+  .seg-btn.active {
+    background: rgba(201, 164, 92, 0.18);
+    border-color: rgba(201, 164, 92, 0.5);
+    color: var(--brass-hi);
+    box-shadow: none;
+  }
+  .text-import-box {
+    display: none;
+    gap: 8px;
+    align-items: stretch;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .text-import-box.open {
+    display: flex;
+  }
+  textarea#edit-textarea {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    letter-spacing: 0.18em;
+    background: #090b0e;
+    color: var(--ivory);
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-sm);
+    padding: 7px 9px;
+    resize: none;
+    height: 136px;
+  }
+  textarea#edit-textarea:focus {
+    outline: none;
+    border-color: var(--brass);
+  }
+  .import-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 140px;
+    flex-shrink: 0;
+  }
+  .import-error {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--terracotta-hi);
+    line-height: 1.35;
+    min-height: 26px;
+  }
+
+  /* Right Instrument Telemetry Column */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .module {
+    background: linear-gradient(180deg, #14171c 0%, #101317 100%);
+    border: 1px solid var(--line-mid);
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, 0.05),
+      0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .module-title {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .module-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+  }
+
+  /* Visual Physics Legend */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .rule-card {
+    background: var(--bg-well);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-sm);
+    padding: 6px 3px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .rule-card.highlight {
+    border-color: var(--brass);
+    background: rgba(201, 164, 92, 0.08);
+  }
+  .rule-card svg {
+    width: 34px;
+    height: 34px;
+    display: block;
+  }
+  .rule-count {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--ivory-dim);
+  }
+  .rule-angle {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ivory);
+    white-space: nowrap;
+  }
+  .rule-angle.cw { color: var(--verdigris-hi); }
+  .rule-angle.half { color: var(--brass-hi); }
+  .rule-angle.ccw { color: var(--terracotta-hi); }
+  .rule-angle.lock { color: var(--ivory-mid); }
+
+  .parity-strip {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .parity-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-well);
+    border: 1px solid var(--line-soft);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ivory-dim);
+    transition: all 180ms ease;
+  }
+  .parity-cell.active-odd {
+    border-color: rgba(86, 171, 160, 0.55);
+    background: rgba(86, 171, 160, 0.1);
+    color: var(--verdigris-hi);
+  }
+  .parity-cell.active-even {
+    border-color: rgba(201, 164, 92, 0.55);
+    background: rgba(201, 164, 92, 0.1);
+    color: var(--brass-hi);
+  }
+  .rule-note {
+    margin: 7px 0 0;
+    font-size: 10.5px;
+    line-height: 1.38;
+    color: var(--ivory-dim);
+  }
+  .rule-note strong {
+    color: var(--ivory-mid);
+    font-weight: 600;
+  }
+
+  /* Tile Tracker / Inspector */
+  .inspector-body {
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ivory-mid);
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tracker-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 19px;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .tracker-badge.empty {
+    background: var(--bg-well);
+    border: 1px dashed var(--line-mid);
+    color: var(--ivory-dim);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    box-shadow: none;
+  }
+  .tracker-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .tracker-primary {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ivory);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tracker-secondary {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ivory-dim);
+    margin-top: 2px;
+  }
+
+  /* ASCII Matrix Readout */
+  .matrix-wrap {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .ascii-stage {
+    background: #080a0d;
+    border: 1px solid rgba(201, 164, 92, 0.22);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.85);
+    display: inline-block;
+  }
+  pre#ascii-grid {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.34;
+    letter-spacing: 0.28em;
+    padding-left: 0.14em;
+    color: var(--ivory);
+    user-select: all;
+  }
+  pre#ascii-grid .ascii-dot {
+    color: rgba(236, 228, 210, 0.22);
+  }
+  pre#ascii-grid .ascii-track {
+    color: var(--brass-hi);
+    font-weight: 700;
+    text-shadow: 0 0 8px rgba(201, 164, 92, 0.55);
+  }
+  .matrix-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ivory-dim);
+    min-width: 0;
+  }
+  .meta-line {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .meta-val {
+    color: var(--ivory);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* Automated Reversibility Verification Panel */
+  .verify-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 8px;
+  }
+  .verify-controls .seg-group {
+    flex-shrink: 0;
+  }
+  .verify-controls .btn-brass {
+    flex: 1;
+    height: 31px;
+  }
+  .progress-track {
+    position: relative;
+    height: 6px;
+    background: #080a0d;
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, var(--verdigris), var(--brass-hi));
+    transition: width 60ms linear;
+  }
+  .progress-fill.reverse {
+    background: linear-gradient(90deg, var(--terracotta), var(--brass-hi));
+  }
+  .verify-status-line {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--ivory-dim);
+    min-height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .verify-status-line .ok { color: var(--verdigris-hi); font-weight: 600; }
+  .verify-status-line .fail { color: var(--terracotta-hi); font-weight: 600; }
+  .verify-status-line .running { color: var(--brass-hi); }
+
+  .verify-ledger {
+    margin-top: 7px;
+    border-top: 1px solid var(--line-soft);
+    padding-top: 7px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 18px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+  }
+  .ledger-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    color: var(--ivory-dim);
+  }
+  .ledger-row span:last-child {
+    color: var(--ivory);
+    font-variant-numeric: tabular-nums;
+  }
+  .ledger-row.verified span:last-child {
+    color: var(--verdigris-hi);
+  }
+  .ledger-row.failed span:last-child {
+    color: var(--terracotta-hi);
+  }
+
+  .footer-bar {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ivory-dim);
+    flex-wrap: wrap;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1020px) {
+    body { padding: 12px; }
+    .instrument { padding: 14px 14px 18px; }
+    .console-body {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .canvas-wrap {
+      max-width: 540px;
+    }
+    .header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .telemetry-header {
+      width: 100%;
+    }
+    .odometer-box {
+      flex: 1;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .brand-title { font-size: 21px; }
+    .telemetry-header { flex-direction: column; gap: 8px; }
+    .status-pills { flex-direction: row; width: 100%; }
+    .status-pills .pill { flex: 1; min-width: 0; font-size: 9px; padding: 4px 7px; }
+    .odo-value { font-size: 22px; }
+    .matrix-wrap { grid-template-columns: 1fr; }
+    .ascii-stage { width: fit-content; }
+    .hotkey-hint { display: none; }
+    .btn-icon { width: 42px; height: 42px; }
+    button { height: 42px; }
+    .text-import-box { flex-direction: column; }
+    .import-side { width: 100%; flex-direction: row; flex-wrap: wrap; }
+    .rules-grid { gap: 4px; }
+    .stage-caption-bar { font-size: 8.5px; letter-spacing: 0.08em; }
+  }
+</style>
+</head>
+<body>
+<div class="grain-overlay" id="grain-overlay" aria-hidden="true"></div>
+
+<main class="instrument" aria-label="The Reversible Machine simulation instrument">
+  <span class="screw screw-tl" aria-hidden="true"></span>
+  <span class="screw screw-tr" aria-hidden="true"></span>
+  <span class="screw screw-bl" aria-hidden="true"></span>
+  <span class="screw screw-br" aria-hidden="true"></span>
+
+  <!-- Header & Live Odometer -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-kicker">Chrono-Mechanical Specimen &middot; Mk. IV</div>
+      <h1 class="brand-title">The Reversible Machine</h1>
+      <div class="brand-sub">Bijective 8&times;8 toroidal block automaton &mdash; zero stored history, exact inverse time</div>
+    </div>
+
+    <div class="telemetry-header">
+      <div class="odometer-box" aria-live="off">
+        <div class="odo-meta">
+          <span>Tick Index</span>
+          <span class="odo-dir paused" id="odo-dir">Paused</span>
+        </div>
+        <div class="odo-value" id="tick-readout"><span class="sign">+</span><span class="lead-zero">000,00</span>0</div>
+      </div>
+
+      <div class="status-pills">
+        <div class="pill">
+          <span class="pill-label">Next Grid</span>
+          <span class="pill-value"><span class="lamp" id="parity-lamp"></span><span id="parity-text">Odd 0,0</span></span>
+        </div>
+        <div class="pill">
+          <span class="pill-label">Tiles</span>
+          <span class="pill-value" id="tile-count-readout">15 / 64</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="console-body">
+
+    <!-- Left: Interactive Toroidal Stage & Transport -->
+    <section class="stage-column" aria-label="Simulation stage and controls">
+      <div class="stage-frame">
+        <div class="stage-caption-bar">
+          <span>Toroidal Aperture &middot; <strong id="stage-partition-desc">Upcoming Tick 1 (0,0)</strong></span>
+          <span class="stage-banner-chip" id="stage-banner">Ready</span>
+        </div>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="machine-canvas" width="600" height="600" aria-label="8 by 8 toroidal grid simulation canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Transport Deck -->
+      <div class="transport-deck">
+        <div class="transport-row">
+          <div class="btn-group" role="group" aria-label="Playback transport">
+            <button type="button" class="btn-icon" id="btn-step-back" title="Single-step backward (Arrow Left)" aria-label="Single-step backward">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14"/><polygon points="18 6 9 12 18 18 18 6" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button type="button" class="btn-icon btn-play-rev" id="btn-play-rev" title="Play backward (Shift+Left)" aria-label="Play backward" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none"><polygon points="17 5 6 12 17 19 17 5" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="btn-icon btn-pause active" id="btn-pause" title="Pause (Space)" aria-label="Pause" aria-pressed="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="4.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="4.5" height="14" rx="1" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="btn-icon btn-play-fwd" id="btn-play-fwd" title="Play forward (Shift+Right)" aria-label="Play forward" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none"><polygon points="7 5 18 12 7 19 7 5" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="btn-icon" id="btn-step-fwd" title="Single-step forward (Arrow Right)" aria-label="Single-step forward">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14"/><polygon points="6 6 15 12 6 18 6 6" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+
+          <div class="speed-control">
+            <label class="speed-label" for="speed-slider">Rate</label>
+            <input type="range" id="speed-slider" min="0" max="100" step="1" value="38" aria-label="Simulation speed">
+            <span class="speed-readout" id="speed-readout">2.0 t/s</span>
+          </div>
+        </div>
+
+        <div class="mode-row">
+          <div class="btn-group">
+            <button type="button" class="btn-toggle active" id="btn-partitions" aria-pressed="true" title="Toggle 2x2 block partition overlay (P)">
+              <span class="dot"></span>Partitions
+            </button>
+            <button type="button" class="btn-toggle" id="btn-edit" aria-pressed="false" title="Edit tile positions while paused (E)">
+              <span class="dot"></span>Edit Grid
+            </button>
+            <button type="button" class="btn-toggle" id="btn-reset" title="Reset to initial configuration at tick 0 (R)">
+              Reset
+            </button>
+          </div>
+
+          <div class="hotkey-hint" aria-hidden="true">
+            <span><span class="kbd">Space</span> Play</span>
+            <span><span class="kbd">&larr;</span> <span class="kbd">&rarr;</span> Step</span>
+            <span><span class="kbd">P</span> Grid</span>
+            <span><span class="kbd">E</span> Edit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conditional Edit Mode Drawer -->
+      <div class="edit-panel" id="edit-panel" aria-label="Grid editor controls">
+        <div class="edit-header">
+          <span class="edit-title">Grid Editor &middot; Paused</span>
+          <span class="edit-tip" id="edit-tip">Drag tiles to move or swap, or click source then destination.</span>
+        </div>
+
+        <div class="edit-controls">
+          <div class="seg-group" role="group" aria-label="Edit tool">
+            <button type="button" class="seg-btn active" id="edit-tool-move" aria-pressed="true">Move / Swap</button>
+            <button type="button" class="seg-btn" id="edit-tool-add" aria-pressed="false">Add / Remove</button>
+          </div>
+          <button type="button" class="btn-subtle" id="btn-edit-delete" disabled>Remove Selected</button>
+          <button type="button" class="btn-subtle" id="btn-edit-import">Paste 8&times;8</button>
+          <button type="button" class="btn-subtle" id="btn-edit-clear">Clear</button>
+          <button type="button" class="btn-subtle" id="btn-edit-initial">Load Initial</button>
+        </div>
+
+        <div class="text-import-box" id="text-import-box">
+          <textarea id="edit-textarea" spellcheck="false" aria-label="8 by 8 ASCII grid layout"></textarea>
+          <div class="import-side">
+            <button type="button" class="btn-brass" id="btn-apply-text" style="height:30px;">Apply Layout</button>
+            <button type="button" class="btn-subtle" id="btn-cancel-text">Close</button>
+            <div class="import-error" id="import-error" role="alert"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Instrument Telemetry Sidebar -->
+    <aside class="sidebar" aria-label="Physics guide, tracker, readout, and verification">
+
+      <!-- Module 1: Self-Explanatory Physics Key -->
+      <section class="module" aria-label="Rotation physics by block occupancy">
+        <div class="module-head">
+          <span class="module-title">Block Rotation Law</span>
+          <span class="module-tag" id="rules-dir-tag">Forward &Delta; = +1</span>
+        </div>
+        <div class="rules-grid" id="rules-grid"></div>
+        <div class="parity-strip">
+          <div class="parity-cell active-odd" id="parity-odd"><span>Odd Ticks</span><span>(0,0)</span></div>
+          <div class="parity-cell" id="parity-even"><span>Even Ticks</span><span>(1,1) wrap</span></div>
+        </div>
+        <p class="rule-note">
+          Rotation keeps occupancy unchanged, so <strong>backward time</strong> negates each block&rsquo;s turn directly&mdash;no stored past states.
+        </p>
+      </section>
+
+      <!-- Module 2: Tile Tracker & Block Inspector -->
+      <section class="module" aria-label="Tile tracking and block inspector">
+        <div class="module-head">
+          <span class="module-title">Tracker &amp; Inspector</span>
+          <button type="button" class="btn-subtle" id="btn-clear-track" style="height:20px;font-size:8.5px;padding:0 6px;display:none;">Clear</button>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <div class="tracker-badge empty" id="tracker-badge">&bull;</div>
+          <div class="tracker-info">
+            <div class="tracker-primary" id="tracker-primary">Click any tile to track its arc</div>
+            <div class="tracker-secondary" id="tracker-secondary">Hover a 2&times;2 block to inspect its rule &amp; inverse.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module 3: Canonical ASCII Matrix Readout -->
+      <section class="module" aria-label="Readable 8 by 8 grid readout">
+        <div class="module-head">
+          <span class="module-title">State Matrix</span>
+          <button type="button" class="btn-subtle" id="btn-copy-ascii" style="height:20px;font-size:8.5px;padding:0 7px;">Copy ASCII</button>
+        </div>
+        <div class="matrix-wrap">
+          <div class="ascii-stage">
+            <pre id="ascii-grid" aria-live="off"></pre>
+          </div>
+          <div class="matrix-meta">
+            <div class="meta-line">
+              <span>FNV-1a Hash</span>
+              <span class="meta-val" id="hash-readout">0x00000000</span>
+            </div>
+            <div class="meta-line">
+              <span>Engine State</span>
+              <span class="meta-val">64 bytes</span>
+            </div>
+            <div class="meta-line">
+              <span>History Stored</span>
+              <span class="meta-val" style="color:var(--verdigris-hi);">0 bytes (O(1))</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Module 4: Automated Reversibility Verification -->
+      <section class="module" aria-label="Automated reversibility test">
+        <div class="module-head">
+          <span class="module-title">Reversibility Test</span>
+          <span class="module-tag" id="verify-badge">Idle</span>
+        </div>
+
+        <div class="verify-controls">
+          <div class="seg-group" role="group" aria-label="Test depth">
+            <button type="button" class="seg-btn" data-mode="10k" aria-pressed="false">10K</button>
+            <button type="button" class="seg-btn active" data-mode="100k" aria-pressed="true">100K</button>
+            <button type="button" class="seg-btn" data-mode="zigzag" aria-pressed="false">Zigzag</button>
+          </div>
+          <button type="button" class="btn-brass" id="btn-run-test">Run 100K Test</button>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="verify-progress-wrap">
+          <div class="progress-fill" id="verify-progress"></div>
+        </div>
+        <div class="verify-status-line" id="verify-status" aria-live="polite">
+          <span>Advances +N ticks, then mathematically reverses &minus;N ticks.</span>
+        </div>
+
+        <div class="verify-ledger" id="verify-ledger">
+          <div class="ledger-row"><span>Start Hash</span><span id="vl-start">&mdash;</span></div>
+          <div class="ledger-row"><span>Midpoint</span><span id="vl-mid">&mdash;</span></div>
+          <div class="ledger-row"><span>Recovered</span><span id="vl-end">&mdash;</span></div>
+          <div class="ledger-row"><span>Cell Match</span><span id="vl-match">&mdash;</span></div>
+          <div class="ledger-row"><span>Compute Rate</span><span id="vl-rate">&mdash;</span></div>
+          <div class="ledger-row"><span>Memory</span><span id="vl-mem">O(1) &middot; 64 B</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="footer-bar">
+    <span>Law: &nbsp;0: idle &middot; 1: +90&deg; cw &middot; 2: 180&deg; &middot; 3: &minus;90&deg; ccw &middot; 4: locked</span>
+    <span>Partition alternates (0,0) odd / (1,1) even &middot; Z<sub>8</sub> &times; Z<sub>8</sub> Torus</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =====================================================================
+   * 1. SIMULATION ENGINE (Pure Physics — Zero DOM, Zero History, O(1))
+   * ---------------------------------------------------------------------
+   * Stores strictly the current 8x8 tile ID array (64 bytes), fixed-size
+   * label/color lookup tables for the <= 64 unique tile identities, and
+   * the signed integer tick counter. Backward time mathematically inverts
+   * each 2x2 block rotation using occupancy invariance.
+   * ===================================================================== */
+  const GRID_SIZE = 8;
+  const CELL_COUNT = 64;
+  const BLOCK_DIM = 4; // 4x4 grid of 2x2 blocks covers 8x8 cells
+  const INITIAL_LAYOUT = [
+    "AB..C..D",
+    "E...F...",
+    "..GH....",
+    "..IJ....",
+    "K......L",
+    "........",
+    "....MN..",
+    ".......O"
+  ].join("\n");
+
+  const CANDIDATE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@";
+
+  // Museum mineral-enamel palette (15 distinct initial colors + cycling for extra edited tiles)
+  const TILE_PALETTE = [
+    { bg: "#dfd5be", hi: "#f3ecdb", lo: "#aa9f87", ink: "#17181b" }, // A ivory
+    { bg: "#54a298", hi: "#79c4ba", lo: "#336962", ink: "#0c1917" }, // B verdigris
+    { bg: "#cca04e", hi: "#e8c074", lo: "#8c6929", ink: "#1a1409" }, // C ochre
+    { bg: "#c46e55", hi: "#e29179", lo: "#83422f", ink: "#1b0d09" }, // D terracotta
+    { bg: "#688cb3", hi: "#8fb0d4", lo: "#415e7c", ink: "#0b141e" }, // E lapis
+    { bg: "#82a47c", hi: "#a6c5a0", lo: "#526c4e", ink: "#0f190e" }, // F sage
+    { bg: "#b86f7e", hi: "#d694a2", lo: "#7a424e", ink: "#1a0c0f" }, // G cinnabar rose
+    { bg: "#9da7b0", hi: "#c2cbd3", lo: "#68727b", ink: "#111519" }, // H pewter
+    { bg: "#b88656", hi: "#d8aa7d", lo: "#7c5531", ink: "#19110a" }, // I bronze
+    { bg: "#538e9e", hi: "#78b3c3", lo: "#315d69", ink: "#0a161a" }, // J patina teal
+    { bg: "#c9b174", hi: "#e5d19b", lo: "#8b7745", ink: "#18150c" }, // K sandstone
+    { bg: "#8f9662", hi: "#b3b988", lo: "#5c623a", ink: "#13150b" }, // L lichen
+    { bg: "#9283a8", hi: "#b6a9ca", lo: "#605273", ink: "#130f1a" }, // M slate violet
+    { bg: "#b06a4c", hi: "#cf8c70", lo: "#73402a", ink: "#190e09" }, // N copper rust
+    { bg: "#5e9180", hi: "#83b6a5", lo: "#395e52", ink: "#0c1713" }  // O deep celadon
+  ];
+
+  // Partition offset for tick number k (exact across positive, zero, negative integers)
+  function partitionOffsetForTick(tickNumber) {
+    return (tickNumber & 1) !== 0 ? 0 : 1;
+  }
+
+  // Quarter-turns in screen coords (+x right, +y down; positive = CW, negative = CCW)
+  function rotationQuarterTurns(occupancy, direction) {
+    let fwd;
+    if (occupancy === 1) fwd = 1;       // 90° CW
+    else if (occupancy === 2) fwd = 2;  // 180° CW
+    else if (occupancy === 3) fwd = -1; // 90° CCW
+    else fwd = 0;                       // 0 or 4 tiles: identity
+    return direction >= 0 ? fwd : -fwd;
+  }
+
+  function applyBlockTransform(grid, bx, by, direction) {
+    const x1 = (bx + 1) & 7;
+    const y1 = (by + 1) & 7;
+    const i0 = (by << 3) | bx; // TL (0,0)
+    const i1 = (by << 3) | x1; // TR (1,0)
+    const i2 = (y1 << 3) | x1; // BR (1,1)
+    const i3 = (y1 << 3) | bx; // BL (0,1)
+
+    const a = grid[i0];
+    const b = grid[i1];
+    const c = grid[i2];
+    const d = grid[i3];
+
+    const occ = (a !== 0 ? 1 : 0) + (b !== 0 ? 1 : 0) + (c !== 0 ? 1 : 0) + (d !== 0 ? 1 : 0);
+    if (occ === 0 || occ === 4) return;
+
+    if (occ === 2) {
+      // 180° rotation is its own inverse
+      grid[i0] = c;
+      grid[i1] = d;
+      grid[i2] = a;
+      grid[i3] = b;
+      return;
+    }
+
+    // occ === 1 forward is CW; occ === 3 forward is CCW. Backward negates both.
+    const rotateCW = direction >= 0 ? (occ === 1) : (occ === 3);
+    if (rotateCW) {
+      // TL<-BL, TR<-TL, BR<-TR, BL<-BR
+      grid[i0] = d;
+      grid[i1] = a;
+      grid[i2] = b;
+      grid[i3] = c;
+    } else {
+      // TL<-TR, TR<-BR, BR<-BL, BL<-TL
+      grid[i0] = b;
+      grid[i1] = c;
+      grid[i2] = d;
+      grid[i3] = a;
+    }
+  }
+
+  function applyTickInPlace(grid, tickNumber, direction) {
+    const off = partitionOffsetForTick(tickNumber);
+    for (let r = 0; r < BLOCK_DIM; r++) {
+      const by = (r << 1) + off;
+      for (let c = 0; c < BLOCK_DIM; c++) {
+        const bx = (c << 1) + off;
+        applyBlockTransform(grid, bx, by, direction);
+      }
+    }
+  }
+
+  function fnv1aHashGrid(grid, labels) {
+    let h = 0x811c9dc5 >>> 0;
+    for (let i = 0; i < CELL_COUNT; i++) {
+      const id = grid[i];
+      const code = id === 0 ? 46 : labels[id].charCodeAt(0);
+      h ^= code;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return "0x" + h.toString(16).toUpperCase().padStart(8, "0");
+  }
+
+  function parseLayoutStrict(rawText) {
+    const lines = rawText
+      .replace(/\r/g, "")
+      .split("\n")
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+    if (lines.length !== GRID_SIZE) {
+      return { ok: false, error: `Expected 8 rows, got ${lines.length}.` };
+    }
+    const grid = new Uint8Array(CELL_COUNT);
+    const labels = new Array(CELL_COUNT + 1).fill("");
+    const colors = new Uint8Array(CELL_COUNT + 1);
+    const seen = new Map();
+    let nextId = 1;
+
+    for (let y = 0; y < GRID_SIZE; y++) {
+      if (lines[y].length !== GRID_SIZE) {
+        return { ok: false, error: `Row ${y} has ${lines[y].length} chars (need 8).` };
+      }
+      for (let x = 0; x < GRID_SIZE; x++) {
+        const ch = lines[y][x];
+        if (ch === ".") continue;
+        if (/\s/.test(ch)) {
+          return { ok: false, error: `Invalid blank char at (${x},${y}). Use "." for empty.` };
+        }
+        if (ch.charCodeAt(0) < 33 || ch.charCodeAt(0) > 126) {
+          return { ok: false, error: `Use printable ASCII chars only at (${x},${y}).` };
+        }
+        if (seen.has(ch)) {
+          return { ok: false, error: `Duplicate tile "${ch}" at (${x},${y}) & ${seen.get(ch)}.` };
+        }
+        seen.set(ch, `(${x},${y})`);
+        const id = nextId++;
+        grid[(y << 3) | x] = id;
+        labels[id] = ch;
+        // Stable palette assignment based on canonical candidate index or id
+        const cIdx = CANDIDATE_CHARS.indexOf(ch);
+        colors[id] = (cIdx >= 0 ? cIdx : id - 1) % TILE_PALETTE.length;
+      }
+    }
+    return { ok: true, grid, labels, colors };
+  }
+
+  class SimulationEngine {
+    constructor(layoutStr = INITIAL_LAYOUT) {
+      this.grid = new Uint8Array(CELL_COUNT);
+      this.labels = new Array(CELL_COUNT + 1).fill("");
+      this.colors = new Uint8Array(CELL_COUNT + 1);
+      this.tick = 0;
+      this.loadLayout(layoutStr, true);
+    }
+
+    loadLayout(layoutStr, resetTick = true) {
+      const parsed = parseLayoutStrict(layoutStr);
+      if (!parsed.ok) return parsed;
+      this.grid.set(parsed.grid);
+      for (let i = 0; i <= CELL_COUNT; i++) {
+        this.labels[i] = parsed.labels[i];
+        this.colors[i] = parsed.colors[i];
+      }
+      if (resetTick) this.tick = 0;
+      return { ok: true };
+    }
+
+    getActiveTickNumber(direction) {
+      return direction >= 0 ? this.tick + 1 : this.tick;
+    }
+
+    getPartitionOffset(direction) {
+      return partitionOffsetForTick(this.getActiveTickNumber(direction));
+    }
+
+    stepForward() {
+      const nextTick = this.tick + 1;
+      applyTickInPlace(this.grid, nextTick, 1);
+      this.tick = nextTick;
+    }
+
+    stepBackward() {
+      const undoTick = this.tick;
+      applyTickInPlace(this.grid, undoTick, -1);
+      this.tick = undoTick - 1;
+    }
+
+    step(direction) {
+      if (direction >= 0) this.stepForward();
+      else this.stepBackward();
+    }
+
+    // Pure planner into caller-allocated fixed-size buffers (zero history, zero mutation)
+    computeStepPlan(direction, outPlan) {
+      const tickNum = this.getActiveTickNumber(direction);
+      const off = partitionOffsetForTick(tickNum);
+      outPlan.tickNumber = tickNum;
+      outPlan.direction = direction >= 0 ? 1 : -1;
+      outPlan.offset = off;
+      outPlan.tileCount = 0;
+      outPlan.wrapActive = false;
+
+      let bIdx = 0;
+      for (let r = 0; r < BLOCK_DIM; r++) {
+        const by = (r << 1) + off;
+        for (let c = 0; c < BLOCK_DIM; c++) {
+          const bx = (c << 1) + off;
+          const x1 = (bx + 1) & 7;
+          const y1 = (by + 1) & 7;
+
+          const i0 = (by << 3) | bx;
+          const i1 = (by << 3) | x1;
+          const i2 = (y1 << 3) | x1;
+          const i3 = (y1 << 3) | bx;
+
+          const ids = [this.grid[i0], this.grid[i1], this.grid[i2], this.grid[i3]];
+          const occ = (ids[0] ? 1 : 0) + (ids[1] ? 1 : 0) + (ids[2] ? 1 : 0) + (ids[3] ? 1 : 0);
+          const qTurns = rotationQuarterTurns(occ, direction);
+
+          const blk = outPlan.blocks[bIdx++];
+          blk.bx = bx;
+          blk.by = by;
+          blk.occ = occ;
+          blk.quarterTurns = qTurns;
+          blk.wrapsX = bx === 7;
+          blk.wrapsY = by === 7;
+
+          if (qTurns !== 0 && (blk.wrapsX || blk.wrapsY)) {
+            outPlan.wrapActive = true;
+          }
+
+          for (let k = 0; k < 4; k++) {
+            const id = ids[k];
+            if (id === 0) continue;
+            const slot = outPlan.tiles[outPlan.tileCount++];
+            slot.id = id;
+            slot.bx = bx;
+            slot.by = by;
+            slot.corner = k; // 0:TL, 1:TR, 2:BR, 3:BL
+            slot.rx = (k === 1 || k === 2) ? 0.5 : -0.5;
+            slot.ry = (k === 2 || k === 3) ? 0.5 : -0.5;
+            slot.startX = k === 1 || k === 2 ? x1 : bx;
+            slot.startY = k === 2 || k === 3 ? y1 : by;
+            slot.deltaAngle = qTurns * (Math.PI * 0.5);
+            slot.occ = occ;
+            slot.quarterTurns = qTurns;
+            const destCorner = (k + qTurns + 4) & 3;
+            slot.endX = (destCorner === 1 || destCorner === 2) ? x1 : bx;
+            slot.endY = (destCorner === 2 || destCorner === 3) ? y1 : by;
+            // Detect whether this specific tile actually crosses an edge during its arc
+            slot.crossesX = blk.wrapsX && (slot.startX !== slot.endX || Math.abs(qTurns) === 2);
+            slot.crossesY = blk.wrapsY && (slot.startY !== slot.endY || Math.abs(qTurns) === 2);
+          }
+        }
+      }
+      return outPlan;
+    }
+
+    findTileCoord(id) {
+      for (let i = 0; i < CELL_COUNT; i++) {
+        if (this.grid[i] === id) return { x: i & 7, y: i >> 3 };
+      }
+      return null;
+    }
+
+    findBlockForCell(x, y, direction) {
+      const off = this.getPartitionOffset(direction);
+      const bx = (((x - off) & 7) & ~1) + off;
+      const by = (((y - off) & 7) & ~1) + off;
+      const bxm = bx & 7;
+      const bym = by & 7;
+      const x1 = (bxm + 1) & 7;
+      const y1 = (bym + 1) & 7;
+      const occ =
+        (this.grid[(bym << 3) | bxm] ? 1 : 0) +
+        (this.grid[(bym << 3) | x1] ? 1 : 0) +
+        (this.grid[(y1 << 3) | x1] ? 1 : 0) +
+        (this.grid[(y1 << 3) | bxm] ? 1 : 0);
+      return {
+        bx: bxm,
+        by: bym,
+        occ,
+        quarterTurns: rotationQuarterTurns(occ, direction),
+        invQuarterTurns: rotationQuarterTurns(occ, -direction),
+        wrapsX: bxm === 7,
+        wrapsY: bym === 7
+      };
+    }
+
+    getTileCount() {
+      let n = 0;
+      for (let i = 0; i < CELL_COUNT; i++) if (this.grid[i] !== 0) n++;
+      return n;
+    }
+
+    getNextAvailableChar() {
+      const used = new Set();
+      for (let i = 0; i < CELL_COUNT; i++) {
+        const id = this.grid[i];
+        if (id !== 0) used.add(this.labels[id]);
+      }
+      for (let i = 0; i < CANDIDATE_CHARS.length; i++) {
+        const ch = CANDIDATE_CHARS[i];
+        if (!used.has(ch)) return ch;
+      }
+      return null;
+    }
+
+    getFreeTileId() {
+      const active = new Uint8Array(CELL_COUNT + 1);
+      for (let i = 0; i < CELL_COUNT; i++) active[this.grid[i]] = 1;
+      for (let id = 1; id <= CELL_COUNT; id++) {
+        if (!active[id]) return id;
+      }
+      return 0;
+    }
+
+    editMoveOrSwap(x1, y1, x2, y2) {
+      if (x1 === x2 && y1 === y2) return false;
+      const i1 = (y1 << 3) | x1;
+      const i2 = (y2 << 3) | x2;
+      const tmp = this.grid[i1];
+      this.grid[i1] = this.grid[i2];
+      this.grid[i2] = tmp;
+      return true;
+    }
+
+    editPlaceNewTile(x, y) {
+      const idx = (y << 3) | x;
+      if (this.grid[idx] !== 0) return 0;
+      const ch = this.getNextAvailableChar();
+      const id = this.getFreeTileId();
+      if (!ch || !id) return 0;
+      this.labels[id] = ch;
+      const cIdx = CANDIDATE_CHARS.indexOf(ch);
+      this.colors[id] = (cIdx >= 0 ? cIdx : id - 1) % TILE_PALETTE.length;
+      this.grid[idx] = id;
+      return id;
+    }
+
+    editRemoveAt(x, y) {
+      const idx = (y << 3) | x;
+      const removed = this.grid[idx];
+      if (removed === 0) return 0;
+      this.grid[idx] = 0;
+      this.labels[removed] = "";
+      return removed;
+    }
+
+    editClear() {
+      this.grid.fill(0);
+      this.labels.fill("");
+    }
+
+    getAscii() {
+      let out = "";
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const id = this.grid[(y << 3) | x];
+          out += id === 0 ? "." : this.labels[id];
+        }
+        if (y < GRID_SIZE - 1) out += "\n";
+      }
+      return out;
+    }
+
+    getChecksum() {
+      return fnv1aHashGrid(this.grid, this.labels);
+    }
+  }
+
+  function createStepPlanBuffer() {
+    const blocks = new Array(16);
+    for (let i = 0; i < 16; i++) {
+      blocks[i] = { bx: 0, by: 0, occ: 0, quarterTurns: 0, wrapsX: false, wrapsY: false };
+    }
+    const tiles = new Array(CELL_COUNT);
+    for (let i = 0; i < CELL_COUNT; i++) {
+      tiles[i] = {
+        id: 0, bx: 0, by: 0, corner: 0, rx: 0, ry: 0,
+        startX: 0, startY: 0, endX: 0, endY: 0,
+        deltaAngle: 0, occ: 0, quarterTurns: 0,
+        crossesX: false, crossesY: false
+      };
+    }
+    return { tickNumber: 0, direction: 1, offset: 0, tileCount: 0, wrapActive: false, blocks, tiles };
+  }
+
+  /* =====================================================================
+   * 2. RULE DIAGRAM SVG BUILDER (Dynamic forward / reverse arrows)
+   * ===================================================================== */
+  const RULE_SPECS = [
+    { occ: 0, dots: [], label: "0°", cls: "lock" },
+    { occ: 1, dots: [[0, 0]], label: "90° CW", revLabel: "90° CCW", cls: "cw", revCls: "ccw" },
+    { occ: 2, dots: [[0, 0], [1, 1]], label: "180°", revLabel: "−180°", cls: "half", revCls: "half" },
+    { occ: 3, dots: [[0, 0], [1, 0], [0, 1]], label: "90° CCW", revLabel: "90° CW", cls: "ccw", revCls: "cw" },
+    { occ: 4, dots: [[0, 0], [1, 0], [1, 1], [0, 1]], label: "Lock", cls: "lock" }
+  ];
+
+  function renderRuleDiagrams(container, direction, highlightOcc) {
+    const rev = direction < 0;
+    const html = RULE_SPECS.map(spec => {
+      const q = rotationQuarterTurns(spec.occ, direction);
+      const color =
+        q === 0 ? "rgba(185,176,158,0.45)" :
+        q === 1 ? "#77c8bd" :
+        q === -1 ? "#e69277" : "#e0bf7a";
+
+      const dotSvg = spec.dots.map(([dx, dy]) => {
+        const cx = dx === 0 ? 11 : 23;
+        const cy = dy === 0 ? 11 : 23;
+        return `<rect x="${cx - 3.6}" y="${cy - 3.6}" width="7.2" height="7.2" rx="1.6" fill="${color}" fill-opacity="0.92"/>`;
+      }).join("");
+
+      let arcSvg = "";
+      if (q === 1) {
+        // CW arc around center
+        arcSvg = `<path d="M17 5.5 A11.5 11.5 0 0 1 28.5 17" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>
+                  <polyline points="25.6,14.8 28.5,17.4 30.8,14.1" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (q === -1) {
+        // CCW arc around center
+        arcSvg = `<path d="M17 5.5 A11.5 11.5 0 0 0 5.5 17" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>
+                  <polyline points="3.2,14.1 5.5,17.4 8.4,14.8" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (Math.abs(q) === 2) {
+        arcSvg = q > 0
+          ? `<path d="M17 5 A12 12 0 0 1 27.5 23" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round"/>
+             <polyline points="24.5,21.5 27.5,23.5 29.2,20.2" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`
+          : `<path d="M17 5 A12 12 0 0 0 6.5 23" fill="none" stroke="${color}" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round"/>
+             <polyline points="4.8,20.2 6.5,23.5 9.5,21.5" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (spec.occ === 4) {
+        arcSvg = `<rect x="4" y="4" width="26" height="26" rx="4" fill="none" stroke="${color}" stroke-width="1.1" stroke-opacity="0.5"/>`;
+      }
+
+      const angleText = rev && spec.revLabel ? spec.revLabel : spec.label;
+      const cls = rev && spec.revCls ? spec.revCls : spec.cls;
+      const hl = highlightOcc === spec.occ ? " highlight" : "";
+      return `
+        <div class="rule-card${hl}">
+          <svg viewBox="0 0 34 34" aria-hidden="true">
+            <rect x="4" y="4" width="26" height="26" rx="4" fill="rgba(255,255,255,0.025)" stroke="rgba(236,228,210,0.12)" stroke-width="0.9"/>
+            <line x1="17" y1="5" x2="17" y2="29" stroke="rgba(236,228,210,0.06)" stroke-width="0.7"/>
+            <line x1="5" y1="17" x2="29" y2="17" stroke="rgba(236,228,210,0.06)" stroke-width="0.7"/>
+            ${arcSvg}
+            ${dotSvg}
+          </svg>
+          <span class="rule-count">${spec.occ} ${spec.occ === 1 ? "tile" : "tiles"}</span>
+          <span class="rule-angle ${cls}">${angleText}</span>
+        </div>`;
+    }).join("");
+    container.innerHTML = html;
+  }
+
+  /* =====================================================================
+   * 3. RENDERER-ONLY FIXED-CAPACITY TRAIL BUFFER (Constant O(1) Memory)
+   * ---------------------------------------------------------------------
+   * Purely cosmetic phosphor arc wake for the single clicked tile.
+   * Never accessed by SimulationEngine. Capacity strictly fixed at 12.
+   * ===================================================================== */
+  const TRAIL_CAP = 12;
+  class TrackTrailBuffer {
+    constructor() {
+      this.slots = new Array(TRAIL_CAP);
+      for (let i = 0; i < TRAIL_CAP; i++) {
+        this.slots[i] = { bx: 0, by: 0, rx: 0, ry: 0, deltaAngle: 0, dir: 1, tickNumber: 0 };
+      }
+      this.count = 0;
+      this.head = 0; // next write index
+    }
+
+    clear() {
+      this.count = 0;
+      this.head = 0;
+    }
+
+    pushOrUnwind(bx, by, rx, ry, deltaAngle, dir, tickNumber) {
+      // If the previous arc was the exact opposite move on the same tick, unwind it visually
+      if (this.count > 0) {
+        const lastIdx = (this.head - 1 + TRAIL_CAP) % TRAIL_CAP;
+        const last = this.slots[lastIdx];
+        if (last.tickNumber === tickNumber && last.dir === -dir) {
+          this.head = lastIdx;
+          this.count--;
+          return;
+        }
+      }
+      const s = this.slots[this.head];
+      s.bx = bx;
+      s.by = by;
+      s.rx = rx;
+      s.ry = ry;
+      s.deltaAngle = deltaAngle;
+      s.dir = dir;
+      s.tickNumber = tickNumber;
+      this.head = (this.head + 1) % TRAIL_CAP;
+      if (this.count < TRAIL_CAP) this.count++;
+    }
+
+    forEachOldestFirst(cb) {
+      const start = (this.head - this.count + TRAIL_CAP) % TRAIL_CAP;
+      for (let i = 0; i < this.count; i++) {
+        const idx = (start + i) % TRAIL_CAP;
+        const ageNorm = (i + 1) / this.count; // (0..1], 1 = newest
+        cb(this.slots[idx], ageNorm);
+      }
+    }
+  }
+
+  /* =====================================================================
+   * 4. INSTRUMENT CANVAS RENDERER (Dual-Clip Toroidal Aperture)
+   * ===================================================================== */
+  function roundedRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function makeGrainDataUrl() {
+    const c = document.createElement("canvas");
+    c.width = 96;
+    c.height = 96;
+    const g = c.getContext("2d");
+    const img = g.createImageData(96, 96);
+    let seed = 0x51a7c3;
+    for (let i = 0; i < img.data.length; i += 4) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const v = (seed >>> 24) & 255;
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return c.toDataURL("image/png");
+  }
+
+  class InstrumentRenderer {
+    constructor(canvas, engine) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.engine = engine;
+      this.dpr = 1;
+      this.cssSize = 560;
+      this.apronCells = 0.58;
+      this.marginPx = 18;
+      this.cellSize = 56;
+      this.gridOriginX = 0;
+      this.gridOriginY = 0;
+      this.apertureX = 0;
+      this.apertureY = 0;
+      this.apertureSize = 0;
+
+      // Cached procedural plate grain
+      this.grainPattern = null;
+      this._initPlateTexture();
+    }
+
+    _initPlateTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "#101316";
+      g.fillRect(0, 0, 128, 128);
+      let s = 133791;
+      for (let i = 0; i < 650; i++) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const x = (s & 127);
+        const y = ((s >>> 7) & 127);
+        const bright = ((s >>> 15) & 1) === 1;
+        g.fillStyle = bright ? "rgba(255,248,232,0.018)" : "rgba(0,0,0,0.045)";
+        g.fillRect(x, y, 1, 1);
+      }
+      // Subtle horizontal brushed lines
+      for (let y = 0; y < 128; y += 2) {
+        g.fillStyle = (y % 4 === 0) ? "rgba(255,245,220,0.008)" : "rgba(0,0,0,0.018)";
+        g.fillRect(0, y, 128, 1);
+      }
+      this.grainPattern = this.ctx.createPattern(c, "repeat");
+    }
+
+    resize(widthCss) {
+      const w = Math.max(260, Math.round(widthCss));
+      this.dpr = Math.min(2.5, Math.max(1, window.devicePixelRatio || 1));
+      this.cssSize = w;
+      this.canvas.width = Math.round(w * this.dpr);
+      this.canvas.height = Math.round(w * this.dpr);
+
+      // Reserve small ruler space outside the apron for engraved 0..7 coords
+      this.marginPx = Math.max(14, Math.round(w * 0.036));
+      const totalSpanCells = GRID_SIZE + this.apronCells * 2;
+      this.apertureSize = w - this.marginPx * 2;
+      this.cellSize = this.apertureSize / totalSpanCells;
+      this.apertureX = this.marginPx;
+      this.apertureY = this.marginPx;
+      this.gridOriginX = this.apertureX + this.apronCells * this.cellSize;
+      this.gridOriginY = this.apertureY + this.apronCells * this.cellSize;
+    }
+
+    clientToGridCell(clientX, clientY, allowClamp = false) {
+      const rect = this.canvas.getBoundingClientRect();
+      const sx = (clientX - rect.left) * (this.cssSize / rect.width);
+      const sy = (clientY - rect.top) * (this.cssSize / rect.height);
+      let gx = Math.floor((sx - this.gridOriginX) / this.cellSize);
+      let gy = Math.floor((sy - this.gridOriginY) / this.cellSize);
+      if (allowClamp) {
+        gx = Math.max(0, Math.min(7, gx));
+        gy = Math.max(0, Math.min(7, gy));
+        return { x: gx, y: gy, sx, sy };
+      }
+      if (gx < 0 || gx > 7 || gy < 0 || gy > 7) return null;
+      return { x: gx, y: gy, sx, sy };
+    }
+
+    render(viewState) {
+      const ctx = this.ctx;
+      const W = this.cssSize;
+      const cs = this.cellSize;
+      const gx = this.gridOriginX;
+      const gy = this.gridOriginY;
+      const gSize = cs * GRID_SIZE;
+      const {
+        plan,
+        easedProgress,
+        isAnimating,
+        showPartitions,
+        trackedId,
+        trail,
+        hoverBlock,
+        hoverCell,
+        editMode,
+        editTool,
+        editSelected,
+        dragState,
+        testModeActive,
+        testDir,
+        pulseTime
+      } = viewState;
+
+      ctx.save();
+      ctx.scale(this.dpr, this.dpr);
+
+      // 0. Outer bezel slate background
+      ctx.fillStyle = "#0a0c0f";
+      ctx.fillRect(0, 0, W, W);
+
+      // Subtle engraved coordinate rulers (0..7) around the outer rim
+      this._drawCoordinateRulers(ctx, gx, gy, cs, gSize, plan.offset, showPartitions, hoverCell);
+
+      // Recessed aperture backing (the toroidal channel apron)
+      roundedRectPath(ctx, this.apertureX, this.apertureY, this.apertureSize, this.apertureSize, 6);
+      ctx.fillStyle = "#080a0c";
+      ctx.fill();
+
+      // Subtle cross-hair wrap stitch ticks inside the apron connecting opposite edges
+      if (showPartitions && plan.offset === 1) {
+        this._drawApronWrapStitches(ctx, gx, gy, cs, gSize, plan, easedProgress, isAnimating);
+      }
+
+      // Main 8x8 playing slate surface
+      ctx.save();
+      ctx.fillStyle = this.grainPattern || "#111418";
+      ctx.fillRect(gx, gy, gSize, gSize);
+
+      // Very gentle warm radial table light centered slightly upper-left
+      const plateGlow = ctx.createRadialGradient(
+        gx + gSize * 0.36, gy + gSize * 0.28, cs * 0.5,
+        gx + gSize * 0.5, gy + gSize * 0.5, gSize * 0.85
+      );
+      plateGlow.addColorStop(0, "rgba(215, 185, 128, 0.055)");
+      plateGlow.addColorStop(0.6, "rgba(255, 255, 255, 0.008)");
+      plateGlow.addColorStop(1, "rgba(0, 0, 0, 0.24)");
+      ctx.fillStyle = plateGlow;
+      ctx.fillRect(gx, gy, gSize, gSize);
+
+      // Alternating ultra-subtle slate checkerboard & grid hairlines
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (((r + c) & 1) === 1) {
+            ctx.fillStyle = "rgba(255, 248, 232, 0.014)";
+            ctx.fillRect(gx + c * cs, gy + r * cs, cs, cs);
+          }
+        }
+      }
+
+      // Subtle cell rulings
+      ctx.strokeStyle = "rgba(236, 228, 210, 0.065)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 1; i < GRID_SIZE; i++) {
+        const px = Math.round(gx + i * cs) + 0.5;
+        const py = Math.round(gy + i * cs) + 0.5;
+        ctx.moveTo(px, gy);
+        ctx.lineTo(px, gy + gSize);
+        ctx.moveTo(gx, py);
+        ctx.lineTo(gx + gSize, py);
+      }
+      ctx.stroke();
+
+      // Empty-cell rivet dots (echoing the "." notation)
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const cx = gx + (c + 0.5) * cs;
+          const cy = gy + (r + 0.5) * cs;
+          ctx.fillStyle = "rgba(236, 228, 210, 0.13)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(1.2, cs * 0.028), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+
+      // Soft ambient edge-portal glow where tiles are actively wrapping
+      if (isAnimating && easedProgress > 0.01 && easedProgress < 0.99) {
+        this._drawPortalSeamGlows(ctx, gx, gy, cs, gSize, plan, easedProgress);
+      }
+
+      // --- PASS 1: APRON GHOST CLIP (entire aperture, dimmed behind the main plate border) ---
+      ctx.save();
+      roundedRectPath(ctx, this.apertureX, this.apertureY, this.apertureSize, this.apertureSize, 6);
+      ctx.clip();
+
+      // Punch out the interior 8x8? Easier: draw ghosted apron elements with evenodd clip!
+      ctx.beginPath();
+      ctx.rect(this.apertureX, this.apertureY, this.apertureSize, this.apertureSize);
+      ctx.rect(gx, gy, gSize, gSize);
+      ctx.clip("evenodd");
+
+      // Faint grid extensions inside apron so the torus reads geometrically
+      ctx.strokeStyle = "rgba(201, 164, 92, 0.05)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 0; i <= GRID_SIZE; i++) {
+        const px = Math.round(gx + i * cs) + 0.5;
+        const py = Math.round(gy + i * cs) + 0.5;
+        ctx.moveTo(px, this.apertureY);
+        ctx.lineTo(px, this.apertureY + this.apertureSize);
+        ctx.moveTo(this.apertureX, py);
+        ctx.lineTo(this.apertureX + this.apertureSize, py);
+      }
+      ctx.stroke();
+
+      // Dimmed wrapped blocks & tiles protruding through the toroidal boundary
+      if (showPartitions) {
+        this._drawPartitions(ctx, gx, gy, cs, plan, easedProgress, isAnimating, hoverBlock, true);
+      }
+      if (trackedId && trail.count > 0 && !testModeActive) {
+        this._drawTrackedTrail(ctx, gx, gy, cs, trail, true);
+      }
+      this._drawTiles(ctx, gx, gy, cs, plan, easedProgress, isAnimating, trackedId, editMode, editSelected, dragState, true);
+
+      // Soft vignette fading the outer rim of the apron
+      const edgeFade = Math.max(8, cs * 0.28);
+      this._drawApronEdgeFade(ctx, this.apertureX, this.apertureY, this.apertureSize, edgeFade);
+      ctx.restore();
+
+      // --- PASS 2: PRIMARY 8x8 STAGE CLIP (full crisp brightness) ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(gx, gy, gSize, gSize);
+      ctx.clip();
+
+      // Tracked tile wake trail
+      if (trackedId && trail.count > 0 && !testModeActive) {
+        this._drawTrackedTrail(ctx, gx, gy, cs, trail, false);
+      }
+
+      // Active 2x2 partitions + center escapement hubs
+      if (showPartitions) {
+        this._drawPartitions(ctx, gx, gy, cs, plan, easedProgress, isAnimating, hoverBlock, false);
+      }
+
+      // Hover cell indicator during edit mode
+      if (editMode && hoverCell) {
+        const hx = gx + hoverCell.x * cs;
+        const hy = gy + hoverCell.y * cs;
+        const hasTile = this.engine.grid[(hoverCell.y << 3) | hoverCell.x] !== 0;
+        const fillCol =
+          dragState ? "rgba(201, 164, 92, 0.16)" :
+          (editTool === "add" && !hasTile) ? "rgba(86, 171, 160, 0.16)" :
+          (editTool === "add" && hasTile) ? "rgba(209, 116, 88, 0.16)" :
+          "rgba(201, 164, 92, 0.10)";
+        const strokeCol =
+          dragState ? "rgba(224, 191, 122, 0.75)" :
+          (editTool === "add" && !hasTile) ? "rgba(119, 200, 189, 0.65)" :
+          (editTool === "add" && hasTile) ? "rgba(230, 146, 119, 0.65)" :
+          "rgba(201, 164, 92, 0.48)";
+        ctx.fillStyle = fillCol;
+        ctx.fillRect(hx + 2, hy + 2, cs - 4, cs - 4);
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(hx + 2.5, hy + 2.5, cs - 5, cs - 5);
+        ctx.setLineDash([]);
+      }
+
+      // Primary tiles (always strictly upright!)
+      this._drawTiles(ctx, gx, gy, cs, plan, easedProgress, isAnimating, trackedId, editMode, editSelected, dragState, false);
+
+      // Selected tile reticle in edit mode
+      if (editMode && editSelected && !dragState) {
+        const sx = gx + editSelected.x * cs;
+        const sy = gy + editSelected.y * cs;
+        ctx.strokeStyle = "#e0bf7a";
+        ctx.lineWidth = 2;
+        roundedRectPath(ctx, sx + 2, sy + 2, cs - 4, cs - 4, Math.max(4, cs * 0.12));
+        ctx.stroke();
+      }
+
+      // Subtle diagnostic sweep shimmer during automated reversibility test
+      if (testModeActive) {
+        ctx.strokeStyle = testDir >= 0 ? "rgba(119, 200, 189, 0.55)" : "rgba(230, 146, 119, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(gx + 1.5, gy + 1.5, gSize - 3, gSize - 3);
+      }
+
+      // Subtle optical glass sheen across upper-left corner
+      const glassGrad = ctx.createLinearGradient(gx, gy, gx + gSize * 0.72, gy + gSize * 0.68);
+      glassGrad.addColorStop(0, "rgba(255, 248, 232, 0.035)");
+      glassGrad.addColorStop(0.28, "rgba(255, 248, 232, 0.008)");
+      glassGrad.addColorStop(0.5, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = glassGrad;
+      ctx.fillRect(gx, gy, gSize, gSize);
+
+      ctx.restore(); // end main 8x8 clip
+
+      // Crisp Brass Boundary Frame around the real 8x8 torus domain
+      ctx.strokeStyle = showPartitions && plan.offset === 1
+        ? "rgba(201, 164, 92, 0.62)"
+        : "rgba(201, 164, 92, 0.42)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(gx + 0.5, gy + 0.5, gSize - 1, gSize - 1);
+
+      // Tiny corner brass join marks on the 8x8 border
+      this._drawFrameCornerTicks(ctx, gx, gy, gSize, 8);
+
+      // Outer aperture bezel bevel
+      roundedRectPath(ctx, this.apertureX, this.apertureY, this.apertureSize, this.apertureSize, 6);
+      ctx.strokeStyle = "rgba(236, 228, 210, 0.14)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Active lifted drag tile drawn on top of everything
+      if (editMode && dragState) {
+        const pal = TILE_PALETTE[this.engine.colors[dragState.id]];
+        const label = this.engine.labels[dragState.id];
+        const size = cs * 0.86;
+        this._drawSingleTilePlaque(
+          ctx, dragState.sx, dragState.sy, size, label, pal,
+          true, false, true, 1.0, pulseTime
+        );
+      }
+
+      ctx.restore();
+    }
+
+    _drawCoordinateRulers(ctx, gx, gy, cs, gSize, offset, showPartitions, hoverCell) {
+      const fontSize = Math.max(8.5, Math.min(10.5, cs * 0.175));
+      ctx.font = `500 ${fontSize}px "SF Mono", "Menlo", "Consolas", monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < GRID_SIZE; i++) {
+        const activeX = hoverCell && hoverCell.x === i;
+        const activeY = hoverCell && hoverCell.y === i;
+        const cx = gx + (i + 0.5) * cs;
+        const cy = gy + (i + 0.5) * cs;
+
+        // Top labels
+        ctx.fillStyle = activeX ? "#e0bf7a" : "rgba(236, 228, 210, 0.48)";
+        ctx.fillText(String(i), cx, this.apertureY * 0.52);
+
+        // Bottom subtle ticks marking wrap correspondence
+        ctx.strokeStyle = (showPartitions && offset === 1) ? "rgba(201,164,92,0.38)" : "rgba(236,228,210,0.16)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, this.apertureY + this.apertureSize + 2);
+        ctx.lineTo(cx, this.apertureY + this.apertureSize + 6);
+        ctx.stroke();
+
+        // Left labels
+        ctx.fillStyle = activeY ? "#e0bf7a" : "rgba(236, 228, 210, 0.48)";
+        ctx.fillText(String(i), this.apertureX * 0.52, cy);
+
+        // Right subtle ticks
+        ctx.beginPath();
+        ctx.moveTo(this.apertureX + this.apertureSize + 2, cy);
+        ctx.lineTo(this.apertureX + this.apertureSize + 6, cy);
+        ctx.stroke();
+      }
+    }
+
+    _drawApronWrapStitches(ctx, gx, gy, cs, gSize, plan, easedProgress, isAnimating) {
+      // Indicate the 4 wrap rows/cols (y=0<->7, x=0<->7) with delicate paired brass dashes
+      const pairs = [1, 3, 5, 7];
+      ctx.save();
+      ctx.strokeStyle = isAnimating && plan.wrapActive
+        ? `rgba(224, 191, 122, ${0.22 + 0.25 * Math.sin(easedProgress * Math.PI)})`
+        : "rgba(201, 164, 92, 0.16)";
+      ctx.lineWidth = 1;
+      for (const p of pairs) {
+        const y = gy + (p + 1) * cs;
+        ctx.beginPath();
+        ctx.moveTo(this.apertureX + 3, y);
+        ctx.lineTo(gx - 2, y);
+        ctx.moveTo(gx + gSize + 2, y);
+        ctx.lineTo(this.apertureX + this.apertureSize - 3, y);
+        ctx.stroke();
+
+        const x = gx + (p + 1) * cs;
+        ctx.beginPath();
+        ctx.moveTo(x, this.apertureY + 3);
+        ctx.lineTo(x, gy - 2);
+        ctx.moveTo(x, gy + gSize + 2);
+        ctx.lineTo(x, this.apertureY + this.apertureSize - 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    _drawApronEdgeFade(ctx, ax, ay, size, fade) {
+      // Top
+      let grad = ctx.createLinearGradient(0, ay, 0, ay + fade);
+      grad.addColorStop(0, "rgba(8,10,12,0.92)");
+      grad.addColorStop(1, "rgba(8,10,12,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(ax, ay, size, fade);
+      // Bottom
+      grad = ctx.createLinearGradient(0, ay + size, 0, ay + size - fade);
+      grad.addColorStop(0, "rgba(8,10,12,0.92)");
+      grad.addColorStop(1, "rgba(8,10,12,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(ax, ay + size - fade, size, fade);
+      // Left
+      grad = ctx.createLinearGradient(ax, 0, ax + fade, 0);
+      grad.addColorStop(0, "rgba(8,10,12,0.92)");
+      grad.addColorStop(1, "rgba(8,10,12,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(ax, ay, fade, size);
+      // Right
+      grad = ctx.createLinearGradient(ax + size, 0, ax + size - fade, 0);
+      grad.addColorStop(0, "rgba(8,10,12,0.92)");
+      grad.addColorStop(1, "rgba(8,10,12,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(ax + size - fade, ay, fade, size);
+    }
+
+    _drawFrameCornerTicks(ctx, gx, gy, gSize, len) {
+      ctx.strokeStyle = "rgba(224, 191, 122, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy + len); ctx.lineTo(gx, gy); ctx.lineTo(gx + len, gy);
+      ctx.moveTo(gx + gSize - len, gy); ctx.lineTo(gx + gSize, gy); ctx.lineTo(gx + gSize, gy + len);
+      ctx.moveTo(gx + gSize, gy + gSize - len); ctx.lineTo(gx + gSize, gy + gSize); ctx.lineTo(gx + gSize - len, gy + gSize);
+      ctx.moveTo(gx + len, gy + gSize); ctx.lineTo(gx, gy + gSize); ctx.lineTo(gx, gy + gSize - len);
+      ctx.stroke();
+    }
+
+    _drawPortalSeamGlows(ctx, gx, gy, cs, gSize, plan, easedProgress) {
+      const intensity = Math.sin(easedProgress * Math.PI);
+      if (intensity <= 0.02) return;
+
+      ctx.save();
+      for (let i = 0; i < plan.tileCount; i++) {
+        const t = plan.tiles[i];
+        if (t.quarterTurns === 0) continue;
+        if (!t.crossesX && !t.crossesY) continue;
+
+        const theta = easedProgress * t.deltaAngle;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const px = t.bx + 1 + (t.rx * cosT - t.ry * sinT);
+        const py = t.by + 1 + (t.rx * sinT + t.ry * cosT);
+        const wy = ((py % 8) + 8) % 8;
+        const wx = ((px % 8) + 8) % 8;
+
+        const color = t.quarterTurns === 1
+          ? `rgba(119, 200, 189, ${0.42 * intensity})`
+          : t.quarterTurns === -1
+          ? `rgba(230, 146, 119, ${0.42 * intensity})`
+          : `rgba(224, 191, 122, ${0.42 * intensity})`;
+
+        if (t.crossesX) {
+          const sy = gy + wy * cs;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(gx, sy - cs * 0.45); ctx.lineTo(gx, sy + cs * 0.45);
+          ctx.moveTo(gx + gSize, sy - cs * 0.45); ctx.lineTo(gx + gSize, sy + cs * 0.45);
+          ctx.stroke();
+        }
+        if (t.crossesY) {
+          const sx = gx + wx * cs;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(sx - cs * 0.45, gy); ctx.lineTo(sx + cs * 0.45, gy);
+          ctx.moveTo(sx - cs * 0.45, gy + gSize); ctx.lineTo(sx + cs * 0.45, gy + gSize);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawPartitions(ctx, gx, gy, cs, plan, easedProgress, isAnimating, hoverBlock, isApron) {
+      const alphaScale = isApron ? 0.42 : 1.0;
+      const pad = 2.5;
+      const cornerLen = Math.max(7, cs * 0.2);
+
+      ctx.save();
+      for (let i = 0; i < plan.blocks.length; i++) {
+        const blk = plan.blocks[i];
+        const isHovered = hoverBlock && hoverBlock.bx === blk.bx && hoverBlock.by === blk.by;
+        const q = blk.quarterTurns;
+        const hubColor =
+          blk.occ === 0 ? "rgba(185,176,158,0.16)" :
+          blk.occ === 4 ? "rgba(215,207,188,0.42)" :
+          q === 1 ? "rgba(119,200,189,0.78)" :
+          q === -1 ? "rgba(230,146,119,0.78)" :
+          "rgba(224,191,122,0.78)";
+
+        const bracketStroke = isHovered
+          ? "rgba(224, 191, 122, 0.85)"
+          : blk.occ === 0
+          ? "rgba(236, 228, 210, 0.13)"
+          : blk.occ === 4
+          ? "rgba(236, 228, 210, 0.28)"
+          : q === 1
+          ? "rgba(86, 171, 160, 0.36)"
+          : q === -1
+          ? "rgba(209, 116, 88, 0.36)"
+          : "rgba(201, 164, 92, 0.36)";
+
+        const oxRange = blk.wrapsX ? [-1, 0] : [0];
+        const oyRange = blk.wrapsY ? [-1, 0] : [0];
+
+        for (const ox of oxRange) {
+          for (const oy of oyRange) {
+            const bx = blk.bx + ox * 8;
+            const by = blk.by + oy * 8;
+            const rx = gx + bx * cs + pad;
+            const ry = gy + by * cs + pad;
+            const rw = cs * 2 - pad * 2;
+            const rh = cs * 2 - pad * 2;
+            const cx = gx + (bx + 1) * cs;
+            const cy = gy + (by + 1) * cs;
+
+            ctx.globalAlpha = alphaScale;
+
+            // Hover wash
+            if (isHovered && !isApron) {
+              ctx.fillStyle = "rgba(201, 164, 92, 0.065)";
+              roundedRectPath(ctx, rx, ry, rw, rh, 6);
+              ctx.fill();
+            }
+
+            // Faint turntable guide circle on active rotating blocks
+            if (q !== 0) {
+              ctx.strokeStyle = isHovered
+                ? "rgba(224, 191, 122, 0.32)"
+                : (isAnimating ? hubColor.replace(/[\d.]+\)$/, "0.24)") : "rgba(236, 228, 210, 0.075)");
+              ctx.lineWidth = isAnimating ? 1.2 : 1;
+              ctx.setLineDash([2.5, 3.5]);
+              ctx.beginPath();
+              ctx.arc(cx, cy, cs * 0.7071, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // Thin chamfered L-corner brackets marking the 2x2 block boundary
+            ctx.strokeStyle = bracketStroke;
+            ctx.lineWidth = isHovered ? 1.8 : 1.15;
+            ctx.beginPath();
+            // TL
+            ctx.moveTo(rx, ry + cornerLen); ctx.lineTo(rx, ry); ctx.lineTo(rx + cornerLen, ry);
+            // TR
+            ctx.moveTo(rx + rw - cornerLen, ry); ctx.lineTo(rx + rw, ry); ctx.lineTo(rx + rw, ry + cornerLen);
+            // BR
+            ctx.moveTo(rx + rw, ry + rh - cornerLen); ctx.lineTo(rx + rw, ry + rh); ctx.lineTo(rx + rw - cornerLen, ry + rh);
+            // BL
+            ctx.moveTo(rx + cornerLen, ry + rh); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx, ry + rh - cornerLen);
+            ctx.stroke();
+
+            // Center machined pivot hub (shows occupancy & direction visually)
+            const hubR = Math.max(7, cs * 0.145);
+            if (blk.occ > 0) {
+              const rotAngle = isAnimating ? easedProgress * q * Math.PI * 0.5 : 0;
+
+              ctx.save();
+              ctx.translate(cx, cy);
+
+              // Hub disc
+              ctx.fillStyle = "rgba(13, 16, 20, 0.90)";
+              ctx.strokeStyle = hubColor;
+              ctx.lineWidth = isHovered ? 1.6 : 1.1;
+              ctx.beginPath();
+              ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              // Rotating escapement ticks on hub rim
+              if (q !== 0) {
+                ctx.rotate(rotAngle);
+                const arcR = hubR + 3.2;
+                ctx.strokeStyle = hubColor;
+                ctx.lineWidth = 1.15;
+                ctx.beginPath();
+                if (q > 0) {
+                  const span = q === 2 ? Math.PI * 0.95 : Math.PI * 0.55;
+                  ctx.arc(0, 0, arcR, -Math.PI * 0.72, -Math.PI * 0.72 + span);
+                } else {
+                  ctx.arc(0, 0, arcR, -Math.PI * 0.28, -Math.PI * 0.83, true);
+                }
+                ctx.stroke();
+
+                // Tiny arrowhead at the end of the hub arc
+                const endA = q === 2 ? -Math.PI * 0.72 + Math.PI * 0.95
+                           : q === 1 ? -Math.PI * 0.72 + Math.PI * 0.55
+                           : -Math.PI * 0.83;
+                const ax = Math.cos(endA) * arcR;
+                const ay = Math.sin(endA) * arcR;
+                const tang = endA + (q > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
+                ctx.fillStyle = hubColor;
+                ctx.beginPath();
+                ctx.moveTo(ax + Math.cos(tang) * 3.1, ay + Math.sin(tang) * 3.1);
+                ctx.lineTo(ax + Math.cos(tang + 2.4) * 2.8, ay + Math.sin(tang + 2.4) * 2.8);
+                ctx.lineTo(ax + Math.cos(tang - 2.4) * 2.8, ay + Math.sin(tang - 2.4) * 2.8);
+                ctx.closePath();
+                ctx.fill();
+              } else if (blk.occ === 4) {
+                // Locked diamond inside 4-tile hub
+                ctx.strokeStyle = "rgba(236, 228, 210, 0.48)";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, -hubR * 0.62);
+                ctx.lineTo(hubR * 0.62, 0);
+                ctx.lineTo(0, hubR * 0.62);
+                ctx.lineTo(-hubR * 0.62, 0);
+                ctx.closePath();
+                ctx.stroke();
+              }
+              ctx.restore();
+
+              // Upright occupancy numeral centered in hub
+              ctx.fillStyle = blk.occ === 4 ? "rgba(236,228,210,0.8)" : hubColor;
+              ctx.font = `600 ${Math.max(8, cs * 0.145)}px "SF Mono", "Menlo", monospace`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(String(blk.occ), cx, cy + 0.5);
+            } else {
+              // Empty block center rivet
+              ctx.fillStyle = isHovered ? "rgba(224, 191, 122, 0.55)" : "rgba(236, 228, 210, 0.12)";
+              ctx.beginPath();
+              ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawTrackedTrail(ctx, gx, gy, cs, trail, isApron) {
+      ctx.save();
+      const baseAlpha = isApron ? 0.35 : 0.85;
+      const radius = cs * 0.70710678;
+
+      trail.forEachOldestFirst((seg, ageNorm) => {
+        if (Math.abs(seg.deltaAngle) < 0.01) return;
+        const startA = Math.atan2(seg.ry, seg.rx);
+        const endA = startA + seg.deltaAngle;
+        const anticlockwise = seg.deltaAngle < 0;
+
+        const color = seg.dir >= 0
+          ? `rgba(119, 200, 189, ${baseAlpha * ageNorm * 0.72})`
+          : `rgba(230, 146, 119, ${baseAlpha * ageNorm * 0.72})`;
+
+        // Render across periodic wraps (-1..0) if the block wraps
+        const oxList = seg.bx === 7 ? [-1, 0] : [0];
+        const oyList = seg.by === 7 ? [-1, 0] : [0];
+        for (const ox of oxList) {
+          for (const oy of oyList) {
+            const cx = gx + (seg.bx + 1 + ox * 8) * cs;
+            const cy = gy + (seg.by + 1 + oy * 8) * cs;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1.5, cs * (0.045 * ageNorm + 0.015));
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, startA, endA, anticlockwise);
+            ctx.stroke();
+          }
+        }
+      });
+      ctx.restore();
+    }
+
+    _drawTiles(ctx, gx, gy, cs, plan, easedProgress, isAnimating, trackedId, editMode, editSelected, dragState, isApron) {
+      const tileSize = cs * 0.78;
+      const radius = cs * 0.70710678;
+
+      // Two-pass depth ordering: stationary tiles below, rotating tiles gently lifted above
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < plan.tileCount; i++) {
+          const t = plan.tiles[i];
+          const isMoving = isAnimating && t.quarterTurns !== 0;
+          if ((pass === 0 && isMoving) || (pass === 1 && !isMoving)) continue;
+
+          // Hide source tile while actively dragging it in edit mode
+          if (editMode && dragState && dragState.id === t.id) continue;
+
+          const theta = isMoving ? easedProgress * t.deltaAngle : 0;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const px = t.bx + 1 + (t.rx * cosT - t.ry * sinT);
+          const py = t.by + 1 + (t.rx * sinT + t.ry * cosT);
+
+          // Canonical wrapped cell coordinates in [0, 8)
+          const wx = ((px % 8) + 8) % 8;
+          const wy = ((py % 8) + 8) % 8;
+
+          const isTracked = trackedId === t.id;
+          const dimOther = trackedId !== 0 && !isTracked && !editMode;
+          const pal = TILE_PALETTE[this.engine.colors[t.id]];
+          const label = this.engine.labels[t.id];
+          const lift = isMoving ? Math.sin(easedProgress * Math.PI) : 0;
+
+          // Draw minimal motion arc wake behind currently moving tile
+          if (isMoving && !isApron && easedProgress > 0.04) {
+            const startA = Math.atan2(t.ry, t.rx);
+            const curA = startA + theta;
+            const wakeCol = t.quarterTurns === 1
+              ? "rgba(119, 200, 189, 0.42)"
+              : t.quarterTurns === -1
+              ? "rgba(230, 146, 119, 0.42)"
+              : "rgba(224, 191, 122, 0.42)";
+            const oxList = t.bx === 7 ? [-1, 0] : [0];
+            const oyList = t.by === 7 ? [-1, 0] : [0];
+            ctx.save();
+            ctx.strokeStyle = wakeCol;
+            ctx.lineWidth = Math.max(1.8, cs * 0.055);
+            ctx.lineCap = "round";
+            for (const ox of oxList) {
+              for (const oy of oyList) {
+                const ccx = gx + (t.bx + 1 + ox * 8) * cs;
+                const ccy = gy + (t.by + 1 + oy * 8) * cs;
+                ctx.beginPath();
+                ctx.arc(ccx, ccy, radius, startA, curA, t.deltaAngle < 0);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+
+          // Only emit periodic toroidal wrap copies when this tile belongs to a wrapping block!
+          // (Prevents misleading duplicate edge ghosts during non-wrapping odd ticks while keeping
+          // every true edge/corner toroidal wrap seamless and continuous in the apron.)
+          const wrapX = t.bx === 7;
+          const wrapY = t.by === 7;
+          const oxMin = wrapX ? -1 : 0;
+          const oxMax = wrapX ? 1 : 0;
+          const oyMin = wrapY ? -1 : 0;
+          const oyMax = wrapY ? 1 : 0;
+
+          for (let ox = oxMin; ox <= oxMax; ox++) {
+            const sx = gx + (wx + ox * 8) * cs;
+            if (sx + tileSize < this.apertureX - 2 || sx - tileSize > this.apertureX + this.apertureSize + 2) continue;
+            for (let oy = oyMin; oy <= oyMax; oy++) {
+              const sy = gy + (wy + oy * 8) * cs;
+              if (sy + tileSize < this.apertureY - 2 || sy - tileSize > this.apertureY + this.apertureSize + 2) continue;
+
+              // In primary pass skip totally out-of-grid copies
+              if (!isApron && (sx + tileSize * 0.55 < gx || sx - tileSize * 0.55 > gx + cs * 8 ||
+                               sy + tileSize * 0.55 < gy || sy - tileSize * 0.55 > gy + cs * 8)) continue;
+
+              const alpha = isApron ? (dimOther ? 0.28 : 0.62) : (dimOther ? 0.56 : 1.0);
+              const drawSize = tileSize * (1 + lift * 0.065);
+              this._drawSingleTilePlaque(
+                ctx, sx, sy, drawSize, label, pal,
+                isMoving, isTracked, false, alpha, lift
+              );
+            }
+          }
+        }
+      }
+    }
+
+    _drawSingleTilePlaque(ctx, cx, cy, size, label, pal, isLifted, isTracked, isDrag, alpha, liftAmt) {
+      const half = size * 0.5;
+      const x = cx - half;
+      const y = cy - half;
+      const r = Math.max(4, size * 0.16);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // Grounded / lifted shadow
+      const shadowOffset = isDrag ? 8 : isLifted ? 3 + liftAmt * 4.5 : 2.2;
+      ctx.fillStyle = `rgba(0, 0, 0, ${isDrag ? 0.55 : isLifted ? 0.45 : 0.42})`;
+      roundedRectPath(ctx, x + 0.5, y + shadowOffset, size, size, r);
+      ctx.fill();
+
+      // Tracked brass halo glow
+      if (isTracked) {
+        ctx.strokeStyle = "rgba(224, 191, 122, 0.9)";
+        ctx.lineWidth = 2.4;
+        roundedRectPath(ctx, x - 3, y - 3, size + 6, size + 6, r + 2.5);
+        ctx.stroke();
+      }
+
+      // Machined lower chamfer edge (3D plaque thickness)
+      ctx.fillStyle = pal.lo;
+      roundedRectPath(ctx, x, y + 1.4, size, size - 0.2, r);
+      ctx.fill();
+
+      // Ceramic enamel face with subtle directional top-left lighting
+      const grad = ctx.createLinearGradient(x, y, x + size, y + size);
+      grad.addColorStop(0, pal.hi);
+      grad.addColorStop(0.55, pal.bg);
+      grad.addColorStop(1, pal.lo);
+      ctx.fillStyle = grad;
+      roundedRectPath(ctx, x, y, size, size - 1.2, r);
+      ctx.fill();
+
+      // Subtle inset engraved border
+      ctx.strokeStyle = "rgba(255, 250, 236, 0.34)";
+      ctx.lineWidth = 0.85;
+      roundedRectPath(ctx, x + 2.4, y + 2.4, size - 4.8, size - 6.0, Math.max(2.5, r - 2));
+      ctx.stroke();
+
+      // Outer rim hairline
+      ctx.strokeStyle = isTracked ? "#f3d89c" : "rgba(10, 12, 14, 0.55)";
+      ctx.lineWidth = 1;
+      roundedRectPath(ctx, x, y, size, size - 1.2, r);
+      ctx.stroke();
+
+      // Strictly upright engraved tile glyph
+      ctx.fillStyle = pal.ink;
+      const fontSize = Math.round(size * 0.56);
+      ctx.font = `700 ${fontSize}px "Avenir Next", "Helvetica Neue", system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, cx, cy + 0.4);
+
+      ctx.restore();
+    }
+  }
+
+  /* =====================================================================
+   * 5. AUTOMATED REVERSIBILITY VERIFIER (Test Harness Only)
+   * ---------------------------------------------------------------------
+   * Copies start summary locally ONLY for the duration of the equality
+   * check; drives the simulation exclusively via stepForward/stepBackward.
+   * ===================================================================== */
+  class ReversibilityVerifier {
+    constructor(engine, hooks) {
+      this.engine = engine;
+      this.hooks = hooks;
+      this.running = false;
+      this.cancelRequested = false;
+      this._rafId = 0;
+    }
+
+    stop() {
+      this.cancelRequested = true;
+      if (this._rafId) {
+        cancelAnimationFrame(this._rafId);
+        this._rafId = 0;
+      }
+    }
+
+    run(mode) {
+      if (this.running) return;
+      this.running = true;
+      this.cancelRequested = false;
+
+      // Capture ephemeral baseline for verification comparison only
+      const startGrid = new Uint8Array(this.engine.grid);
+      const startTick = this.engine.tick;
+      const startCount = this.engine.getTileCount();
+      const startHash = this.engine.getChecksum();
+
+      // Build leg sequence summing strictly back to 0 net displacement
+      let legs;
+      if (mode === "10k") {
+        legs = [
+          { label: "Forward", dir: 1, count: 10000 },
+          { label: "Reverse", dir: -1, count: 10000 }
+        ];
+      } else if (mode === "zigzag") {
+        legs = [
+          { label: "Fwd +37,111", dir: 1, count: 37111 },
+          { label: "Rev −12,403", dir: -1, count: 12403 },
+          { label: "Fwd +75,292", dir: 1, count: 75292 },
+          { label: "Rev −61,500", dir: -1, count: 61500 },
+          { label: "Rev −38,500", dir: -1, count: 38500 }
+        ];
+      } else {
+        legs = [
+          { label: "Forward", dir: 1, count: 100000 },
+          { label: "Reverse", dir: -1, count: 100000 }
+        ];
+      }
+
+      const totalSteps = legs.reduce((s, l) => s + l.count, 0);
+      const chunkBudget = mode === "10k" ? 1200 : 4800; // smooth ~1s visual sweep
+
+      let legIdx = 0;
+      let legDone = 0;
+      let overallDone = 0;
+      let computeMs = 0;
+      let midHash = null;
+      let midTick = startTick;
+      let midDiffCells = 0;
+      let midCount = startCount;
+      let peakOffset = -1;
+
+      this.hooks.onStart({ startHash, totalSteps, mode });
+
+      const stepFrame = () => {
+        if (this.cancelRequested) {
+          this.running = false;
+          this.hooks.onCancel({ tick: this.engine.tick, done: overallDone, totalSteps });
+          return;
+        }
+
+        const leg = legs[legIdx];
+        const todo = Math.min(chunkBudget, leg.count - legDone);
+
+        const t0 = performance.now();
+        if (leg.dir >= 0) {
+          for (let i = 0; i < todo; i++) this.engine.stepForward();
+        } else {
+          for (let i = 0; i < todo; i++) this.engine.stepBackward();
+        }
+        computeMs += (performance.now() - t0);
+
+        legDone += todo;
+        overallDone += todo;
+
+        // Track furthest excursion as the midpoint proof
+        const offset = Math.abs(this.engine.tick - startTick);
+        if (offset > peakOffset) {
+          peakOffset = offset;
+          midTick = this.engine.tick;
+          midHash = this.engine.getChecksum();
+          midCount = this.engine.getTileCount();
+          let diff = 0;
+          for (let i = 0; i < CELL_COUNT; i++) if (this.engine.grid[i] !== startGrid[i]) diff++;
+          midDiffCells = diff;
+        }
+
+        this.hooks.onProgress({
+          label: leg.label,
+          dir: leg.dir,
+          done: overallDone,
+          totalSteps,
+          fraction: overallDone / totalSteps,
+          tick: this.engine.tick,
+          midHash,
+          midDiffCells
+        });
+
+        if (legDone >= leg.count) {
+          legIdx++;
+          legDone = 0;
+        }
+
+        if (legIdx < legs.length) {
+          this._rafId = requestAnimationFrame(stepFrame);
+          return;
+        }
+
+        // Verification complete — check exact 64/64 cell equality & tick match
+        let matched = 0;
+        for (let i = 0; i < CELL_COUNT; i++) {
+          if (this.engine.grid[i] === startGrid[i]) matched++;
+        }
+        const endHash = this.engine.getChecksum();
+        const endTick = this.engine.tick;
+        const endCount = this.engine.getTileCount();
+        const ok = (matched === CELL_COUNT) && (endTick === startTick) && (endHash === startHash) && (midCount === startCount) && (endCount === startCount);
+        const rate = computeMs > 0 ? Math.round((totalSteps / computeMs) * 1000) : totalSteps * 1000;
+
+        this.running = false;
+        this._rafId = 0;
+        this.hooks.onDone({
+          ok,
+          mode,
+          startHash,
+          midHash,
+          midTick,
+          midDiffCells,
+          endHash,
+          matched,
+          startTick,
+          endTick,
+          startCount,
+          midCount,
+          totalSteps,
+          computeMs,
+          rate
+        });
+      };
+
+      this._rafId = requestAnimationFrame(stepFrame);
+    }
+  }
+
+  /* =====================================================================
+   * 6. APPLICATION CONTROLLER (Playback, Mid-Arc Reversal, Edit UI)
+   * ===================================================================== */
+  function speedSliderToTicksPerSec(val) {
+    // Exponential curve from 0.5 t/s (0) to 20 t/s (100); 38 -> ~2.0 t/s
+    const norm = Number(val) / 100;
+    return 0.5 * Math.pow(40, norm);
+  }
+
+  function easeEscapement(p, ticksPerSec) {
+    // Gentle mechanical detent ease when watching slowly, smoother continuous flow when fast
+    if (ticksPerSec <= 3.5) {
+      // Smoothstep/quintic hybrid gives weighty watch-hand acceleration & settling
+      return p < 0.5
+        ? 4 * p * p * p
+        : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    }
+    return p < 0.5
+      ? 2 * p * p
+      : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  }
+
+  class ReversibleMachineApp {
+    constructor() {
+      this.engine = new SimulationEngine(INITIAL_LAYOUT);
+      this.plan = createStepPlanBuffer();
+      this.trail = new TrackTrailBuffer();
+
+      // DOM elements
+      this.elCanvas = document.getElementById("machine-canvas");
+      this.elCanvasWrap = document.getElementById("canvas-wrap");
+      this.elTick = document.getElementById("tick-readout");
+      this.elOdoDir = document.getElementById("odo-dir");
+      this.elParityLamp = document.getElementById("parity-lamp");
+      this.elParityText = document.getElementById("parity-text");
+      this.elTileCount = document.getElementById("tile-count-readout");
+      this.elStageDesc = document.getElementById("stage-partition-desc");
+      this.elStageBanner = document.getElementById("stage-banner");
+
+      this.elStepBack = document.getElementById("btn-step-back");
+      this.elPlayRev = document.getElementById("btn-play-rev");
+      this.elPause = document.getElementById("btn-pause");
+      this.elPlayFwd = document.getElementById("btn-play-fwd");
+      this.elStepFwd = document.getElementById("btn-step-fwd");
+      this.elSpeed = document.getElementById("speed-slider");
+      this.elSpeedReadout = document.getElementById("speed-readout");
+
+      this.elBtnPartitions = document.getElementById("btn-partitions");
+      this.elBtnEdit = document.getElementById("btn-edit");
+      this.elBtnReset = document.getElementById("btn-reset");
+
+      this.elEditPanel = document.getElementById("edit-panel");
+      this.elEditTip = document.getElementById("edit-tip");
+      this.elToolMove = document.getElementById("edit-tool-move");
+      this.elToolAdd = document.getElementById("edit-tool-add");
+      this.elBtnDelete = document.getElementById("btn-edit-delete");
+      this.elBtnImport = document.getElementById("btn-edit-import");
+      this.elBtnClear = document.getElementById("btn-edit-clear");
+      this.elBtnInitial = document.getElementById("btn-edit-initial");
+      this.elImportBox = document.getElementById("text-import-box");
+      this.elTextarea = document.getElementById("edit-textarea");
+      this.elBtnApplyText = document.getElementById("btn-apply-text");
+      this.elBtnCancelText = document.getElementById("btn-cancel-text");
+      this.elImportError = document.getElementById("import-error");
+
+      this.elRulesGrid = document.getElementById("rules-grid");
+      this.elRulesDirTag = document.getElementById("rules-dir-tag");
+      this.elParityOdd = document.getElementById("parity-odd");
+      this.elParityEven = document.getElementById("parity-even");
+
+      this.elTrackerBadge = document.getElementById("tracker-badge");
+      this.elTrackerPrimary = document.getElementById("tracker-primary");
+      this.elTrackerSecondary = document.getElementById("tracker-secondary");
+      this.elBtnClearTrack = document.getElementById("btn-clear-track");
+
+      this.elAscii = document.getElementById("ascii-grid");
+      this.elHash = document.getElementById("hash-readout");
+      this.elBtnCopy = document.getElementById("btn-copy-ascii");
+
+      this.elVerifyBadge = document.getElementById("verify-badge");
+      this.elBtnRunTest = document.getElementById("btn-run-test");
+      this.elProgressWrap = document.getElementById("verify-progress-wrap");
+      this.elProgress = document.getElementById("verify-progress");
+      this.elVerifyStatus = document.getElementById("verify-status");
+      this.elVlStart = document.getElementById("vl-start");
+      this.elVlMid = document.getElementById("vl-mid");
+      this.elVlEnd = document.getElementById("vl-end");
+      this.elVlMatch = document.getElementById("vl-match");
+      this.elVlRate = document.getElementById("vl-rate");
+      this.elModeButtons = Array.from(document.querySelectorAll(".verify-controls .seg-btn"));
+
+      // Playback state (strictly controller state; zero grid snapshots)
+      this.playState = "paused";    // "paused" | "forward" | "reverse"
+      this.viewDir = 1;             // +1 or -1 (drives displayed partition when paused)
+      this.inFlightDir = 0;         // 0 when settled, +1 or -1 while animating a step
+      this.animProgress = 0;        // [0..1] along current step's rotation arcs
+      this.dwellTimer = 0;          // brief watch-escapement pause between slow steps
+      this.queuedSingleStep = 0;    // 0 | +1 | -1 (single-step button queue)
+      this.settlingToRest = false;  // finish current detent smoothly when pausing
+      this.ticksPerSec = speedSliderToTicksPerSec(this.elSpeed.value);
+
+      // UI toggles & inspection
+      this.showPartitions = true;
+      this.editMode = false;
+      this.editTool = "move";       // "move" | "add"
+      this.editSelected = null;     // { x, y }
+      this.dragState = null;        // { id, srcX, srcY, sx, sy, moved }
+      this.pointerDownPos = null;
+      this.trackedId = 0;
+      this.hoverCell = null;
+      this.hoverBlock = null;
+      this.testMode = "100k";
+      this.testDir = 1;
+      this.lastRenderedRuleDir = null;
+      this.lastRenderedRuleOcc = -2;
+      this.lastFrameTime = performance.now();
+
+      // Renderer & Verifier
+      this.renderer = new InstrumentRenderer(this.elCanvas, this.engine);
+      this.verifier = new ReversibilityVerifier(this.engine, this._makeVerifierHooks());
+
+      this._initGrain();
+      this._bindEvents();
+      this._handleResize();
+      this.engine.computeStepPlan(this.viewDir, this.plan);
+      this._syncUI();
+      this._startLoop();
+    }
+
+    _initGrain() {
+      const overlay = document.getElementById("grain-overlay");
+      overlay.style.backgroundImage = `url(${makeGrainDataUrl()})`;
+    }
+
+    _makeVerifierHooks() {
+      return {
+        onStart: ({ startHash, totalSteps, mode }) => {
+          this.elVerifyBadge.textContent = "Running";
+          this.elVerifyBadge.style.color = "var(--brass-hi)";
+          this.elProgressWrap.setAttribute("aria-valuenow", "0");
+          this.elProgress.style.width = "0%";
+          this.elProgress.classList.remove("reverse");
+          this.elVlStart.textContent = startHash;
+          this.elVlMid.textContent = "—";
+          this.elVlEnd.textContent = "—";
+          this.elVlMatch.textContent = "—";
+          this.elVlMatch.parentElement.className = "ledger-row";
+          this.elVlRate.textContent = "—";
+          this.elBtnRunTest.textContent = "Cancel";
+          this.elVerifyStatus.innerHTML = `<span class="running">Running ${mode.toUpperCase()} (${totalSteps.toLocaleString("en-US")} steps)...</span>`;
+          this._setInteractiveDisabled(true);
+          this._syncStageBanner();
+        },
+        onProgress: ({ label, dir, done, totalSteps, fraction, midHash }) => {
+          this.testDir = dir;
+          this.viewDir = dir >= 0 ? 1 : -1;
+          const pct = Math.min(100, fraction * 100);
+          this.elProgress.style.width = `${pct.toFixed(1)}%`;
+          this.elProgress.classList.toggle("reverse", dir < 0);
+          this.elProgressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+          this.elVerifyStatus.innerHTML = `<span class="running">${label} &middot; ${done.toLocaleString("en-US")} / ${totalSteps.toLocaleString("en-US")}</span>`;
+          if (midHash) this.elVlMid.textContent = midHash;
+          this.engine.computeStepPlan(this.viewDir, this.plan);
+          this._syncTickAndReadout();
+        },
+        onCancel: ({ done, totalSteps }) => {
+          this.elVerifyBadge.textContent = "Cancelled";
+          this.elVerifyBadge.style.color = "var(--ivory-dim)";
+          this.elVerifyStatus.innerHTML = `<span>Stopped at ${done.toLocaleString("en-US")} / ${totalSteps.toLocaleString("en-US")} steps.</span>`;
+          this._restoreAfterTest();
+        },
+        onDone: (res) => {
+          this.elProgress.style.width = "100%";
+          this.elProgress.classList.remove("reverse");
+          this.elProgressWrap.setAttribute("aria-valuenow", "100");
+          this.elVlStart.textContent = res.startHash;
+          this.elVlMid.textContent = `${res.midHash} (${res.midDiffCells}Δ)`;
+          this.elVlEnd.textContent = res.endHash;
+          this.elVlMatch.textContent = `${res.matched} / 64`;
+          this.elVlMatch.parentElement.className = res.ok ? "ledger-row verified" : "ledger-row failed";
+          this.elVlRate.textContent = `${(res.rate / 1000).toFixed(0)}k t/s`;
+          this.elVerifyBadge.textContent = res.ok ? "Verified" : "Mismatch";
+          this.elVerifyBadge.style.color = res.ok ? "var(--verdigris-hi)" : "var(--terracotta-hi)";
+          const resultLabel = res.ok
+            ? `<span class="ok">Exact match &middot; ${res.totalSteps.toLocaleString("en-US")} steps in ${res.computeMs.toFixed(1)} ms compute</span>`
+            : `<span class="fail">Mismatch detected (${res.matched}/64 cells matched)</span>`;
+          this.elVerifyStatus.innerHTML = resultLabel;
+          this.viewDir = 1;
+          this._restoreAfterTest();
+        }
+      };
+    }
+
+    _restoreAfterTest() {
+      this._setInteractiveDisabled(false);
+      this._updateRunTestButtonLabel();
+      this.trail.clear();
+      this.engine.computeStepPlan(this.viewDir, this.plan);
+      this._syncUI();
+    }
+
+    _updateRunTestButtonLabel() {
+      const txt = this.testMode === "10k" ? "Run 10K Test"
+                : this.testMode === "zigzag" ? "Run Zigzag"
+                : "Run 100K Test";
+      this.elBtnRunTest.textContent = txt;
+    }
+
+    _setInteractiveDisabled(disabled) {
+      this.elStepBack.disabled = disabled;
+      this.elPlayRev.disabled = disabled;
+      this.elPause.disabled = disabled;
+      this.elPlayFwd.disabled = disabled;
+      this.elStepFwd.disabled = disabled;
+      this.elBtnEdit.disabled = disabled;
+      this.elBtnReset.disabled = disabled;
+      this.elModeButtons.forEach(b => { b.disabled = disabled; });
+    }
+
+    _bindEvents() {
+      // Resize handling
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => this._handleResize());
+        ro.observe(this.elCanvasWrap);
+      }
+      window.addEventListener("resize", () => this._handleResize());
+
+      // Transport buttons
+      this.elPlayFwd.addEventListener("click", () => this.setPlayMode("forward"));
+      this.elPlayRev.addEventListener("click", () => this.setPlayMode("reverse"));
+      this.elPause.addEventListener("click", () => this.pause());
+      this.elStepFwd.addEventListener("click", () => this.requestSingleStep(1));
+      this.elStepBack.addEventListener("click", () => this.requestSingleStep(-1));
+
+      this.elSpeed.addEventListener("input", () => {
+        this.ticksPerSec = speedSliderToTicksPerSec(this.elSpeed.value);
+        this.elSpeedReadout.textContent = this.ticksPerSec >= 10
+          ? `${this.ticksPerSec.toFixed(0)} t/s`
+          : `${this.ticksPerSec.toFixed(1)} t/s`;
+      });
+      this.elSpeed.dispatchEvent(new Event("input"));
+
+      // Modes
+      this.elBtnPartitions.addEventListener("click", () => {
+        this.showPartitions = !this.showPartitions;
+        this.elBtnPartitions.classList.toggle("active", this.showPartitions);
+        this.elBtnPartitions.setAttribute("aria-pressed", String(this.showPartitions));
+      });
+      this.elBtnEdit.addEventListener("click", () => this.toggleEditMode());
+      this.elBtnReset.addEventListener("click", () => this.resetInitial());
+
+      // Edit panel controls
+      this.elToolMove.addEventListener("click", () => this._setEditTool("move"));
+      this.elToolAdd.addEventListener("click", () => this._setEditTool("add"));
+      this.elBtnDelete.addEventListener("click", () => {
+        if (!this.editSelected) return;
+        const removed = this.engine.editRemoveAt(this.editSelected.x, this.editSelected.y);
+        if (removed && removed === this.trackedId) this.trackedId = 0;
+        this.editSelected = null;
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+      });
+      this.elBtnImport.addEventListener("click", () => {
+        const opening = !this.elImportBox.classList.contains("open");
+        this.elImportBox.classList.toggle("open", opening);
+        this.elImportError.textContent = "";
+        if (opening) {
+          this.elTextarea.value = this.engine.getAscii();
+          this.elTextarea.focus();
+        }
+      });
+      this.elBtnCancelText.addEventListener("click", () => {
+        this.elImportBox.classList.remove("open");
+        this.elImportError.textContent = "";
+      });
+      this.elBtnApplyText.addEventListener("click", () => {
+        const res = this.engine.loadLayout(this.elTextarea.value, false);
+        if (!res.ok) {
+          this.elImportError.textContent = res.error;
+          return;
+        }
+        this.elImportError.textContent = "";
+        this.elImportBox.classList.remove("open");
+        if (this.trackedId && !this.engine.findTileCoord(this.trackedId)) this.trackedId = 0;
+        this.editSelected = null;
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+      });
+      this.elBtnClear.addEventListener("click", () => {
+        this.engine.editClear();
+        this.trackedId = 0;
+        this.editSelected = null;
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+      });
+      this.elBtnInitial.addEventListener("click", () => this.resetInitial());
+
+      // Tracker clear & ASCII copy
+      this.elBtnClearTrack.addEventListener("click", () => {
+        this.trackedId = 0;
+        this.trail.clear();
+        this._syncUI();
+      });
+      this.elBtnCopy.addEventListener("click", () => this._copyAscii());
+
+      // Reversibility test controls
+      this.elModeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          this.testMode = btn.dataset.mode;
+          this.elModeButtons.forEach(b => {
+            const act = b === btn;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-pressed", String(act));
+          });
+          this._updateRunTestButtonLabel();
+        });
+      });
+      this.elBtnRunTest.addEventListener("click", () => {
+        if (this.verifier.running) {
+          this.verifier.stop();
+          return;
+        }
+        this._settleImmediately();
+        if (this.editMode) this.toggleEditMode(false);
+        this.verifier.run(this.testMode);
+      });
+
+      // Canvas pointer interaction (click-to-track, hover-inspect, drag-to-edit)
+      this.elCanvas.addEventListener("pointermove", e => this._onPointerMove(e));
+      this.elCanvas.addEventListener("pointerleave", () => {
+        this.hoverCell = null;
+        this.hoverBlock = null;
+        this._syncInspector();
+        this._syncRulesPanel();
+      });
+      this.elCanvas.addEventListener("pointerdown", e => this._onPointerDown(e));
+      window.addEventListener("pointerup", e => this._onPointerUp(e));
+      this.elCanvas.addEventListener("contextmenu", e => {
+        if (!this.editMode) return;
+        e.preventDefault();
+        const cell = this.renderer.clientToGridCell(e.clientX, e.clientY);
+        if (!cell) return;
+        const removed = this.engine.editRemoveAt(cell.x, cell.y);
+        if (removed && removed === this.trackedId) this.trackedId = 0;
+        if (this.editSelected && this.editSelected.x === cell.x && this.editSelected.y === cell.y) {
+          this.editSelected = null;
+        }
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+      });
+
+      // Keyboard shortcuts (ignored inside form inputs)
+      window.addEventListener("keydown", e => {
+        if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+        if (this.verifier.running) {
+          if (e.key === "Escape") this.verifier.stop();
+          return;
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (this.playState === "paused") this.setPlayMode(this.viewDir >= 0 ? "forward" : "reverse");
+          else this.pause();
+        } else if (e.key === "ArrowRight" && e.shiftKey) {
+          e.preventDefault();
+          this.setPlayMode("forward");
+        } else if (e.key === "ArrowLeft" && e.shiftKey) {
+          e.preventDefault();
+          this.setPlayMode("reverse");
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          this.requestSingleStep(1);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          this.requestSingleStep(-1);
+        } else if (e.key === "p" || e.key === "P") {
+          this.elBtnPartitions.click();
+        } else if (e.key === "e" || e.key === "E") {
+          this.toggleEditMode();
+        } else if (e.key === "r" || e.key === "R") {
+          this.resetInitial();
+        } else if (e.key === "Escape" && this.trackedId) {
+          this.trackedId = 0;
+          this.trail.clear();
+          this._syncUI();
+        }
+      });
+    }
+
+    _handleResize() {
+      const rect = this.elCanvasWrap.getBoundingClientRect();
+      if (rect.width > 0) this.renderer.resize(rect.width);
+    }
+
+    _setEditTool(tool) {
+      this.editTool = tool;
+      this.elToolMove.classList.toggle("active", tool === "move");
+      this.elToolMove.setAttribute("aria-pressed", String(tool === "move"));
+      this.elToolAdd.classList.toggle("active", tool === "add");
+      this.elToolAdd.setAttribute("aria-pressed", String(tool === "add"));
+      this.elEditTip.textContent = tool === "move"
+        ? "Drag tiles to move or swap, or click source then destination."
+        : "Click an empty cell to place the next tile; click an existing tile to remove it.";
+    }
+
+    toggleEditMode(forceState) {
+      if (this.verifier.running) return;
+      const next = typeof forceState === "boolean" ? forceState : !this.editMode;
+      if (next && this.playState !== "paused") {
+        this._settleImmediately();
+      }
+      if (next && this.inFlightDir !== 0) {
+        this._settleImmediately();
+      }
+      this.editMode = next;
+      this.editSelected = null;
+      this.dragState = null;
+      this.elCanvas.classList.toggle("edit-mode", this.editMode);
+      this.elBtnEdit.classList.toggle("active", this.editMode);
+      this.elBtnEdit.setAttribute("aria-pressed", String(this.editMode));
+      this.elEditPanel.classList.toggle("open", this.editMode);
+      if (!this.editMode) this.elImportBox.classList.remove("open");
+      this._syncUI();
+    }
+
+    setPlayMode(mode) {
+      if (this.verifier.running) return;
+      if (this.editMode) this.toggleEditMode(false);
+      this.settlingToRest = false;
+      this.queuedSingleStep = 0;
+
+      const targetDir = mode === "forward" ? 1 : -1;
+      this.playState = mode;
+      this.viewDir = targetDir;
+
+      if (this.inFlightDir === 0) {
+        // Start a fresh step immediately
+        this.inFlightDir = targetDir;
+        this.animProgress = 0;
+        this.dwellTimer = 0;
+        this.engine.computeStepPlan(targetDir, this.plan);
+      }
+      // If inFlightDir !== 0 and opposite to targetDir, _tickAnimation smoothly
+      // unwinds animProgress back toward 0 along the exact circular arcs!
+      this._syncUI();
+    }
+
+    pause() {
+      if (this.verifier.running) return;
+      this.playState = "paused";
+      this.queuedSingleStep = 0;
+      if (this.inFlightDir !== 0) {
+        this.settlingToRest = true;
+      }
+      this._syncUI();
+    }
+
+    requestSingleStep(dir) {
+      if (this.verifier.running) return;
+      if (this.editMode) this.toggleEditMode(false);
+      this.playState = "paused";
+      this.viewDir = dir;
+
+      if (this.inFlightDir === 0) {
+        this.inFlightDir = dir;
+        this.animProgress = 0;
+        this.settlingToRest = false;
+        this.queuedSingleStep = 0;
+        this.engine.computeStepPlan(dir, this.plan);
+      } else if (this.inFlightDir === dir) {
+        // Fast-commit current step and queue one more smoothly? Or finish cleanly
+        this._commitCurrentStep();
+        this.inFlightDir = dir;
+        this.animProgress = 0;
+        this.engine.computeStepPlan(dir, this.plan);
+      } else {
+        // Reversing mid-step: smoothly unwind back to settled start
+        this.settlingToRest = false;
+        this.queuedSingleStep = 0;
+      }
+      this._syncUI();
+    }
+
+    _settleImmediately() {
+      if (this.inFlightDir !== 0) {
+        if (this.animProgress >= 0.5) {
+          this._commitCurrentStep();
+        } else {
+          this.inFlightDir = 0;
+          this.animProgress = 0;
+        }
+      }
+      this.playState = "paused";
+      this.settlingToRest = false;
+      this.queuedSingleStep = 0;
+      this.dwellTimer = 0;
+      this.engine.computeStepPlan(this.viewDir, this.plan);
+      this._syncUI();
+    }
+
+    resetInitial() {
+      if (this.verifier.running) return;
+      this.playState = "paused";
+      this.inFlightDir = 0;
+      this.animProgress = 0;
+      this.dwellTimer = 0;
+      this.settlingToRest = false;
+      this.queuedSingleStep = 0;
+      this.viewDir = 1;
+      this.editSelected = null;
+      this.dragState = null;
+      this.trackedId = 0;
+      this.trail.clear();
+      this.engine.loadLayout(INITIAL_LAYOUT, true);
+      this.engine.computeStepPlan(this.viewDir, this.plan);
+      this._syncUI();
+    }
+
+    _commitCurrentStep() {
+      // Record tracked tile's arc into the fixed-capacity visual ring buffer before mutating
+      if (this.trackedId) {
+        for (let i = 0; i < this.plan.tileCount; i++) {
+          const t = this.plan.tiles[i];
+          if (t.id === this.trackedId) {
+            if (t.quarterTurns !== 0) {
+              this.trail.pushOrUnwind(
+                t.bx, t.by, t.rx, t.ry, t.deltaAngle, this.plan.direction, this.plan.tickNumber
+              );
+            }
+            break;
+          }
+        }
+      }
+      this.engine.step(this.inFlightDir);
+      this.inFlightDir = 0;
+      this.animProgress = 0;
+      this.engine.computeStepPlan(this.viewDir, this.plan);
+      this._syncTickAndReadout();
+    }
+
+    _onPointerMove(e) {
+      const cell = this.renderer.clientToGridCell(e.clientX, e.clientY);
+      this.hoverCell = cell;
+      if (cell) {
+        const dirForBlock = this.inFlightDir !== 0 ? this.inFlightDir : this.viewDir;
+        this.hoverBlock = this.engine.findBlockForCell(cell.x, cell.y, dirForBlock);
+      } else {
+        this.hoverBlock = null;
+      }
+
+      if (this.editMode && this.dragState) {
+        const rect = this.elCanvas.getBoundingClientRect();
+        const sx = (e.clientX - rect.left) * (this.renderer.cssSize / rect.width);
+        const sy = (e.clientY - rect.top) * (this.renderer.cssSize / rect.height);
+        this.dragState.sx = sx;
+        this.dragState.sy = sy;
+        if (Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y) > 4) {
+          this.dragState.moved = true;
+          this.elCanvas.classList.add("dragging");
+        }
+      } else {
+        this._syncInspector();
+        this._syncRulesPanel();
+      }
+    }
+
+    _onPointerDown(e) {
+      if (e.button !== 0 || this.verifier.running) return;
+      const cell = this.renderer.clientToGridCell(e.clientX, e.clientY);
+      if (!cell) return;
+
+      if (!this.editMode) {
+        // Click-to-track a tile (hit-test the currently rendered wrapped tile centers if moving!)
+        const hitId = this._hitTestTile(cell.sx, cell.sy);
+        if (hitId) {
+          if (this.trackedId === hitId) {
+            this.trackedId = 0;
+          } else {
+            this.trackedId = hitId;
+          }
+          this.trail.clear();
+          this._syncUI();
+        } else if (this.trackedId) {
+          this.trackedId = 0;
+          this.trail.clear();
+          this._syncUI();
+        }
+        return;
+      }
+
+      // Edit Mode interactions
+      this.pointerDownPos = { x: e.clientX, y: e.clientY };
+      const existingId = this.engine.grid[(cell.y << 3) | cell.x];
+
+      if (this.editTool === "add") {
+        if (existingId !== 0) {
+          this.engine.editRemoveAt(cell.x, cell.y);
+          if (existingId === this.trackedId) this.trackedId = 0;
+        } else {
+          this.engine.editPlaceNewTile(cell.x, cell.y);
+        }
+        this.editSelected = null;
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+        return;
+      }
+
+      // Move / Swap tool
+      if (this.editSelected && existingId === 0) {
+        this.engine.editMoveOrSwap(this.editSelected.x, this.editSelected.y, cell.x, cell.y);
+        this.editSelected = null;
+        this.trail.clear();
+        this.engine.computeStepPlan(this.viewDir, this.plan);
+        this._syncUI();
+        return;
+      }
+
+      if (existingId !== 0) {
+        this.dragState = {
+          id: existingId,
+          srcX: cell.x,
+          srcY: cell.y,
+          sx: cell.sx,
+          sy: cell.sy,
+          moved: false
+        };
+      } else {
+        this.editSelected = null;
+        this._syncEditButtons();
+      }
+    }
+
+    _onPointerUp(e) {
+      if (!this.dragState) return;
+      const ds = this.dragState;
+      this.dragState = null;
+      this.elCanvas.classList.remove("dragging");
+
+      if (ds.moved) {
+        const drop = this.renderer.clientToGridCell(e.clientX, e.clientY, false);
+        if (drop && (drop.x !== ds.srcX || drop.y !== ds.srcY)) {
+          this.engine.editMoveOrSwap(ds.srcX, ds.srcY, drop.x, drop.y);
+          this.editSelected = null;
+          this.trail.clear();
+          this.engine.computeStepPlan(this.viewDir, this.plan);
+          this._syncUI();
+        }
+        return;
+      }
+
+      // Click without drag: select or swap with previously selected
+      if (this.editSelected) {
+        if (this.editSelected.x === ds.srcX && this.editSelected.y === ds.srcY) {
+          this.editSelected = null;
+        } else {
+          this.engine.editMoveOrSwap(this.editSelected.x, this.editSelected.y, ds.srcX, ds.srcY);
+          this.editSelected = null;
+          this.trail.clear();
+          this.engine.computeStepPlan(this.viewDir, this.plan);
+        }
+      } else {
+        this.editSelected = { x: ds.srcX, y: ds.srcY };
+      }
+      this._syncUI();
+    }
+
+    _hitTestTile(sx, sy) {
+      const r = this.renderer;
+      const cs = r.cellSize;
+      const gx = r.gridOriginX;
+      const gy = r.gridOriginY;
+      const eased = this.inFlightDir !== 0 ? easeEscapement(this.animProgress, this.ticksPerSec) : 0;
+
+      let bestId = 0;
+      let bestDist = cs * 0.56;
+      for (let i = 0; i < this.plan.tileCount; i++) {
+        const t = this.plan.tiles[i];
+        const theta = (this.inFlightDir !== 0 && t.quarterTurns !== 0) ? eased * t.deltaAngle : 0;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        const wx = (((t.bx + 1 + (t.rx * cosT - t.ry * sinT)) % 8) + 8) % 8;
+        const wy = (((t.by + 1 + (t.rx * sinT + t.ry * cosT)) % 8) + 8) % 8;
+        const px = gx + wx * cs;
+        const py = gy + wy * cs;
+        const d = Math.hypot(sx - px, sy - py);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = t.id;
+        }
+      }
+      return bestId;
+    }
+
+    async _copyAscii() {
+      const txt = this.engine.getAscii();
+      try {
+        await navigator.clipboard.writeText(txt);
+        this.elBtnCopy.textContent = "Copied";
+      } catch {
+        // Fallback for restricted file:// origins
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); this.elBtnCopy.textContent = "Copied"; }
+        catch { this.elBtnCopy.textContent = "Select grid"; }
+        ta.remove();
+      }
+      setTimeout(() => { this.elBtnCopy.textContent = "Copy ASCII"; }, 1200);
+    }
+
+    _syncUI() {
+      this._syncTransportButtons();
+      this._syncStageBanner();
+      this._syncEditButtons();
+      this._syncTickAndReadout();
+      this._syncRulesPanel();
+      this._syncInspector();
+    }
+
+    _syncTransportButtons() {
+      this.elPlayFwd.classList.toggle("active", this.playState === "forward");
+      this.elPlayFwd.setAttribute("aria-pressed", String(this.playState === "forward"));
+      this.elPlayRev.classList.toggle("active", this.playState === "reverse");
+      this.elPlayRev.setAttribute("aria-pressed", String(this.playState === "reverse"));
+      this.elPause.classList.toggle("active", this.playState === "paused");
+      this.elPause.setAttribute("aria-pressed", String(this.playState === "paused"));
+    }
+
+    _syncStageBanner() {
+      const b = this.elStageBanner;
+      b.className = "stage-banner-chip";
+      if (this.verifier.running) {
+        b.classList.add("testing");
+        b.textContent = "Verification Sweep";
+      } else if (this.editMode) {
+        b.classList.add("edit");
+        b.textContent = "Edit Mode";
+      } else if (this.playState === "reverse") {
+        b.classList.add("reverse");
+        b.textContent = "Reversing Time";
+      } else if (this.playState === "forward") {
+        b.textContent = "Advancing";
+      } else if (this.inFlightDir !== 0) {
+        b.textContent = "Stepping";
+      } else {
+        b.textContent = "Ready";
+      }
+    }
+
+    _syncEditButtons() {
+      this.elBtnDelete.disabled = !this.editSelected;
+    }
+
+    _syncTickAndReadout() {
+      const t = this.engine.tick;
+      const neg = t < 0;
+      const digits = String(Math.abs(t)).padStart(6, "0");
+      const padded = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      let leadEnd = 0;
+      while (leadEnd < padded.length - 1 && (padded[leadEnd] === "0" || padded[leadEnd] === ",")) {
+        leadEnd++;
+      }
+      // Keep last zero bright when t === 0
+      const lead = padded.slice(0, leadEnd);
+      const rest = padded.slice(leadEnd);
+      this.elTick.classList.toggle("negative", neg);
+      this.elTick.innerHTML = `<span class="sign">${neg ? "−" : "+"}</span><span class="lead-zero">${lead}</span>${rest}`;
+
+      // Odometer direction tag
+      this.elOdoDir.className = "odo-dir";
+      if (this.verifier.running) {
+        this.elOdoDir.textContent = this.testDir >= 0 ? "Sweep +" : "Sweep −";
+        if (this.testDir < 0) this.elOdoDir.classList.add("reverse");
+      } else if (this.playState === "forward") {
+        this.elOdoDir.textContent = "Forward";
+      } else if (this.playState === "reverse") {
+        this.elOdoDir.textContent = "Reverse";
+        this.elOdoDir.classList.add("reverse");
+      } else {
+        this.elOdoDir.textContent = "Paused";
+        this.elOdoDir.classList.add("paused");
+      }
+
+      // Active tick parity & partition offset
+      const activeDir = this.inFlightDir !== 0 ? this.inFlightDir : this.viewDir;
+      const activeTickNum = this.engine.getActiveTickNumber(activeDir);
+      const off = partitionOffsetForTick(activeTickNum);
+      const isOdd = off === 0;
+      this.elParityLamp.classList.toggle("even", !isOdd);
+      this.elParityText.textContent = isOdd ? "Odd 0,0" : "Even 1,1";
+      this.elParityOdd.classList.toggle("active-odd", isOdd);
+      this.elParityEven.classList.toggle("active-even", !isOdd);
+
+      const actionWord = activeDir >= 0 ? "Upcoming Tick" : "Undo Tick";
+      this.elStageDesc.textContent = `${actionWord} ${activeTickNum} (${isOdd ? "0,0" : "1,1"}${isOdd ? "" : " wrap"})`;
+
+      // Tile count
+      const count = this.engine.getTileCount();
+      this.elTileCount.textContent = `${count} / 64`;
+
+      // ASCII readout with tracked tile highlight
+      const trackedChar = this.trackedId ? this.engine.labels[this.trackedId] : "";
+      const ascii = this.engine.getAscii();
+      let html = "";
+      for (let i = 0; i < ascii.length; i++) {
+        const ch = ascii[i];
+        if (ch === "\n") {
+          html += "\n";
+        } else if (ch === ".") {
+          html += `<span class="ascii-dot">.</span>`;
+        } else if (ch === trackedChar) {
+          html += `<span class="ascii-track">${escapeHtml(ch)}</span>`;
+        } else {
+          html += escapeHtml(ch);
+        }
+      }
+      this.elAscii.innerHTML = html;
+      this.elHash.textContent = this.engine.getChecksum();
+    }
+
+    _syncRulesPanel() {
+      const dir = this.inFlightDir !== 0 ? this.inFlightDir : this.viewDir;
+      const hlOcc = this.hoverBlock ? this.hoverBlock.occ
+                  : this.trackedId ? this._getTrackedBlockInfo(dir)?.occ ?? -1
+                  : -1;
+      if (dir !== this.lastRenderedRuleDir || hlOcc !== this.lastRenderedRuleOcc) {
+        this.lastRenderedRuleDir = dir;
+        this.lastRenderedRuleOcc = hlOcc;
+        this.elRulesDirTag.textContent = dir >= 0 ? "Forward Δ = +1" : "Reverse Δ = −1";
+        renderRuleDiagrams(this.elRulesGrid, dir, hlOcc);
+      }
+    }
+
+    _getTrackedBlockInfo(dir) {
+      if (!this.trackedId) return null;
+      const coord = this.engine.findTileCoord(this.trackedId);
+      if (!coord) return null;
+      return { coord, blk: this.engine.findBlockForCell(coord.x, coord.y, dir) };
+    }
+
+    _syncInspector() {
+      const dir = this.inFlightDir !== 0 ? this.inFlightDir : this.viewDir;
+      const angleName = q => q === 1 ? "90° CW" : q === -1 ? "90° CCW" : q === 2 ? "180° CW" : q === -2 ? "180° CCW" : "0° locked";
+
+      // Prioritize showing hovered block while hovering without tracking, or show tracked tile with block info
+      if (this.trackedId) {
+        const info = this._getTrackedBlockInfo(dir);
+        if (info) {
+          const pal = TILE_PALETTE[this.engine.colors[this.trackedId]];
+          const label = this.engine.labels[this.trackedId];
+          this.elTrackerBadge.className = "tracker-badge";
+          this.elTrackerBadge.style.background = `linear-gradient(155deg, ${pal.hi}, ${pal.bg})`;
+          this.elTrackerBadge.style.color = pal.ink;
+          this.elTrackerBadge.textContent = label;
+          this.elBtnClearTrack.style.display = "inline-flex";
+          const wrapTag = (info.blk.wrapsX || info.blk.wrapsY) ? " · torus wrap" : "";
+          this.elTrackerPrimary.innerHTML = `<span>Tile ${escapeHtml(label)} at (${info.coord.x}, ${info.coord.y})</span><span style="color:var(--brass-hi);">Block (${info.blk.bx},${info.blk.by})</span>`;
+          this.elTrackerSecondary.textContent = `${info.blk.occ} ${info.blk.occ === 1 ? "tile" : "tiles"} → ${angleName(info.blk.quarterTurns)} (inv: ${angleName(info.blk.invQuarterTurns)})${wrapTag}`;
+          return;
+        }
+      }
+
+      this.elBtnClearTrack.style.display = "none";
+      if (this.hoverBlock) {
+        const hb = this.hoverBlock;
+        this.elTrackerBadge.className = "tracker-badge empty";
+        this.elTrackerBadge.removeAttribute("style");
+        this.elTrackerBadge.textContent = String(hb.occ);
+        const wrapTag = (hb.wrapsX || hb.wrapsY) ? " · torus wrap" : "";
+        this.elTrackerPrimary.textContent = `Block (${hb.bx}, ${hb.by}) · ${hb.occ} ${hb.occ === 1 ? "tile" : "tiles"}${wrapTag}`;
+        this.elTrackerSecondary.textContent = hb.occ === 0
+          ? "Empty block — identity transform (0°)."
+          : `Now: ${angleName(hb.quarterTurns)}  |  Inverse: ${angleName(hb.invQuarterTurns)}`;
+        return;
+      }
+
+      this.elTrackerBadge.className = "tracker-badge empty";
+      this.elTrackerBadge.removeAttribute("style");
+      this.elTrackerBadge.textContent = "•";
+      this.elTrackerPrimary.textContent = "Click any tile to track its arc";
+      this.elTrackerSecondary.textContent = "Hover a 2×2 block to inspect its rule & inverse.";
+    }
+
+    _tickAnimation(dt) {
+      if (this.verifier.running) return;
+
+      // Escapement dwell creates a brief readable pause between ticks at low speeds
+      if (this.dwellTimer > 0 && this.inFlightDir === 0) {
+        this.dwellTimer -= dt;
+        if (this.dwellTimer <= 0 && this.playState !== "paused") {
+          const nextDir = this.playState === "forward" ? 1 : -1;
+          this.inFlightDir = nextDir;
+          this.animProgress = 0;
+          this.engine.computeStepPlan(nextDir, this.plan);
+          this._syncRulesPanel();
+          this._syncInspector();
+        }
+        return;
+      }
+
+      if (this.inFlightDir === 0) {
+        if (this.playState !== "paused") {
+          const nextDir = this.playState === "forward" ? 1 : -1;
+          this.inFlightDir = nextDir;
+          this.animProgress = 0;
+          this.engine.computeStepPlan(nextDir, this.plan);
+          this._syncUI();
+        }
+        return;
+      }
+
+      // Compute active animation velocity (continuous smooth arc travel!)
+      const slowDwellFrac = this.ticksPerSec <= 3.0 ? 0.22 : (this.ticksPerSec <= 5.0 ? 0.1 : 0);
+      const stepPeriod = 1 / this.ticksPerSec;
+      const moveDuration = Math.max(0.04, stepPeriod * (1 - slowDwellFrac));
+      const rate = 1 / moveDuration;
+
+      // Determine whether animProgress advances toward 1.0 or unwinds toward 0.0
+      let progressDeltaSign = 1;
+      if (this.playState !== "paused") {
+        const desiredDir = this.playState === "forward" ? 1 : -1;
+        progressDeltaSign = (desiredDir === this.inFlightDir) ? 1 : -1;
+      } else if (this.settlingToRest) {
+        progressDeltaSign = this.animProgress >= 0.35 ? 1 : -1;
+      } else if (this.viewDir !== this.inFlightDir) {
+        // Single-step reversal while mid-step unwinds smoothly back to origin
+        progressDeltaSign = -1;
+      }
+
+      this.animProgress += progressDeltaSign * dt * rate;
+
+      if (this.animProgress >= 1.0) {
+        const overshoot = (this.animProgress - 1.0) * moveDuration;
+        this._commitCurrentStep();
+        this.settlingToRest = false;
+
+        if (this.playState !== "paused") {
+          const nextDir = this.playState === "forward" ? 1 : -1;
+          if (slowDwellFrac > 0) {
+            this.dwellTimer = Math.max(0, stepPeriod * slowDwellFrac - overshoot);
+          } else {
+            this.inFlightDir = nextDir;
+            this.animProgress = Math.min(0.95, overshoot / moveDuration);
+            this.engine.computeStepPlan(nextDir, this.plan);
+          }
+        }
+        this._syncRulesPanel();
+        this._syncInspector();
+        this._syncStageBanner();
+      } else if (this.animProgress <= 0.0) {
+        // Smoothly unwound back to the exact starting state (zero commit needed!)
+        this.inFlightDir = 0;
+        this.animProgress = 0;
+        this.settlingToRest = false;
+        this.dwellTimer = 0;
+
+        if (this.playState !== "paused") {
+          const nextDir = this.playState === "forward" ? 1 : -1;
+          this.inFlightDir = nextDir;
+          this.engine.computeStepPlan(nextDir, this.plan);
+        } else {
+          this.engine.computeStepPlan(this.viewDir, this.plan);
+        }
+        this._syncUI();
+      }
+    }
+
+    _startLoop() {
+      const frame = (now) => {
+        const dt = Math.min(0.05, Math.max(0, (now - this.lastFrameTime) / 1000));
+        this.lastFrameTime = now;
+
+        this._tickAnimation(dt);
+
+        const isAnimating = this.inFlightDir !== 0 && !this.verifier.running;
+        const easedProgress = isAnimating ? easeEscapement(this.animProgress, this.ticksPerSec) : 0;
+
+        this.renderer.render({
+          plan: this.plan,
+          easedProgress,
+          isAnimating,
+          showPartitions: this.showPartitions,
+          trackedId: this.trackedId,
+          trail: this.trail,
+          hoverBlock: this.hoverBlock,
+          hoverCell: this.hoverCell,
+          editMode: this.editMode,
+          editTool: this.editTool,
+          editSelected: this.editSelected,
+          dragState: this.dragState,
+          testModeActive: this.verifier.running,
+          testDir: this.testDir,
+          pulseTime: now * 0.001
+        });
+
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Boot the instrument once DOM is ready
+  new ReversibleMachineApp();
+})();
+</script>
+</body>
+</html>
