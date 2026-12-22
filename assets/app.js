@@ -1,4 +1,4 @@
-import { initComparisons, compareLink, syncComparison } from "./compare.js";
+import { initComparisons, compareLink, syncComparison } from "./compare.js?v=pelagic-1";
 
 const $ = id => document.getElementById(id);
 const els = {
