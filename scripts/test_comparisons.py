@@ -1,6 +1,7 @@
 """Run with python3 scripts/test_comparisons.py (Playwright + Chromium)."""
 import functools
 import http.server
+import json
 import os
 import tempfile
 import threading
@@ -32,56 +33,103 @@ class QuietServer(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-class LiveComparison(unittest.TestCase):
-    def test_two_independent_runs(self):
+class LiveGallery(unittest.TestCase):
+    def setUp(self):
         handler = functools.partial(QuietServer, directory=str(build_catalog.ROOT))
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright() as pw:
-            threading.Thread(target=server.serve_forever, daemon=True).start()
-            self.addCleanup(server.shutdown)
-            chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-            browser = pw.chromium.launch(
-                executable_path=str(chrome) if chrome.exists() and not os.getenv("PLAYWRIGHT_FORCE_BUNDLED") else None
-            )
-            page = browser.new_page(viewport={"width": 1366, "height": 800})
-            errors = []
-            page.on("pageerror", lambda exc: errors.append(str(exc)))
-            page.route("https://api.github.com/**", lambda route: route.abort())
-            url = f"http://127.0.0.1:{server.server_port}/"
-            page.goto(url)
-            group = page.locator('#compareList a[href*="reversible-machine"]')
-            group.click()
-            shared_url = page.url
-            flash = page.frame_locator('iframe[src*="reversible-machine-flash"]')
-            nano = page.frame_locator('iframe[src*="reversible-machine-nano"]')
-            flash.locator("#stepFwd").click()
-            expect(flash.locator("#tickValue")).to_have_text("000001")
-            expect(nano.locator("#tick-value")).to_have_text("000000")
-            nano.locator("#btn-step-fwd").click()
-            expect(nano.locator("#tick-value")).to_have_text("+000001")
-            page.locator("#pairRestart").click()
-            expect(flash.locator("#tickValue")).to_have_text("000000")
-            expect(nano.locator("#tick-value")).to_have_text("000000")
-            page.locator("#pairPrompt").click()
-            prompt = (build_catalog.DEMOS_DIR / "reversible-machine-nano/prompt.txt").read_text()
-            expect(page.locator("#pairText")).to_have_text(prompt)
-            page.keyboard.press("Escape")
-            expect(page.locator("#sharedPrompt")).not_to_be_visible()
-            page.locator("#pairClose").click()
-            expect(page.locator("#pairPanes iframe")).to_have_count(0)
-            page.set_viewport_size({"width": 390, "height": 844})
-            page.goto(shared_url)
-            page.reload()
-            frames = page.locator("#pairPanes iframe")
-            expect(frames).to_have_count(2)
-            top, bottom = (frames.nth(n).bounding_box() for n in range(2))
-            self.assertLessEqual(top["y"] + top["height"], bottom["y"])
-            self.assertLessEqual(bottom["y"] + bottom["height"], 845)
-            page.goto(url + "#compare=reversible-machine-flash,event-horizon-sandbox")
-            expect(frames).to_have_count(0)
-            page.goto(url + "#compare=reversible-machine-flash,reversible-machine-flash")
-            expect(frames).to_have_count(0)
-            self.assertEqual(errors, [])
-            browser.close()
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        pw = sync_playwright().start()
+        self.addCleanup(pw.stop)
+        chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        browser = pw.chromium.launch(
+            executable_path=str(chrome) if chrome.exists() and not os.getenv("PLAYWRIGHT_FORCE_BUNDLED") else None
+        )
+        self.addCleanup(browser.close)
+        self.page = browser.new_page(viewport={"width": 1366, "height": 800}, reduced_motion="reduce")
+        self.errors = []
+        self.page.on("pageerror", lambda exc: self.errors.append(str(exc)))
+        self.url = f"http://127.0.0.1:{server.server_port}/"
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def test_mobile_gallery(self):
+        page = self.page
+        page.set_viewport_size({"width": 360, "height": 800})
+        page.goto(self.url)
+        expect(page.locator(".card")).to_have_count(9)
+        expect(page.locator(".buttons .btn-primary")).to_have_attribute("href", "#demo=pelagic")
+        self.assertTrue(page.evaluate("document.body.scrollWidth <= innerWidth"))
+        expect(page.locator(".card img[src]").first).to_be_visible()
+        self.assertIsNone(page.locator(".card img").last.get_attribute("src"))
+        manifest = json.loads(build_catalog.MANIFEST_PATH.read_text())
+        links = []
+        next_page = page.locator('#pages [aria-label="Next page"]')
+        while True:
+            batch = page.locator(".launch").evaluate_all("links => links.map(link => link.hash)")
+            self.assertLessEqual(len(batch), 9)
+            links.extend(batch)
+            if not next_page.count() or next_page.is_disabled():
+                break
+            next_page.click()
+        self.assertCountEqual(links, ["#demo=" + demo["slug"] for demo in manifest["demos"]])
+        page.fill("#searchInput", "gemini pelagic")
+        expect(page.locator(".launch")).to_have_attribute("href", "#demo=pelagic-gemini-helium")
+        page.click("#viewTableBtn")
+        page.click(".details")
+        expect(page.locator("#drawerTitle")).to_have_text("Pelagic")
+        page.click("#drawerClose")
+        page.fill("#searchInput", "no-matches-for-this-query")
+        expect(page.locator("#emptyState")).to_be_visible()
+        page.click("#emptyState .reset")
+        expect(page.locator(".card")).to_have_count(9)
+
+    def test_two_independent_runs(self):
+        page, url = self.page, self.url
+        page.goto(url)
+        group = page.locator('#compareList a[href*="reversible-machine"]')
+        page.locator("#compareNav").click()
+        expect(page.locator(".pair-link").first).to_be_visible()
+        while group.count() == 0:
+            next_page = page.locator('#comparePages [aria-label="Next page"]')
+            expect(next_page).to_be_enabled()
+            next_page.click()
+        group.click()
+        # New runs can change the default pair for a prompt.
+        page.locator('[data-side="0"]').select_option("reversible-machine-nano")
+        expect(page.locator('iframe[src*="reversible-machine-nano"]')).to_have_count(1)
+        shared_url = page.url
+        flash = page.frame_locator('iframe[src*="reversible-machine-flash"]')
+        nano = page.frame_locator('iframe[src*="reversible-machine-nano"]')
+        flash.locator("#stepFwd").click()
+        expect(flash.locator("#tickValue")).to_have_text("000001")
+        expect(nano.locator("#tick-value")).to_have_text("000000")
+        nano.locator("#btn-step-fwd").click()
+        expect(nano.locator("#tick-value")).to_have_text("+000001")
+        page.locator("#pairRestart").click()
+        expect(flash.locator("#tickValue")).to_have_text("000000")
+        expect(nano.locator("#tick-value")).to_have_text("000000")
+        page.locator("#pairPrompt").click()
+        prompt = (build_catalog.DEMOS_DIR / "reversible-machine-nano/prompt.txt").read_text()
+        expect(page.locator("#pairText")).to_have_text(prompt)
+        page.keyboard.press("Escape")
+        expect(page.locator("#sharedPrompt")).not_to_be_visible()
+        page.locator("#pairClose").click()
+        expect(page.locator("#pairPanes iframe")).to_have_count(0)
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(shared_url)
+        page.reload()
+        frames = page.locator("#pairPanes iframe")
+        expect(frames).to_have_count(2)
+        top, bottom = (frames.nth(n).bounding_box() for n in range(2))
+        self.assertLessEqual(top["y"] + top["height"], bottom["y"])
+        self.assertLessEqual(bottom["y"] + bottom["height"], 845)
+        page.goto(url + "#compare=reversible-machine-flash,event-horizon-sandbox")
+        expect(frames).to_have_count(0)
+        page.goto(url + "#compare=reversible-machine-flash,reversible-machine-flash")
+        expect(frames).to_have_count(0)
 
 
 if __name__ == "__main__":

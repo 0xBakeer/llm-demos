@@ -2,6 +2,8 @@
 
 Explore interactive browser demos built by local and cloud models. Each folder contains the runnable app, its prompt, a preview and the available generation data. Serve the repository over HTTP to run all demos, including those that use JavaScript modules.
 
+The gallery features [Pelagic](https://demos.0xbakeer.com/#demo=pelagic) and shows nine cards per page. Press `/` to search across the entire catalog, including model names and tags. Previews load as you scroll. Open a card’s details for the prompt and run data.
+
 Use [Compare models](https://demos.0xbakeer.com/#compare) to run two versions of the same prompt independently. You can restart both, copy the shared prompt or open either demo at full size. Copy the comparison URL to share the selected pair. The catalog groups matching prompt files automatically, ignoring line endings and outer whitespace. Check the notes on each run for differences in starting code.
 
 Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X: [@0xBakeer](https://x.com/0xBakeer)
@@ -65,6 +67,8 @@ llm-demos/
 ├── index.html                 # static gallery home page and live stage viewer
 ├── assets/
 │   ├── styles.css
+│   ├── pelagic.js             # preview using the original modules in demos/pelagic/app/
+│   ├── pelagic.webp           # still frame for startup and browsers without WebGL 2
 │   └── app.js                 # loads demos/manifest.json dynamically
 ├── demos/
 │   ├── manifest.json          # generated index consumed by index.html

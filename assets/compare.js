@@ -7,6 +7,7 @@ const promptText = document.getElementById("pairText");
 const copy = document.getElementById("pairCopy");
 let pair = [];
 let ui;
+let showFirstPage;
 
 function url(a, b) {
   return `#compare=${encodeURIComponent(a.slug)},${encodeURIComponent(b.slug)}`;
@@ -29,27 +30,39 @@ export function initComparisons(manifest, helpers) {
   const sets = (manifest.comparisons || [])
     .map(slugs => slugs.map(slug => bySlug.get(slug)).filter(Boolean))
     .filter(set => set.length >= 2);
-  if (!sets.length) return;
-  document.getElementById("compareNav").hidden = false;
-  document.getElementById("compare").hidden = false;
-  document.getElementById("compareList").innerHTML = sets.map(set => {
+  if (!sets.length) {
+    document.getElementById("compareNav").hidden = true;
+    return;
+  }
+  for (const set of sets) {
     for (const d of set) groups.set(d.slug, set);
-    const [a, b] = set;
-    return `<a class="pair-link" href="${url(a, b)}">
-      <div class="pair-images">${[a, b].map(d =>
-        `<img src="${esc(demoPreviewUrl(d))}" alt="" width="1280" height="720">`
-      ).join("")}</div>
-      <div class="pair-caption">
-        <strong>${esc(a.title)} <span aria-hidden="true">→</span></strong>
-        <span>${esc(a.model.name)} <i>vs</i> ${esc(b.model.name)}${set.length > 2 ? ` +${set.length - 2}` : ""}</span>
-      </div>
-    </a>`;
-  }).join("");
+  }
+  function showPage(page) {
+    const start = (page - 1) * 4;
+    document.getElementById("compareList").innerHTML = sets.slice(start, start + 4).map(set => {
+      const [a, b] = set;
+      return `<a class="pair-link" href="${url(a, b)}">
+        <div class="pair-images">${[a, b].map(d =>
+          `<img loading="lazy" src="${esc(demoPreviewUrl(d))}" alt="" width="1280" height="720">`
+        ).join("")}</div>
+        <div class="pair-caption">
+          <strong>${esc(a.title)} <span aria-hidden="true">→</span></strong>
+          <span>${esc(a.model.name)} <i>vs</i> ${esc(b.model.name)}${set.length > 2 ? ` +${set.length - 2}` : ""}</span>
+        </div>
+      </a>`;
+    }).join("");
+    ui.pager(document.getElementById("comparePages"), page, Math.ceil(sets.length / 4), n => {
+      showPage(n);
+      window.scrollTo(0, 0);
+      document.querySelector("#compareList a").focus({preventScroll: true});
+    });
+  }
+  showFirstPage = () => showPage(1);
 
   document.getElementById("pairClose").onclick = () => dialog.close();
   dialog.onclose = () => {
     if (location.hash.startsWith("#compare=")) {
-      history.replaceState(null, "", location.pathname + location.search);
+      history.replaceState(null, "", document.getElementById("compare").hidden ? location.pathname + location.search : "#compare");
     }
     sizes.disconnect();
     panes.replaceChildren();
@@ -133,6 +146,10 @@ function paneHtml(d, side, set) {
 }
 
 export function syncComparison(hash) {
+  if (hash === "#compare" && showFirstPage) {
+    showFirstPage();
+    showFirstPage = null;
+  }
   const [left, right, extra] = hash.startsWith("#compare=") ? hash.slice(9).split(",") : [];
   const set = groups.get(left);
   if (promptDialog.open) promptDialog.close();

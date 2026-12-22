@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#61f7da" stroke-width="1.55">
+  <ellipse id="ring" cx="20" cy="20" rx="8" ry="18"/>
+  <use href="#ring" transform="rotate(22.5 20 20)"/>
+  <use href="#ring" transform="rotate(45 20 20)"/>
+  <use href="#ring" transform="rotate(67.5 20 20)"/>
+  <use href="#ring" transform="rotate(90 20 20)"/>
+  <use href="#ring" transform="rotate(112.5 20 20)"/>
+  <use href="#ring" transform="rotate(135 20 20)"/>
+  <use href="#ring" transform="rotate(157.5 20 20)"/>
+</svg>

@@ -3,259 +3,153 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LLM Demos | Interactive Browser Simulations</title>
-  <meta name="description" content="Interactive zero-dependency HTML and WebGL2 demos built by local and cloud language models, published with full prompts, token counts, generation speeds, quantization, and hardware metadata.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e5a94c' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e5a94c'/%3E%3C/svg%3E">
+  <title>LLM Demos | Interactive experiments by 0xBakeer</title>
+  <meta name="description" content="Explore browser demos built by local and cloud language models. Play the simulations, read the prompts and compare different models side by side.">
+  <meta property="og:image" content="https://demos.0xbakeer.com/assets/pelagic.webp">
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="preload" href="./assets/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./assets/styles.css">
   <link rel="stylesheet" href="./assets/compare.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="LLM Demos home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/>
-            <ellipse cx="12" cy="12" rx="10.5" ry="3.6" transform="rotate(-24 12 12)" stroke="currentColor" stroke-width="1.3" opacity="0.72"/>
-            <circle cx="12" cy="12" r="2.7" fill="currentColor"/>
-          </svg>
-        </span>
-        <span class="brand-text">LLM Demos</span>
-      </a>
-
-      <nav class="topnav" aria-label="Primary">
-        <a id="compareNav" href="#compare" hidden>Compare</a>
-        <a href="#featured">Featured</a>
-        <a href="#catalog">Catalog</a>
-        <a href="#methodology">Methodology</a>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.8Q6 2 8.5 3.5L21 11q1.5 1 0 2L8.5 20.5Q6 22 6 19.2Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5m0-15.6-1.5 1.5M5.7 18.3l-1.5 1.5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#top"><img src="./assets/mark.svg" width="36" height="36" alt="">LLM Demos</a>
+      <nav aria-label="Main">
+        <a id="galleryNav" href="#catalog" aria-current="page">Gallery</a>
+        <a id="compareNav" href="#compare">Compare</a>
+        <a href="#methodology">About</a>
       </nav>
-
-      <div class="topbar-actions">
-        <a id="repoStarsLink" class="icon-pill repo-pill" href="https://github.com/0xBakeer/llm-demos" target="_blank" rel="noopener" aria-label="Star repository on GitHub" title="Star this repository on GitHub">
-          <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-            <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/>
-          </svg>
-          <span class="repo-star-label">Star</span>
-          <span id="repoStarCount" class="repo-star-count" hidden></span>
-        </a>
-        <a class="icon-pill social-pill" href="https://x.com/0xBakeer" target="_blank" rel="noopener" aria-label="@0xBakeer on X" title="Follow @0xBakeer on X">
-          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-          </svg>
-          <span class="social-handle">@0xBakeer</span>
-        </a>
-        <button id="themeToggle" class="icon-pill" type="button" aria-label="Switch color theme" title="Switch light or dark theme">
-          <span class="theme-label">Light</span>
-        </button>
-      </div>
+      <button id="themeToggle" class="icon" aria-label="Switch to light mode"><svg><use href="#sun"/></svg></button>
+      <a class="github" href="https://github.com/0xBakeer/llm-demos" target="_blank" rel="noopener" aria-label="GitHub repository">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.55v-2.15c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.02 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14v3.15c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        <span>GitHub</span><svg><use href="#arrow"/></svg>
+      </a>
     </div>
   </header>
-
-  <main id="top">
-    <section class="hero">
-      <div class="container">
-        <p class="eyebrow">Zero-dependency browser demos &middot; measured run logs</p>
-        <h1>Interactive HTML demos built by LLMs</h1>
-        <p class="hero-lead">
-          Each demo runs directly in the browser with zero external libraries or build tools.
-          Compare runs of the same prompt side by side, or inspect a single build and its recorded metrics.
-        </p>
-
-        <div id="statsRibbon" class="stats-ribbon" aria-label="Collection summary metrics">
-          <div class="stat-cell">
-            <span class="stat-label">Demos</span>
-            <strong class="stat-value" data-stat="demos">&ndash;</strong>
-            <span class="stat-sub" data-stat="models-sub">Loading catalog</span>
+  <main>
+    <section id="featured" aria-labelledby="featureTitle">
+      <div class="ocean">
+        <img src="./assets/pelagic.webp" fetchpriority="high" alt="A luminous jellyfish in the deep ocean">
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="wrap feature">
+        <div class="intro">
+          <div class="credit"><span>Featured demo</span>DeepSeek V4.1 Flash</div>
+          <h1 id="featureTitle">Pelagic</h1>
+          <p>Explore a living ocean of bioluminescent creatures, from drifting jellyfish to a ribbon drake.</p>
+          <div class="buttons">
+            <a class="btn btn-primary" href="#demo=pelagic"><svg><use href="#play"/></svg>Launch demo</a>
+            <a class="btn glass" href="#specs=pelagic"><svg><use href="#info"/></svg>View details</a>
           </div>
-          <div class="stat-cell">
-            <span class="stat-label">Tokens generated</span>
-            <strong class="stat-value" data-stat="tokens">&ndash;</strong>
-            <span class="stat-sub" data-stat="tokens-sub">&nbsp;</span>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Weighted avg speed</span>
-            <strong class="stat-value accent-cyan" data-stat="speed">&ndash;</strong>
-            <span class="stat-sub" data-stat="speed-sub">&nbsp;</span>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Total build time</span>
-            <strong class="stat-value" data-stat="time">&ndash;</strong>
-            <span class="stat-sub" data-stat="time-sub">&nbsp;</span>
-          </div>
-          <div class="stat-cell">
-            <span class="stat-label">Zero-dep source</span>
-            <strong class="stat-value" data-stat="code">&ndash;</strong>
-            <span class="stat-sub" data-stat="code-sub">&nbsp;</span>
+        </div>
+        <div id="creatures" hidden role="group" aria-label="Pelagic preview">
+          <button class="glass icon" id="pause" aria-label="Pause animation"><svg><use href="#stop"/></svg></button>
+          <div class="glass picker">
+            <button id="prev" class="icon" aria-label="Previous creature"><svg><use href="#left"/></svg></button>
+            <span id="species" aria-live="polite"></span>
+            <button id="next" class="icon" aria-label="Next creature"><svg><use href="#right"/></svg></button>
           </div>
         </div>
       </div>
     </section>
-
-    <section id="compare" class="container section" aria-labelledby="compareHeading" hidden>
-      <div class="section-head">
-        <div>
-          <h2 id="compareHeading">Compare models</h2>
-          <p class="section-sub">Same prompt, two live demos. Try each one independently or restart them together.</p>
-        </div>
-      </div>
-      <div id="compareList"></div>
-    </section>
-
-    <section id="featured" class="section featured-section" aria-label="Featured demo">
-      <div class="container">
-        <div id="featuredHost"></div>
-      </div>
-    </section>
-
-    <section id="catalog" class="section catalog-section" aria-label="Demo catalog">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>All demos</h2>
-            <p id="resultsCount" class="section-sub">Loading catalog...</p>
-          </div>
-          <div class="view-switch" role="group" aria-label="Display mode">
-            <button id="viewGridBtn" class="seg-btn active" type="button" data-view="grid">Cards</button>
-            <button id="viewTableBtn" class="seg-btn" type="button" data-view="table">Table</button>
-          </div>
-        </div>
-
-        <div class="controls-bar">
-          <label class="search-wrap">
-            <span class="sr-only">Search demos</span>
-            <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6"/>
-              <path d="M13.6 13.6L17.5 17.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            </svg>
-            <input id="searchInput" type="search" placeholder="Search title, prompt topic, model, hardware..." autocomplete="off">
-            <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+    <div class="wrap" id="collection">
+      <section id="catalog" aria-labelledby="galleryTitle">
+        <div class="toolbar">
+          <h2 id="galleryTitle">Demo gallery <span class="count" id="resultsCount" aria-live="polite"></span></h2>
+          <label class="search">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <input id="searchInput" type="search" aria-label="Search demos" placeholder="Search demos, models, tags…" autocomplete="off">
+            <kbd>/</kbd>
           </label>
-
-          <div class="select-group">
-            <label class="select-field">
-              <span>Model</span>
-              <select id="filterModel">
-                <option value="all">All models</option>
-              </select>
-            </label>
-            <label class="select-field">
-              <span>Quant</span>
-              <select id="filterQuant">
-                <option value="all">All quants</option>
-              </select>
-            </label>
-            <label class="select-field">
-              <span>Hardware</span>
-              <select id="filterHardware">
-                <option value="all">All hardware</option>
-              </select>
-            </label>
-            <label class="select-field">
-              <span>Sort</span>
-              <select id="sortSelect">
-                <option value="featured">Featured order</option>
-                <option value="speed-desc">Fastest (tok/s)</option>
-                <option value="time-asc">Shortest build time</option>
-                <option value="tokens-desc">Most tokens</option>
-                <option value="loc-desc">Most lines of code</option>
-                <option value="date-desc">Newest first</option>
-              </select>
-            </label>
+          <button class="btn" id="filterToggle" aria-expanded="false" aria-controls="filters" aria-label="Filters">
+            <svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+            <span>Filters</span><b hidden></b>
+          </button>
+          <div class="views" role="group" aria-label="Gallery layout">
+            <button class="icon" id="viewGridBtn" aria-pressed="true" aria-label="Grid view"><svg><use href="#grid"/></svg></button>
+            <button class="icon" id="viewTableBtn" aria-pressed="false" aria-label="List view"><svg><use href="#list"/></svg></button>
           </div>
         </div>
-
-        <div id="tagChips" class="tag-chips" role="group" aria-label="Category and tag filters"></div>
-
-        <div id="catalogGrid" class="demo-grid"></div>
-        <div id="catalogTableWrap" class="table-wrap" hidden></div>
-        <div id="emptyState" class="empty-state" hidden>
-          <p>No demos match the current filter.</p>
-          <button id="resetFiltersBtn" class="btn btn-secondary" type="button">Reset filters</button>
+        <div id="filters" hidden>
+          <label>Category<select id="category"></select></label>
+          <label>Model<select id="model"></select></label>
+          <label>Hardware<select id="hardware"></select></label>
+          <label>Quantization<select id="quant"></select></label>
+          <label>Sort by<select id="sort">
+            <option value="curated">Curated</option><option value="date">Newest</option>
+            <option value="title">Title A–Z</option><option value="speed">Fastest generation</option>
+            <option value="time">Shortest wall time</option><option value="tokens">Most tokens</option>
+            <option value="lines">Most lines of code</option>
+          </select></label>
+          <button class="btn reset">Reset</button>
         </div>
-      </div>
-    </section>
-
-    <section id="methodology" class="section methodology-section">
-      <div class="container">
-        <div class="method-grid">
-          <div class="method-card">
-            <h3>How speed and tokens are measured</h3>
-            <p>
-              Each run shows the measurements available from its session records. Vibe reports a combined
-              output count. Only runs with separate counts show the split between output and reasoning.
-              A dash means the measurement is unavailable.
-            </p>
-            <p>
-              Speed averages include only measured runs. Non-shell turn speed divides output plus reasoning tokens by the
-              duration of turns that ran no local shell commands. All-turns speed includes local shell execution
-              and headless Chrome verification runs.
-            </p>
-          </div>
-
-          <div class="method-card">
-            <h3>Repository layout</h3>
-            <p>
-              Each demo lives in its own folder under <code>demos/&lt;slug&gt;/</code> with a runnable
-              <code>app/index.html</code>, structured <code>meta.json</code>, verbatim <code>prompt.txt</code>,
-              WebP thumbnail, and generated <code>README.md</code>.
-            </p>
-            <p>
-              Adding a new demo only requires creating one folder and running <code>python3 scripts/build_catalog.py</code>
-              to update <code>demos/manifest.json</code> and all README tables. No Node build step is needed for GitHub Pages.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Static HTML gallery served directly from <code>demos/manifest.json</code>. Zero external runtime dependencies.</p>
-      <p>
-        <a href="https://github.com/0xBakeer/llm-demos" target="_blank" rel="noopener">GitHub</a> &middot;
-        <a href="https://x.com/0xBakeer" target="_blank" rel="noopener">@0xBakeer</a> &middot;
-        <a href="./demos/manifest.json">manifest.json</a> &middot;
-        <a href="./README.md">README.md</a>
-      </p>
+        <div id="catalogGrid">Loading demos…</div>
+        <div id="emptyState" hidden><h3>No matching demos</h3><button class="btn reset">Clear search and filters</button></div>
+        <nav id="pages" class="pages" aria-label="Demo pages"></nav>
+      </section>
+      <section id="compare" aria-labelledby="compareHeading" hidden>
+        <h2 id="compareHeading">Compare models</h2>
+        <p>Choose a shared prompt to run two demos side by side.</p>
+        <div id="compareList"></div>
+        <nav id="comparePages" class="pages" aria-label="Comparison pages"></nav>
+      </section>
     </div>
+  </main>
+  <footer class="wrap">
+    <a href="https://x.com/0xBakeer" target="_blank" rel="noopener">@0xBakeer ↗</a>
+    <a href="#methodology">Methodology</a>
+    <a href="./demos/manifest.json">Manifest</a>
+    <a href="#top">Back to top ↑</a>
   </footer>
 
-  <!-- Slide-over Telemetry & Prompt Inspector -->
-  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
-  <aside id="specDrawer" class="spec-drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+  <dialog id="about" aria-labelledby="aboutTitle">
+    <div class="drawer-head"><h2 id="aboutTitle">About LLM Demos</h2><button class="icon" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div class="drawer-body">
+      <p>Each experiment was built by a local or cloud language model. Launch a demo in your browser or open its details to see the original prompt, model, code and available run data.</p>
+      <strong id="stats"></strong>
+      <h3>Comparing models</h3>
+      <p>Compare groups runs with the same prompt. Read the notes for differences in starting code and follow-up work.</p>
+      <h3>How we measure generation</h3>
+      <p>Non-shell speed divides output and reasoning tokens by time spent in turns without shell commands. All-turns speed includes time spent running tools and browser tests. Some models report only a combined token count. A dash means the measurement is unavailable.</p>
+      <a href="https://github.com/0xBakeer/llm-demos#measuring-speed-and-tokens">Read the methodology on GitHub ↗</a>
+    </div>
+  </dialog>
+  <dialog id="specDrawer" aria-labelledby="drawerTitle">
     <div class="drawer-head">
-      <div>
-        <p id="drawerCategory" class="drawer-kicker"></p>
-        <h2 id="drawerTitle"></h2>
-      </div>
-      <button id="drawerClose" class="icon-btn" type="button" aria-label="Close inspector">&times;</button>
+      <div><small id="drawerCategory"></small><h2 id="drawerTitle"></h2></div>
+      <button id="drawerClose" class="icon" aria-label="Close details"><svg><use href="#close"/></svg></button>
     </div>
     <div id="drawerBody" class="drawer-body"></div>
-  </aside>
-
-  <!-- Full-bleed Live Demo Stage -->
-  <div id="stageOverlay" class="stage-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="stageTitle">
+  </dialog>
+  <dialog id="stageOverlay" aria-labelledby="stageTitle">
     <div class="stage-bar">
-      <div class="stage-left">
-        <button id="stageBackBtn" class="stage-btn" type="button">&larr; Gallery</button>
-        <div class="stage-meta">
-          <strong id="stageTitle"></strong>
-          <span id="stageSpecs" class="stage-specs"></span>
-        </div>
-      </div>
-      <div class="stage-right">
-        <button id="stageInspectBtn" class="stage-btn" type="button">Specs &amp; prompt</button>
-        <button id="stageReloadBtn" class="stage-btn" type="button">Reload</button>
-        <button id="stageFullscreenBtn" class="stage-btn" type="button">Fullscreen</button>
-        <a id="stageOpenDirect" class="stage-btn stage-btn-primary" href="#" target="_blank" rel="noopener">Open tab &#8599;</a>
-      </div>
+      <button id="stageBackBtn" class="btn">← Gallery</button>
+      <div><strong id="stageTitle"></strong><small id="stageSpecs"></small></div>
+      <button id="stageInspectBtn" class="btn">Details</button>
+      <button id="stageReloadBtn" class="icon" aria-label="Reload demo"><svg viewBox="0 0 24 24"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1 5"/></svg></button>
+      <button id="stageFullscreenBtn" class="icon" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+      <a id="stageOpenDirect" class="icon" aria-label="Open in new tab" target="_blank" rel="noopener"><svg><use href="#arrow"/></svg></a>
     </div>
-    <div class="stage-frame-wrap">
-      <iframe id="stageFrame" title="Interactive demo viewport" allow="fullscreen; autoplay"></iframe>
+    <div id="noWebGL" hidden>
+      <img width="1280" height="720" alt="Pelagic preview">
+      <p>Pelagic needs WebGL 2. Try a browser with hardware acceleration enabled or open Details to explore the prompt and code.</p>
     </div>
-  </div>
-
+    <iframe id="stageFrame" title="Interactive demo" allow="fullscreen; autoplay"></iframe>
+  </dialog>
   <dialog id="comparison" aria-labelledby="pairTitle">
     <div class="pair-bar">
       <button type="button" class="btn btn-secondary" id="pairClose" autofocus>← Gallery</button>
