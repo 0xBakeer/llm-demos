@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Domino Cathedral</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='7' y='3' width='18' height='26' rx='4' fill='%23221d16' stroke='%23d4a03a' stroke-width='2.2'/%3E%3Cline x1='10' y1='16' x2='22' y2='16' stroke='%23d4a03a' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='9.5' r='2.2' fill='%23d4a03a'/%3E%3Ccircle cx='16' cy='22.5' r='2.2' fill='%23d4a03a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="marble">
+  <canvas id="viewport" aria-label="Domino Cathedral 3D physics visualization"></canvas>
+
+  <!-- Minimal corner title mark -->
+  <header class="title-mark ui-chrome" id="title-mark">
+    <div class="title-eyebrow">Architectural Physics</div>
+    <h1 class="title-heading">Domino Cathedral</h1>
+  </header>
+
+  <!-- Top-right quick utility pills (Audio + Hide UI + Collapse) -->
+  <div class="top-actions" id="top-actions">
+    <button type="button" class="icon-pill ui-chrome" id="btn-cinematic" title="Cinematic Camera (C)" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.89L15 14"/>
+        <rect x="3" y="6" width="12" height="12" rx="2.5"/>
+      </svg>
+      <span>Cine Cam</span>
+    </button>
+    <button type="button" class="icon-pill ui-chrome" id="btn-audio" title="Toggle Sound (M)" aria-pressed="true">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/>
+        <line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+    <button type="button" class="icon-pill hide-ui-btn" id="btn-hide-ui" title="Hide UI (H)" aria-pressed="false">
+      <svg class="icon-eye-open" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+        <circle cx="12" cy="12" r="3"/>
+      </svg>
+      <svg class="icon-eye-closed" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+        <line x1="1" y1="1" x2="23" y2="23"/>
+      </svg>
+      <span class="hide-label">Hide UI</span>
+    </button>
+  </div>
+
+  <!-- Sleek collapsible corner dock -->
+  <aside class="control-dock ui-chrome" id="control-dock" aria-label="Scene Controls">
+    <div class="dock-header">
+      <div class="dock-primary-row">
+        <button type="button" class="btn-primary" id="btn-trigger" title="Trigger Cascade (Space)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"/>
+          </svg>
+          <span>Trigger</span>
+        </button>
+        <button type="button" class="btn-action" id="btn-rebuild" title="Reverse Rebuild (R)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span>Rebuild</span>
+        </button>
+        <button type="button" class="btn-action" id="btn-bullet" title="Bullet-Time (B)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+          <span>Slow-Mo</span>
+        </button>
+        <button type="button" class="btn-action" id="btn-shockwave" title="Shockwave Blast (S)">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <circle cx="12" cy="12" r="7" stroke-dasharray="2.5 2.5"/>
+            <circle cx="12" cy="12" r="10.5" opacity="0.55"/>
+          </svg>
+          <span>Blast</span>
+        </button>
+        <button type="button" class="btn-collapse" id="btn-collapse" title="Toggle Panel" aria-expanded="true" aria-label="Collapse controls">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="dock-body" id="dock-body">
+      <!-- Interactive Mouse Tools -->
+      <div class="dock-section">
+        <div class="section-label">Tool</div>
+        <div class="pill-group" role="radiogroup" aria-label="Mouse tool">
+          <button type="button" class="mode-pill active" data-tool="orbit" title="Orbit camera; click standing domino to tip">Orbit</button>
+          <button type="button" class="mode-pill" data-tool="draw" title="Drag across surfaces to draw domino paths">Draw Path</button>
+          <button type="button" class="mode-pill" data-tool="sphere" title="Click scene to launch chrome steel sphere">Launch Sphere</button>
+        </div>
+      </div>
+
+      <!-- Preset Selector -->
+      <div class="dock-section">
+        <div class="section-label">Monument</div>
+        <div class="preset-list">
+          <button type="button" class="preset-btn active" data-preset="cathedral">Grand Spiral Cathedral</button>
+          <button type="button" class="preset-btn" data-preset="bridges">Twin Helical Bridges</button>
+          <button type="button" class="preset-btn" data-preset="tower">Kinetic Cascade Tower</button>
+        </div>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="dock-section">
+        <div class="section-label">Material Theme</div>
+        <div class="theme-grid">
+          <button type="button" class="theme-chip active" data-theme="marble" title="Sunlit Marble & Gold">
+            <span class="swatch swatch-marble"></span>
+            <span>Marble</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme="obsidian" title="Obsidian & Neon Amber">
+            <span class="swatch swatch-obsidian"></span>
+            <span>Obsidian</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme="porcelain" title="Porcelain & Cobalt">
+            <span class="swatch swatch-porcelain"></span>
+            <span>Porcelain</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Physics Sliders -->
+      <div class="dock-section sliders-row">
+        <label class="slider-control">
+          <div class="slider-meta">
+            <span>Gravity</span>
+            <span class="slider-hint" id="label-gravity">1.0×</span>
+          </div>
+          <input type="range" id="slider-gravity" min="0.45" max="2.0" step="0.05" value="1.0" />
+        </label>
+        <label class="slider-control">
+          <div class="slider-meta">
+            <span>Spacing / Speed</span>
+            <span class="slider-hint" id="label-spacing">Balanced</span>
+          </div>
+          <input type="range" id="slider-spacing" min="0.72" max="1.28" step="0.02" value="1.0" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle transient interaction hint -->
+  <div class="tool-hint ui-chrome" id="tool-hint" aria-live="polite">
+    Drag to orbit &middot; Click a domino to tip it
+  </div>
+
+  <!-- Minimal fallback message if WebGL2 unavailable -->
+  <div class="webgl-fallback" id="webgl-fallback" hidden>
+    <div>
+      <h2>WebGL2 Required</h2>
+      <p>Please open Domino Cathedral in a modern browser with hardware-accelerated WebGL2 enabled.</p>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

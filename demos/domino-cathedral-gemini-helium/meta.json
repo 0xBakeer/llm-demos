@@ -1,0 +1,82 @@
+{
+  "slug": "domino-cathedral-gemini-helium",
+  "title": "Domino Cathedral",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "Museum-grade zero-dependency WebGL2 3D rigid-body domino physics monument with 2048\u00d72048 PCF shadows, HDR bloom, 3 presets (Grand Spiral Cathedral, Twin Helical Bridges, Kinetic Cascade Tower), steel sphere launchers, seesaws, pendulums, shattering crystal pillars, glowing floor mosaic ripples, Bullet-Time, Reverse Rebuild, Shockwave, Draw Path, and Launch Sphere.",
+  "featured": false,
+  "created_at": "2026-12-22T18:29:12Z",
+  "category": "Rigid-Body Physics",
+  "tags": [
+    "WebGL2",
+    "Rigid-Body Physics",
+    "Dominoes",
+    "HDR Bloom",
+    "PCF Shadows",
+    "Interactive",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as domino-cathedral, with zero manual code edits.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "note": "Built and verified with Node physics cascade audits and headless Chrome WebGL2 screenshot inspections in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, WebGL2, Playwright)",
+    "viewport": "1280x720 desktop",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome 1280x720 WebP capture"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 12,
+    "total_lines": 7109,
+    "total_bytes": 244169,
+    "files": [
+      "index.html",
+      "src/audio.js",
+      "src/camera.js",
+      "src/geometry.js",
+      "src/main.js",
+      "src/math.js",
+      "src/physics.js",
+      "src/renderer.js",
+      "src/scenes.js",
+      "src/textures.js",
+      "src/themes.js",
+      "styles.css"
+    ]
+  },
+  "highlights": [
+    "Continuous 3D rigid-body physics with base-edge hinge tipping torque, multi-pass Gauss-Seidel oriented slab collisions, ledge tumbling, rolling steel spheres, seesaw/catapult levers, pendulums, and shattering crystal pillars (100% cascade completion in Grand Spiral Cathedral and Kinetic Cascade Tower).",
+    "Multi-pass WebGL2 HDR pipeline with 2048x2048 PCF 3x3 shadows, hardware-instanced beveled dominoes with filigree face inlay, translucent Fresnel crystal glass, volumetric sunbeams, floor mosaic glow ripples, and ACES filmic bloom.",
+    "Three architectural monuments (Grand Spiral Cathedral, Twin Helical Bridges, Kinetic Cascade Tower) and three material themes, plus procedural Web Audio porcelain clacks and crystal chimes.",
+    "Interactive mouse tools (Orbit + click-to-tip, Draw Path to lay live domino ribbons, Launch Sphere), Cinematic Camera wave tracking, Bullet-Time (0.18x), Reverse Rebuild wave, Shockwave, and Hide UI (H)."
+  ],
+  "controls": {
+    "cascade": "Space triggers cascade \u00b7 B Bullet-Time (0.18x) \u00b7 R Reverse Rebuild \u00b7 S Shockwave",
+    "tools": "Orbit (drag to orbit, click domino to tip), Draw Path (drag ribbon of dominoes), Launch Sphere (click to fire)",
+    "presets": "1\u20133 switch Grand Spiral Cathedral, Twin Helical Bridges, and Kinetic Cascade Tower",
+    "view": "C Cinematic Camera \u00b7 M Audio mute \u00b7 H Hide UI"
+  }
+}
