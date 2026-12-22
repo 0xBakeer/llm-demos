@@ -1,0 +1,79 @@
+{
+  "slug": "lantern-tide-gemini-helium",
+  "title": "The Lantern Tide",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "Blue-hour flooded canal where a colossal humpback whale of 3,219 individually raymarched glowing paper lanterns breaches above planar-reflected water, exhales fountains of lights, parts and heals under touch or mouse sweeps, rises from canal taps, and reveals a newborn pearl-rose lantern calf to patient viewers.",
+  "featured": false,
+  "created_at": "2026-12-22T17:22:33Z",
+  "category": "Procedural Animation",
+  "tags": [
+    "WebGL2",
+    "Lanterns",
+    "Whale",
+    "Water Reflections",
+    "Procedural Animation",
+    "Interactive",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch on a clean checkout using the exact same verbatim prompt as lantern-tide and lantern-tide-flash, with zero manual code edits. The shared verbatim prompt names the original HY4 Flash / OpenCode setup.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 4,
+    "note": "Built and visually refined across 4 browser inspection passes in a single continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, SwiftShader, Playwright)",
+    "viewport": "1280x720 desktop and 390x844 mobile portrait",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome UI-hidden t=5.1s exhale fountain frame; 1280x720 WebP, 142760 bytes"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 8,
+    "total_lines": 5776,
+    "total_bytes": 201638,
+    "files": [
+      "index.html",
+      "main.js",
+      "math.js",
+      "renderer.js",
+      "scene.js",
+      "shaders.js",
+      "simulation.js",
+      "whale.js"
+    ]
+  },
+  "highlights": [
+    "Analytic 3D raymarched paper-lantern shader with horizontal bamboo hoop ribs, washi fiber texture, lacquer collars, swaying crimson silk tassels, flickering candle cores, and 3-level separable Gaussian bloom.",
+    "Parametric humpback anatomy built from 3,219 priority-ordered lanterns starting mid-breach with scalloped pectoral fin sweeps, 24 ventral throat pleats, eye socket detail, flexible crescent flukes, and a once-per-cycle blowhole exhale fountain.",
+    "Planar-reflected canal water with distorted amber ribbons, expanding concentric ripples, rocking skiff with cloaked ferryman, dark curved-roof townhouses, and humped stone arch bridge.",
+    "Tactile pointer gestures: press and sweep through the whale to part the lanterns with a head-to-tail healing ripple, tap the canal to launch rising light streams, toggle Close-up / Wide view, hide all UI (H), and discover the newborn lantern calf."
+  ],
+  "controls": {
+    "sweep": "Press and drag through the whale to part lanterns with a healing ripple",
+    "canal_tap": "Click or tap the canal water to send up a rising stream of lanterns",
+    "orbit_zoom": "Drag the sky to orbit; scroll or pinch to zoom",
+    "view": "Close-up / Wide view button toggles framing",
+    "hide_ui": "H or Hide UI hides all interface elements for filming"
+  }
+}

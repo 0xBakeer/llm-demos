@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>The Lantern Tide</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: rgba(246, 238, 224, 0.9);
+      --ink-soft: rgba(226, 220, 212, 0.62);
+      --ink-faint: rgba(214, 218, 228, 0.44);
+      --accent: #f3c178;
+      --bg: #071224;
+      --glass: rgba(9, 21, 41, 0.34);
+      --glass-border: rgba(243, 214, 174, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #gl-canvas.is-parting {
+      cursor: pointer;
+    }
+
+    #gl-canvas.is-orbiting {
+      cursor: grabbing;
+    }
+
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.65s ease;
+    }
+
+    body.ui-hidden .ui-layer {
+      opacity: 0;
+    }
+
+    .title-block {
+      position: fixed;
+      top: max(20px, env(safe-area-inset-top));
+      left: max(24px, env(safe-area-inset-left));
+      text-shadow: 0 2px 24px rgba(3, 9, 22, 0.65);
+    }
+
+    .title {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(18px, 2.2vw, 27px);
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .controls {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top));
+      right: max(20px, env(safe-area-inset-right));
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    body.ui-hidden .controls {
+      pointer-events: none;
+    }
+
+    .ui-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--ink-soft);
+      border-radius: 999px;
+      height: 32px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font: 400 11.5px/1 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+    }
+
+    .ui-btn:hover,
+    .ui-btn:focus-visible {
+      color: var(--ink);
+      border-color: rgba(243, 200, 132, 0.42);
+      background: rgba(15, 31, 56, 0.56);
+      outline: none;
+    }
+
+    .ui-btn.is-active {
+      color: var(--accent);
+      border-color: rgba(243, 193, 120, 0.45);
+    }
+
+    .ui-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      max-width: min(92vw, 600px);
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: rgba(242, 232, 214, 0.78);
+      text-shadow: 0 1px 6px rgba(2, 6, 18, 0.95), 0 0 22px rgba(2, 8, 22, 0.92);
+      transition: opacity 1.4s ease;
+      white-space: nowrap;
+    }
+
+    .hint.is-faded {
+      opacity: 0;
+    }
+
+    .restore-hotspot {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 84px;
+      height: 84px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    body.ui-hidden .restore-hotspot {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .hidden-toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(236, 227, 210, 0.56);
+      text-shadow: 0 1px 14px rgba(2, 8, 20, 0.9);
+      pointer-events: none;
+      z-index: 16;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      white-space: nowrap;
+    }
+
+    .hidden-toast.is-visible {
+      opacity: 1;
+    }
+
+    .fallback {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      background: radial-gradient(circle at 50% 60%, #13284a 0%, #071224 72%);
+      color: var(--ink);
+      z-index: 30;
+    }
+
+    .fallback.is-visible {
+      display: flex;
+    }
+
+    .fallback h2 {
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      font-weight: 400;
+      margin: 0 0 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .fallback p {
+      max-width: 420px;
+      margin: 0 auto;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 600px) {
+      .title-block {
+        top: max(14px, env(safe-area-inset-top));
+        left: max(16px, env(safe-area-inset-left));
+      }
+      .subtitle {
+        font-size: 9.5px;
+      }
+      .controls {
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+        gap: 6px;
+      }
+      .ui-btn span {
+        display: none;
+      }
+      .ui-btn {
+        width: 32px;
+        padding: 0;
+        justify-content: center;
+      }
+      .hint {
+        white-space: normal;
+        font-size: 11px;
+        letter-spacing: 0.05em;
+        bottom: max(16px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas" aria-label="Interactive blue-hour canal with a glowing lantern whale"></canvas>
+
+  <div class="ui-layer" id="ui-layer">
+    <header class="title-block">
+      <h1 class="title">The Lantern Tide</h1>
+      <p class="subtitle">Blue hour</p>
+    </header>
+
+    <div class="controls" role="group" aria-label="View controls">
+      <button type="button" class="ui-btn" id="btn-view" title="Toggle close-up view (C)" aria-label="Toggle close-up view">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.2"/>
+          <path d="M10.2 10.2L13.5 13.5"/>
+          <path d="M7 5.2v3.6M5.2 7h3.6" id="icon-zoom-plus"/>
+        </svg>
+        <span id="label-view">Close-up</span>
+      </button>
+      <button type="button" class="ui-btn" id="btn-hide" title="Hide interface (H)" aria-label="Hide interface">
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M1.8 8s2.4-4.2 6.2-4.2S14.2 8 14.2 8s-2.4 4.2-6.2 4.2S1.8 8 1.8 8Z"/>
+          <circle cx="8" cy="8" r="1.8"/>
+          <path d="M3 13L13 3"/>
+        </svg>
+        <span>Hide UI</span>
+      </button>
+    </div>
+
+    <div class="hint" id="hint-text">Sweep the whale to part · Tap the canal to release · Scroll to move closer</div>
+  </div>
+
+  <div class="restore-hotspot" id="restore-hotspot" aria-hidden="true"></div>
+  <div class="hidden-toast" id="hidden-toast">Press H or tap top-right to show UI</div>
+
+  <div class="fallback" id="fallback">
+    <div>
+      <h2>The Lantern Tide</h2>
+      <p>This scene requires WebGL2 to render the flooded canal and lantern whale. Please open it in a browser with WebGL2 enabled.</p>
+    </div>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
