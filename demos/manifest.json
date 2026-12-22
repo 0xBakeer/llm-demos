@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 24,
+    "demo_count": 25,
     "model_count": 11,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 381421,
-    "total_files": 201
+    "total_lines": 387970,
+    "total_files": 202
   },
   "facets": {
     "models": [
@@ -68,6 +68,7 @@
       "DGX Spark",
       "Decision Models",
       "Destruction",
+      "Dragon",
       "Dragon Ride",
       "Dragons",
       "Eclipse",
@@ -102,13 +103,16 @@
       "Reversible Computing",
       "Reversible Physics",
       "Rigid Body",
+      "SSAO",
       "Shaders",
       "Single File",
       "Single Pass",
+      "Skeletal Skinning",
       "Sky Chart",
       "Three.js",
       "Tidal Disruption",
       "Toroidal",
+      "Volumetric Clouds",
       "Voxels",
       "Water",
       "Water Reflections",
@@ -2522,6 +2526,78 @@
         "presets": "1\u20134 trigger Tidal Disruption, Binary Star Dance, Accretion Storm, and Quiescent Gargantua",
         "toggles": "G Spacetime Grid \u00b7 J Polar Jets \u00b7 D Doppler Beaming \u00b7 Space Time Dilation \u00b7 H Hide UI"
       }
+    },
+    {
+      "slug": "the-last-dragon-gemini-helium",
+      "title": "The Last Dragon",
+      "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+      "summary": "Standalone zero-dependency WebGL2 cinematic dragon world running at 60 FPS: 42-bone skinned ancient dragon with iridescent overlapping scales, backlit veined wing membranes, fire breath, 2-cascade shadow maps, planar water reflections, SSAO, ray-marched volumetric clouds, crepuscular god rays, 18 floating mountains, companion wyverns, 180 Boids birds, bioluminescent sky-jellyfish, and dynamic weather.",
+      "featured": false,
+      "created_at": "2026-12-22T17:57:16Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Dragon",
+        "Volumetric Clouds",
+        "Skeletal Skinning",
+        "SSAO",
+        "HDR Bloom",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as the-last-dragon, with zero manual code edits.",
+      "model": {
+        "name": "Gemini 4 Helium",
+        "deployment": "cloud",
+        "provider": "Google DeepMind",
+        "checkpoint": "gemini-4-helium"
+      },
+      "runtime": {
+        "harness": "Antigravity",
+        "reasoning_effort": "xhigh"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 6,
+        "note": "Built and visually refined across 6 Metal GPU Chrome inspection passes in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Metal ANGLE, Playwright)",
+        "viewport": "1280x720 desktop (59-62 FPS)",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "preview": "Actual Chrome 1280x720 WebP capture"
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 6549,
+        "total_bytes": 270500,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "42-bone articulated procedural dragon with thin-film iridescent scales, glowing ember fissures, translucent backlit veined wing membranes, dynamic fire breath, and secondary tail motion.",
+        "Full native WebGL2 deferred/MRT HDR pipeline: dual 2048x2048 cascaded shadow maps, real planar lake reflections, half-res SSAO, ray-marched volumetric clouds with god rays, 5-level bloom, Bokeh DoF, and ACES Filmic tonemapping.",
+        "Living fantasy ecosystem: 18 stratified floating islands, ancient stone ruins & glowing rune obelisks, twin volcanic calderas, waterfalls, wind-and-wingbeat-reactive forests, 5 companion wyverns, 180 3D Boids birds, and 9 sky-jellyfish.",
+        "Interactive flight (WASD, Q/E, Shift dive, Space fire breath), 4 camera modes (Chase, Eye POV, Orbit, Free), 4 weather moods (Golden Hour, Highland Clear, Thunderstorm with 3D lightning, Moonlit Night), and Hide UI (H)."
+      ],
+      "controls": {
+        "flight": "WASD or arrows steer, Q / E climb & dive, Shift accelerates/dives",
+        "fire": "Space breathes turbulent fire with dynamic illumination",
+        "cameras": "1\u20134 switch Chase, Eye POV, Orbit, and Free camera; P/C toggles autonomous flight",
+        "weather": "Switch Golden Hour, Highland Clear, Thunderstorm, and Moonlit Night from the HUD",
+        "hide_ui": "H hides or restores the HUD for clean recordings"
+      }
     }
   ],
   "comparisons": [
@@ -2529,6 +2605,10 @@
       "event-horizon-sandbox",
       "event-horizon-flash",
       "event-horizon-gemini-helium"
+    ],
+    [
+      "the-last-dragon",
+      "the-last-dragon-gemini-helium"
     ],
     [
       "lantern-tide",
