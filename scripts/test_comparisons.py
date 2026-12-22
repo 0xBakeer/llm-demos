@@ -130,6 +130,31 @@ class LiveGallery(unittest.TestCase):
         expect(popup).to_be_hidden()
         expect(page.locator("#sharedPrompt")).to_be_visible()
 
+    def test_star_link_stops_future_invitations(self):
+        page = self.page
+        repo = "https://github.com/0xBakeer/llm-demos"
+        page.context.route(repo, lambda route: route.fulfill(status=200, body="Repository"))
+        page.add_init_script("""
+            Object.defineProperty(navigator, "clipboard", {value: {
+              async writeText(text) { window.copiedText = text; }
+            }});
+        """)
+        page.goto(self.url + "#specs=pelagic")
+        page.evaluate("localStorage.setItem('llm-demos:prompt-copies', '4')")
+        page.click("#copyPromptBtn")
+        popup = page.locator("#starInvite")
+        with page.expect_popup() as github:
+            popup.locator("a").click()
+        expect(github.value).to_have_url(repo)
+        github.value.close()
+        expect(popup).to_be_hidden()
+        expect(page.locator("#specDrawer")).to_be_visible()
+        page.reload()
+        for _ in range(6):
+            page.click("#copyPromptBtn")
+            expect(popup).to_be_hidden()
+        self.assertEqual(page.evaluate("window.copiedText"), page.locator("#drawerPromptBox").text_content())
+
     def test_two_independent_runs(self):
         page, url = self.page, self.url
         page.goto(url)

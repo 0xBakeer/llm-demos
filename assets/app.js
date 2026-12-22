@@ -472,7 +472,29 @@ async function openDrawer(slug) {
 
 const invite = $("starInvite");
 const copyCountKey = "llm-demos:prompt-copies";
+const starClickedKey = "llm-demos:star-link-clicked";
 let copyCount = 0;
+let starClicked = false;
+
+function alreadyClickedStar() {
+  try { return starClicked || localStorage.getItem(starClickedKey) === "1"; }
+  catch { return starClicked; }
+}
+
+function dismissStarInvite() {
+  starClicked = true;
+  try { localStorage.setItem(starClickedKey, "1"); } catch {}
+  invite.close();
+}
+
+const starLink = invite.querySelector("a");
+starLink.onclick = dismissStarInvite;
+starLink.onauxclick = event => {
+  if (event.button === 1) dismissStarInvite();
+};
+window.addEventListener("storage", event => {
+  if (event.key === starClickedKey && event.newValue === "1" && invite.open) invite.close();
+});
 
 // Re-read on each copy to include other tabs. Keep counting in memory when
 // the browser blocks storage. Only the count is saved, never the prompt.
@@ -488,7 +510,7 @@ function recordCopy() {
 
 invite.onclick = event => {
   // The form fills the dialog so only a backdrop click targets the dialog itself.
-  if (event.target === invite || event.target.closest("a")) invite.close();
+  if (event.target === invite) invite.close();
 };
 
 async function copyPrompt(button, source, label) {
@@ -503,13 +525,13 @@ async function copyPrompt(button, source, label) {
     }
     return;
   }
-  const copies = recordCopy();
+  const showInvite = !alreadyClickedStar() && recordCopy() % 5 === 0;
   if (!parent.open || !button.isConnected || source.textContent !== text) return;
   button.textContent = "Copied";
   setTimeout(() => {
     if (button.textContent === "Copied") button.textContent = label;
   }, 2000);
-  if (copies % 5 === 0 && !invite.open) invite.showModal();
+  if (showInvite && !invite.open) invite.showModal();
 }
 
 function clearHash(prefix) {
