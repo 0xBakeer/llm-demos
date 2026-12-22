@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Origami Metamorphosis</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 30,16 16,30 2,16' fill='%23ede6d9' stroke='%23b88c3a' stroke-width='2'/%3E%3Cpolygon points='16,2 30,16 16,18' fill='%23c99d43'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="kintsugi">
+  <div id="app">
+    <canvas id="gl-canvas" aria-label="Origami Metamorphosis interactive 3D sculpture"></canvas>
+
+    <!-- Quiet Architectural Title Mark -->
+    <header class="title-mark" id="title-mark">
+      <div class="title-kicker">KINETIC PAPER ARCHITECTURE</div>
+      <h1>Origami Metamorphosis</h1>
+      <div class="title-subtitle" id="mode-subtitle">Miura-Ori Kinetic Canopy</div>
+    </header>
+
+    <!-- Subtle Interaction Cue (fades gently after first interaction) -->
+    <div class="interaction-hint" id="interaction-hint">
+      Drag to orbit &middot; Scroll to zoom &middot; Move to ripple &middot; Click for fold wave
+    </div>
+
+    <!-- Restore UI Floating Pill (only visible when UI is hidden) -->
+    <button type="button" class="restore-ui-btn" id="restore-ui-btn" aria-label="Show controls">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" />
+        <circle cx="8" cy="8" r="1.8" />
+      </svg>
+      <span>Controls</span>
+    </button>
+
+    <!-- Sleek Collapsible Frosted Architectural Glass Dock -->
+    <aside class="control-dock" id="control-dock" aria-label="Sculpture controls">
+      <div class="dock-header">
+        <div class="dock-title">
+          <span class="dock-accent-dot" aria-hidden="true"></span>
+          <span>Studio Controls</span>
+        </div>
+        <div class="dock-header-actions">
+          <button type="button" class="icon-btn" id="hide-ui-btn" title="Hide UI (H)" aria-label="Hide UI">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 2l12 12" />
+              <path d="M6.4 4.2A6.5 6.5 0 0 1 8 4c3.6 0 6 4 6 4a11 11 0 0 1-1.6 2.1" />
+              <path d="M4.3 5.8A11.3 11.3 0 0 0 2 8s2.4 4 6 4a6.2 6.2 0 0 0 2.5-.5" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="collapse-btn" title="Collapse panel" aria-label="Collapse panel" aria-expanded="true">
+            <svg class="chevron" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6.5 8 10.5 12 6.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-body" id="dock-body">
+        <!-- Architecture Selector -->
+        <section class="control-group">
+          <div class="group-label">Architecture</div>
+          <div class="mode-grid" role="group" aria-label="Origami architecture">
+            <button type="button" class="mode-btn active" data-mode="miura">
+              <span class="mode-name">Miura-Ori Canopy</span>
+              <span class="mode-tag">Rigid Tessellation</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="cranes">
+              <span class="mode-name">Crane Flock</span>
+              <span class="mode-tag">132 Boid Murmuration</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="waterbomb">
+              <span class="mode-name">Waterbomb Bloom</span>
+              <span class="mode-tag">Auxetic Geodesic</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="saddle">
+              <span class="mode-name">Hyperbolic Saddle</span>
+              <span class="mode-tag">Concentric Pleats</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Paper & Lighting Themes -->
+        <section class="control-group">
+          <div class="group-label">Paper &amp; Light</div>
+          <div class="theme-list" role="group" aria-label="Paper and lighting theme">
+            <button type="button" class="theme-btn active" data-theme="kintsugi">
+              <span class="theme-swatch swatch-kintsugi" aria-hidden="true"></span>
+              <span class="theme-label">Kintsugi Ivory &amp; Gold</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="washi">
+              <span class="theme-swatch swatch-washi" aria-hidden="true"></span>
+              <span class="theme-label">Vermilion &amp; Indigo Washi</span>
+            </button>
+            <button type="button" class="theme-btn" data-theme="obsidian">
+              <span class="theme-swatch swatch-obsidian" aria-hidden="true"></span>
+              <span class="theme-label">Obsidian &amp; Silver Foil</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Kinematic Sliders -->
+        <section class="control-group">
+          <div class="slider-row">
+            <div class="slider-meta">
+              <label for="fold-slider">Fold Phase</label>
+              <span class="slider-value" id="fold-value">58%</span>
+            </div>
+            <input type="range" id="fold-slider" min="0" max="100" step="0.5" value="58" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <label for="wind-slider">Wind &amp; Ripple</label>
+              <span class="slider-value" id="wind-value">65%</span>
+            </div>
+            <input type="range" id="wind-slider" min="0" max="100" step="1" value="65" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <label for="tempo-slider">Tempo</label>
+              <span class="slider-value" id="tempo-value">1.0&times;</span>
+            </div>
+            <input type="range" id="tempo-slider" min="0.2" max="2.4" step="0.05" value="1.0" />
+          </div>
+        </section>
+
+        <!-- Toggles -->
+        <section class="control-group">
+          <div class="toggle-grid">
+            <button type="button" class="toggle-pill active" id="breathe-toggle" aria-pressed="true">
+              <span class="pill-indicator"></span>
+              <span>Auto-Breathe</span>
+            </button>
+            <button type="button" class="toggle-pill" id="blueprint-toggle" aria-pressed="false">
+              <span class="pill-indicator blueprint-dot"></span>
+              <span>Crease Blueprint</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Action Triggers -->
+        <section class="control-group action-group">
+          <button type="button" class="action-btn primary" id="pulse-btn">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <circle cx="8" cy="8" r="2" />
+              <circle cx="8" cy="8" r="5" opacity="0.65" />
+              <circle cx="8" cy="8" r="7.2" opacity="0.3" />
+            </svg>
+            <span>Fold Wave Pulse</span>
+          </button>
+          <button type="button" class="action-btn secondary" id="flock-btn">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1.8 9.2 7.2 7.6 10.6 2.8l1 5.2 2.8 1-4.1 1.6-2.4 2.8-1.4-2.8-4.7-1.4Z" />
+            </svg>
+            <span id="flock-btn-label">Release Flock</span>
+          </button>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Graceful WebGL2 Fallback Notice -->
+    <div class="fallback-notice" id="fallback-notice" hidden>
+      <h2>WebGL2 Required</h2>
+      <p>Origami Metamorphosis requires a browser with WebGL2 support enabled.</p>
+    </div>
+  </div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

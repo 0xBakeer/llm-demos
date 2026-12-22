@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 28,
+    "demo_count": 29,
     "model_count": 11,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
@@ -11,8 +11,8 @@
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 400884,
-    "total_files": 222
+    "total_lines": 404846,
+    "total_files": 229
   },
   "facets": {
     "models": [
@@ -60,6 +60,7 @@
       "Audio Forensics",
       "Aurora",
       "Black Hole",
+      "Boids",
       "Canvas 2D",
       "Cellular Automata",
       "Cellular Automaton",
@@ -95,6 +96,7 @@
       "Margolus Partition",
       "Marine life",
       "Mechanical Iris",
+      "Miura-Ori",
       "N-Body",
       "NVFP4",
       "Nemotron 3.5",
@@ -2835,6 +2837,82 @@
         "materials": "Q / W / E / R switch Obsidian Mercury, Iridescent Bismuth, Molten Gold, and Plasma Cobalt",
         "actions": "Space EM Surge \u00b7 F Flux Lines \u00b7 O Spawn Orb \u00b7 C Clear Orbs \u00b7 H Hide UI"
       }
+    },
+    {
+      "slug": "origami-metamorphosis-gemini-helium",
+      "title": "Origami Metamorphosis",
+      "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+      "summary": "Sunlit Japanese gallery WebGL2 kinematic origami engine with 2048\u00d72048 PCF shadows, two-sided fibrous Washi & foil shading, mountain/valley Crease Blueprint overlay, and 4 real-time folding architectures: Miura-Ori Kinetic Canopy, 132-crane folding lattice & 3D boid murmuration flock, Waterbomb Geodesic Bloom, and Hyperbolic Pleated Saddle.",
+      "featured": false,
+      "created_at": "2026-12-22T18:48:34Z",
+      "category": "Kinematics & Geometry",
+      "tags": [
+        "WebGL2",
+        "Origami",
+        "Miura-Ori",
+        "Kinematics",
+        "Boids",
+        "PCF Shadows",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch in an isolated directory using the exact same verbatim prompt as origami-metamorphosis, with zero manual code edits.",
+      "model": {
+        "name": "Gemini 4 Helium",
+        "deployment": "cloud",
+        "provider": "Google DeepMind",
+        "checkpoint": "gemini-4-helium"
+      },
+      "runtime": {
+        "harness": "Antigravity",
+        "reasoning_effort": "xhigh"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "note": "Built and verified across Metal GPU Chrome visual inspections (0 errors, 0 warnings) in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Metal ANGLE, Playwright)",
+        "viewport": "1440x900 Retina desktop",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "preview": "Actual Chrome 1280x720 WebP capture"
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 7,
+        "total_lines": 3962,
+        "total_bytes": 139562,
+        "files": [
+          "index.html",
+          "src/main.js",
+          "src/math.js",
+          "src/origami-geometry.js",
+          "src/renderer.js",
+          "src/shaders.js",
+          "styles.css"
+        ]
+      },
+      "highlights": [
+        "Exact rigid-foldable Schenk & Guest Miura-Ori Kinetic Canopy (352 parallelograms) with localized cursor fold ripples and traveling harmonic fold wave pulses.",
+        "Crane Flock Awakening: 132 Washi squares fold crease-by-crease into articulated 3D flapping cranes and lift off into a 3D boid-flocking toroidal murmuration tornado.",
+        "Waterbomb Geodesic Bloom (20x8 auxetic star-cell dome) and 14-ring Hyperbolic Pleated Saddle with continuous Fold Phase scrubber (0\u2013100%) and Auto-Breathe cycle.",
+        "Two-sided fibrous Washi & metallic foil shader with subsurface translucency, barycentric crease highlights, mountain/valley Crease Blueprint overlay, 3 gallery themes, and 2048x2048 PCF shadows."
+      ],
+      "controls": {
+        "modes": "1\u20134 switch Miura-Ori Canopy, Crane Flock, Waterbomb Bloom, and Hyperbolic Saddle",
+        "interact": "Move pointer for localized fold ripples/wind; click for harmonic fold wave pulse; drag to orbit; scroll to zoom",
+        "actions": "Space Fold Wave Pulse \u00b7 F Release/Regroup Flock \u00b7 B Crease Blueprint \u00b7 A Auto-Breathe \u00b7 H Hide UI"
+      }
     }
   ],
   "comparisons": [
@@ -2850,6 +2928,10 @@
     [
       "domino-cathedral",
       "domino-cathedral-gemini-helium"
+    ],
+    [
+      "origami-metamorphosis",
+      "origami-metamorphosis-gemini-helium"
     ],
     [
       "the-last-dragon",

@@ -10,7 +10,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-28 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 400,884 lines of zero-dependency code.
+29 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 404,846 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [HELIOS](demos/helios-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 3 | - | - | - | 2,317 LOC | [app](demos/helios-gemini-helium/app/index.html), [meta](demos/helios-gemini-helium/meta.json), [prompt](demos/helios-gemini-helium/prompt.txt) |
 | [Domino Cathedral](demos/domino-cathedral-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 7,109 LOC | [app](demos/domino-cathedral-gemini-helium/app/index.html), [meta](demos/domino-cathedral-gemini-helium/meta.json), [prompt](demos/domino-cathedral-gemini-helium/prompt.txt) |
 | [Ferrofluid Sculptor](demos/ferrofluid-sculptor-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 2 | - | - | - | 3,488 LOC | [app](demos/ferrofluid-sculptor-gemini-helium/app/index.html), [meta](demos/ferrofluid-sculptor-gemini-helium/meta.json), [prompt](demos/ferrofluid-sculptor-gemini-helium/prompt.txt) |
+| [Origami Metamorphosis](demos/origami-metamorphosis-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 3,962 LOC | [app](demos/origami-metamorphosis-gemini-helium/app/index.html), [meta](demos/origami-metamorphosis-gemini-helium/meta.json), [prompt](demos/origami-metamorphosis-gemini-helium/prompt.txt) |
 
 <!-- CATALOG:END -->
 
