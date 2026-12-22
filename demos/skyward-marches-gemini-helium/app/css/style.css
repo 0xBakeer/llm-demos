@@ -1,0 +1,595 @@
+/* Restrained, atlas-inspired minimal HUD for The Skyward Marches.
+   Zero heavy panels — generous breathing room over the living 3D world. */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #6da2cf;
+  color: #f7f3ea;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  outline: none;
+}
+
+#scene.dragging {
+  cursor: grabbing;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.hud.ui-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Top-left quiet atlas title mark */
+.title-mark {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(22px, env(safe-area-inset-left));
+  text-shadow: 0 1px 10px rgba(14, 24, 42, 0.42), 0 1px 2px rgba(14, 24, 42, 0.55);
+}
+
+.title-mark h1 {
+  margin: 0;
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fcf8ee;
+  line-height: 1.1;
+}
+
+.title-mark p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(249, 242, 226, 0.86);
+  transition: opacity 0.3s ease;
+}
+
+/* Bottom-left restrained translucent control capsule with strong legible contrast */
+.control-bar {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(12, 20, 34, 0.66);
+  border: 1px solid rgba(255, 244, 214, 0.34);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(6, 12, 24, 0.28);
+  pointer-events: auto;
+}
+
+.pill {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #fff9ec;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.03em;
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.pill svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.pill:hover {
+  background: rgba(255, 250, 238, 0.15);
+  color: #fffdf7;
+}
+
+.pill.active {
+  background: rgba(242, 222, 178, 0.26);
+  color: #fff7e1;
+}
+
+.pill.ride-active {
+  background: rgba(44, 152, 102, 0.44);
+  color: #eefcf2;
+  border: 1px solid rgba(235, 200, 108, 0.55);
+}
+
+.pill[hidden] {
+  display: none;
+}
+
+.course-hud {
+  position: fixed;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.course-hud[hidden] {
+  display: none;
+}
+
+.course-cue-wrap {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.course-cue {
+  font-size: 14px;
+  color: #ffd96a;
+  text-shadow: 0 0 10px rgba(255, 212, 82, 0.72), 0 1px 4px rgba(10, 16, 30, 0.7);
+  transition: transform 0.08s linear;
+}
+
+.course-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(12, 20, 34, 0.72);
+  border: 1px solid rgba(255, 218, 118, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff9e6;
+  letter-spacing: 0.05em;
+  pointer-events: auto;
+  box-shadow: 0 6px 18px rgba(6, 12, 24, 0.32);
+}
+
+.course-pill .dot {
+  opacity: 0.5;
+}
+
+.course-pill button {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 240, 200, 0.78);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.course-finish {
+  border-color: rgba(255, 214, 102, 0.6);
+  pointer-events: auto;
+}
+
+.finish-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.finish-actions button {
+  border: 1px solid rgba(255, 232, 168, 0.5);
+  background: rgba(242, 206, 118, 0.22);
+  color: #fff7e2;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.finish-actions button:last-child {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.pill:focus-visible {
+  outline: 2px solid #f4cf81;
+  outline-offset: 1px;
+}
+
+/* Compact illustrated Sky Atlas panel */
+.atlas-panel {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 54px);
+  width: min(444px, calc(100vw - 32px));
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding: 9px;
+  border-radius: 16px;
+  background: rgba(11, 20, 36, 0.86);
+  border: 1px solid rgba(242, 212, 144, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
+  box-shadow: 0 18px 42px rgba(4, 10, 22, 0.48);
+}
+
+.atlas-panel[hidden] {
+  display: none;
+}
+
+.atlas-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 8px;
+  color: #fcf4e0;
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.atlas-note {
+  margin-left: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgba(244, 224, 174, 0.86);
+}
+
+.atlas-head button {
+  border: 1px solid rgba(255, 240, 205, 0.3);
+  background: rgba(255, 250, 238, 0.08);
+  color: #fff6e0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.atlas-chart {
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.atlas-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.atlas-pin {
+  cursor: pointer;
+  outline: none;
+}
+
+.atlas-pin:hover circle:nth-child(2),
+.atlas-pin:focus circle:nth-child(2) {
+  r: 5.8;
+  stroke: #ffffff;
+}
+
+.atlas-list {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.place-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 248, 226, 0.14);
+  background: rgba(255, 250, 238, 0.08);
+  color: #fff9ec;
+  text-align: left;
+  min-height: 38px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.place-btn:hover {
+  background: rgba(242, 214, 152, 0.28);
+  border-color: rgba(242, 214, 152, 0.55);
+}
+
+.place-btn strong {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.place-btn span {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: rgba(248, 240, 220, 0.82);
+}
+
+.place-btn.secret {
+  background: rgba(74, 214, 224, 0.20);
+  border-color: rgba(110, 236, 240, 0.52);
+}
+
+.place-btn.secret strong {
+  color: #bdfcff;
+}
+
+/* Soft cloud-mist crossfade veil for safe terrain-free jumps */
+.cloud-veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(252, 248, 238, 0.96), rgba(214, 228, 244, 0.92));
+  transition: opacity 0.36s ease;
+}
+
+.cloud-veil.active {
+  opacity: 1;
+}
+
+/* Tiny fading controls hint */
+.controls-hint {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: rgba(252, 247, 235, 0.86);
+  text-shadow: 0 1px 8px rgba(10, 18, 34, 0.6);
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(16, 24, 40, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.9s ease;
+}
+
+.controls-hint.faded {
+  opacity: 0;
+}
+
+/* Subtle poetic discovery toast */
+.discovery-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 22px;
+  border-radius: 16px;
+  background: rgba(12, 26, 40, 0.72);
+  border: 1px solid rgba(110, 236, 240, 0.48);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(90, 224, 235, 0.22);
+  text-align: center;
+  animation: toastIn 0.55s ease;
+}
+
+.discovery-toast[hidden] {
+  display: none;
+}
+
+.discovery-kicker {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7eeef2;
+}
+
+.discovery-toast strong {
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fcf7ea;
+  letter-spacing: 0.04em;
+}
+
+.discovery-note {
+  font-size: 11.5px;
+  color: rgba(235, 242, 246, 0.85);
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* Faint corner restore button when UI is hidden */
+.restore-hud {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 232, 0.35);
+  background: rgba(18, 28, 46, 0.24);
+  cursor: pointer;
+  opacity: 0.36;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.restore-hud:hover {
+  opacity: 0.9;
+  transform: scale(1.1);
+}
+
+.restore-hud[hidden] {
+  display: none;
+}
+
+/* Touch controls (only shown on touch devices during Free Flight) */
+.touch-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.touch-ui[hidden] {
+  display: none;
+}
+
+.stick-zone {
+  position: fixed;
+  left: max(20px, env(safe-area-inset-left));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(18, 28, 46, 0.24);
+  border: 1px solid rgba(255, 248, 232, 0.28);
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 38px;
+  height: 38px;
+  margin-left: -19px;
+  margin-top: -19px;
+  border-radius: 50%;
+  background: rgba(252, 242, 214, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+
+.touch-actions {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.t-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 232, 0.3);
+  background: rgba(18, 28, 46, 0.32);
+  color: #fcf6e8;
+  font-size: 14px;
+  backdrop-filter: blur(6px);
+  touch-action: none;
+}
+
+.t-btn.active {
+  background: rgba(242, 214, 152, 0.45);
+}
+
+.webgl-fallback {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 24px;
+  background: #1d2d44;
+  color: #f7f1e3;
+}
+
+.webgl-fallback[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .controls-hint {
+    display: none;
+  }
+  .control-bar {
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    border-radius: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px;
+  }
+  .pill {
+    flex: 1 1 28%;
+    min-width: 78px;
+    min-height: 40px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    background: rgba(255, 250, 238, 0.08);
+    border-radius: 12px;
+  }
+  .atlas-panel {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 104px);
+    max-height: calc(100vh - 168px);
+    padding: 9px;
+  }
+  .atlas-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .course-hud {
+    top: max(68px, env(safe-area-inset-top) + 56px);
+  }
+}

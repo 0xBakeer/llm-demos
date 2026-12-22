@@ -1,0 +1,94 @@
+{
+  "slug": "skyward-marches-gemini-helium",
+  "title": "The Skyward Marches",
+  "subtitle": "Gemini 4 Helium \u00b7 Extra High",
+  "summary": "Explore a 58-island floating voxel realm built across 7 passes in one continuous session: terraced ivory Highspire Citadel, Bellgate, Cloudspan Viaduct, red-and-brass Frostcrown alpine citadel, copper-domed Verdant Port, split Cloudfall, rolling parallax cloud sea, blue-hour turquoise aurora, 8-shot looping tour, articulated emerald sky dragon ride, 8-gate gold-hoop courier run, navigable inline-SVG Sky Atlas, glowing hanging gardens, and hidden Skyheart Sanctum.",
+  "featured": false,
+  "created_at": "2026-12-22T16:40:21Z",
+  "category": "Procedural 3D",
+  "tags": [
+    "WebGL2",
+    "Voxels",
+    "Floating Islands",
+    "Free Flight",
+    "Aerial Tour",
+    "Dragon Ride",
+    "Courier Run",
+    "Sky Chart",
+    "Aurora",
+    "Cloud Sea",
+    "Procedural Geometry",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "follow_ups_file": "follow-ups.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Gemini 4 Helium (extra high reasoning) built this from scratch on a clean checkout using the exact same initial prompt and six follow-up prompts as skyward-marches in one continuous session, with zero manual code edits. The shared verbatim prompts name the original Mistral 5 Flash / Mistral Vibe setup.",
+  "model": {
+    "name": "Gemini 4 Helium",
+    "deployment": "cloud",
+    "provider": "Google DeepMind",
+    "checkpoint": "gemini-4-helium"
+  },
+  "runtime": {
+    "harness": "Antigravity",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 7,
+    "note": "Initial build plus six focused refinement passes (follow-ups.txt) in one continuous session. Token usage, reasoning counts, timing, and generation speed were not reported."
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, SwiftShader, Playwright)",
+    "viewport": "1280x720 desktop and 375x812 touch",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "preview": "Actual Chrome golden-hour opening frame with UI hidden; 1280x720 WebP, 120964 bytes"
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 15,
+    "total_lines": 8078,
+    "total_bytes": 310884,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/atlas.js",
+      "js/camera.js",
+      "js/clouds.js",
+      "js/course.js",
+      "js/dragon.js",
+      "js/engine.js",
+      "js/entities.js",
+      "js/main.js",
+      "js/math.js",
+      "js/palette.js",
+      "js/shaders.js",
+      "js/voxel.js",
+      "js/world.js"
+    ]
+  },
+  "highlights": [
+    "58 procedural floating islands including Highspire Citadel, Bellgate, The Cloudspan Viaduct, Westmarch Bastion, Port Gale, Ambermeal Isles, Petalfall Orchards, Aetherwatch Observatory, Saffron Keep, a sprawling red-and-brass Frostcrown alpine citadel with watchtower rope bridge, copper-domed Verdant Port with docked airship, Cinderforge Bastion, and distant horizon crags.",
+    "Two-tier parallax rolling cumulus cloud sea with golden sunlit tops, cool shadow pockets, sculpted drifting cloud banks, sea-stack spires poking through, wide split Cloudfall cascade, glowing underside hanging gardens with pendant crystal flowers and fireflies, and the hidden Skyheart Sanctum.",
+    "Art-directed 8-shot looping aerial tour (84s), free flight with smooth terrain avoidance, optional articulated voxel sky dragon (Jadewind) with scalloped wings, banking, dive/boost folding and wakes, plus an optional 8-gate gold-hoop courier run with voxel streamer bursts, directional cue, timer, and replay.",
+    "Navigable inline-SVG Sky Atlas (M) plotting live island silhouettes, compass rose, trade lanes, player heading, and secret-gated Skyheart pin with terrain-aware safe cloud-veil travel; four daylight moods featuring luminous turquoise aurora curtains and shooting stars in blue hour and night."
+  ],
+  "controls": {
+    "tour": "Aerial tour starts immediately; T toggles Tour / Fly; R resets to opening shot",
+    "flight": "WASD or arrow keys fly, drag or touch thumbstick steers, Q / E or Space / C dive and climb, Shift boosts",
+    "dragon": "G or Ride mounts or dismounts the emerald sky dragon (Jadewind)",
+    "courier": "F or Run starts, exits, or replays the 8-gate gold-hoop courier run",
+    "atlas": "M or Atlas opens the interactive SVG sky chart; 1\u20139 jump safely to landmarks",
+    "daylight": "L cycles Morning, Noon, Dusk, and Night (with blue-hour aurora and shooting stars)",
+    "hide_ui": "H hides or restores all UI"
+  }
+}

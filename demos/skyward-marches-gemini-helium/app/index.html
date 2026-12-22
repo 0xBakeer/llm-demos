@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>The Skyward Marches</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23234775'/%3E%3Cpath d='M16 4l5 10h-3v10h-4V14h-3l5-10z' fill='%23f4e8ce'/%3E%3Cpath d='M7 24h18v3H7z' fill='%23e8ae38'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="The Skyward Marches interactive 3D voxel world"></canvas>
+
+  <!-- Minimal UI chrome (hidden cleanly with H or Hide) -->
+  <div id="hud" class="hud">
+    <header class="title-mark" aria-live="polite">
+      <h1>The Skyward Marches</h1>
+      <p id="region-label">Highspire Citadel · Atlas Cover</p>
+    </header>
+
+    <div id="atlas-panel" class="atlas-panel" role="dialog" aria-label="Sky Atlas" hidden>
+      <div class="atlas-head">
+        <span>Sky Atlas</span>
+        <span id="atlas-note" class="atlas-note">Select a destination</span>
+        <button id="atlas-close" type="button" aria-label="Close Atlas">×</button>
+      </div>
+      <div id="atlas-chart" class="atlas-chart"></div>
+      <div id="atlas-list" class="atlas-list" role="menu" aria-label="Atlas destinations"></div>
+    </div>
+
+    <div id="cloud-veil" class="cloud-veil" aria-hidden="true"></div>
+
+    <nav class="control-bar" aria-label="Scene controls">
+      <button id="btn-tour" class="pill active" type="button" title="Toggle looping aerial tour (T)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.2v9.6a.6.6 0 0 0 .9.5l8.2-4.8a.6.6 0 0 0 0-1L3.9 2.7a.6.6 0 0 0-.9.5Z"/></svg>
+        <span id="tour-label">Tour</span>
+      </button>
+      <button id="btn-ride" class="pill" type="button" title="Ride the sky dragon (G)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 10.2C2.8 5.2 6 3 8 3s5.2 2.2 6.8 7.2c-2-.9-3.6-.8-4.8.4-.7-1.1-1.3-1.4-2-1.4s-1.3.3-2 1.4c-1.2-1.2-2.8-1.3-4.8-.4Z"/></svg>
+        <span id="ride-label">Ride</span>
+      </button>
+      <button id="btn-run" class="pill" type="button" title="Optional gold-hoop courier run (F)" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+        <span id="run-label">Run</span>
+      </button>
+      <button id="btn-atlas" class="pill" type="button" aria-expanded="false" title="Open Sky Atlas map (M)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.8 3.6 5.8 2l4.4 1.6L14.2 2v10.4L10.2 14l-4.4-1.6L1.8 14V3.6Zm4 0v7.6m4.4-6v7.6" stroke="currentColor" stroke-width="1.25" fill="none" stroke-linejoin="round"/></svg>
+        <span>Atlas</span>
+      </button>
+      <button id="btn-light" class="pill" type="button" title="Cycle daylight (L)">
+        <svg id="light-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2ZM8 1.2v1.6m0 10.4v1.6M1.2 8h1.6m10.4 0h1.6M3.2 3.2l1.1 1.1m7.4 7.4 1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>
+        <span id="light-label">Morning</span>
+      </button>
+      <button id="btn-hide" class="pill" type="button" title="Hide interface (H)">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="8" cy="8" r="1.8"/></svg>
+        <span>Hide</span>
+      </button>
+    </nav>
+
+    <div id="controls-hint" class="controls-hint" role="note">
+      Drag/WASD fly · M atlas · G dragon · F run · L light · 1–9 jump · H UI
+    </div>
+
+    <!-- Subtle optional Courier Run HUD (visible only while a run is active) -->
+    <div id="course-hud" class="course-hud" hidden>
+      <div class="course-cue-wrap"><div id="course-cue" class="course-cue">▲</div></div>
+      <div class="course-pill">
+        <span id="course-count">1 / 8</span>
+        <span class="dot">·</span>
+        <span id="course-time">0.0s</span>
+        <button id="course-exit" type="button" title="Leave course">×</button>
+      </div>
+    </div>
+
+    <div id="course-finish" class="discovery-toast course-finish" role="status" aria-live="polite" hidden>
+      <span class="discovery-kicker">Courier Run Complete</span>
+      <strong id="finish-time">0.0s</strong>
+      <div class="finish-actions">
+        <button id="btn-replay" type="button">Replay</button>
+        <button id="btn-finish-exit" type="button">Keep Riding</button>
+      </div>
+    </div>
+
+    <div id="discovery-toast" class="discovery-toast" role="status" aria-live="polite" hidden>
+      <span class="discovery-kicker">Discovery</span>
+      <strong>The Skyheart Sanctum</strong>
+      <span class="discovery-note">You found what holds the Marches aloft.</span>
+    </div>
+
+    <!-- Touch flight controls (shown automatically only on touch devices in Free Flight) -->
+    <div id="touch-ui" class="touch-ui" hidden>
+      <div id="stick-zone" class="stick-zone" aria-label="Flight stick">
+        <div id="stick-knob" class="stick-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button id="t-up" class="t-btn" type="button" aria-label="Climb">▲</button>
+        <button id="t-boost" class="t-btn t-boost" type="button" aria-label="Boost">⚡</button>
+        <button id="t-down" class="t-btn" type="button" aria-label="Dive">▼</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tiny faint restore trigger visible only when HUD is hidden -->
+  <button id="restore-hud" class="restore-hud" type="button" title="Show interface (H)" aria-label="Show interface" hidden></button>
+
+  <div id="webgl-fallback" class="webgl-fallback" hidden>
+    <h2>WebGL2 Required</h2>
+    <p>This floating voxel world needs a browser with WebGL2 enabled.</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
