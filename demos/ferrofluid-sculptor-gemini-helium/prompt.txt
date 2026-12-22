@@ -1,0 +1,37 @@
+Build a complete, self-contained, cinema-grade 3D real-time WebGL2 interactive magnetic fluid visualization called "FERROFLUID SCULPTOR" in the current directory with `index.html` as the entry point (modular local CSS and ES module JS files are encouraged; use zero external CDN dependencies, zero external libraries, zero remote fonts, and zero external images — implement all WebGL2 shaders, real-time 3D raymarching / high-resolution displaced-mesh ferrofluid surface dynamics, studio PBR environment reflections, thin-film iridescence, magnetic dipole field physics, and interactive levitating droplets completely from scratch so it runs cleanly on any local static HTTP server).
+
+Visual & Aesthetic Vision:
+- Set inside a moody, hyper-refined obsidian physics studio illuminated by sculptural overhead softbox light strips, dramatic cool-cyan and warm-gold rim lights, and subtle glowing electromagnetic induction coils visible beneath a dark circular brushed-titanium containment dish.
+- The centerpiece is a mesmerizing, ultra-glossy pool of liquid-metal ferrofluid with razor-sharp specular reflections, Fresnel edge brilliance, dark liquid mirror depth, and smooth realistic surface-tension menisci.
+- Whenever magnetic fields act on the pool, the liquid erupts smoothly into breathtaking **Rosensweig instability spikes** — crystalline hexagonal arrays of glossy, needle-sharp liquid-metal cones and breathing fractal crowns that tilt dynamically toward magnetic field lines, ripple with capillary surface waves, and pinch off glistening levitating chrome droplets that orbit and re-merge seamlessly with the pool!
+
+Real-Time Magnetic Physics & GPU Visual Fidelity:
+- Use WebGL2 with either high-craft real-time SDF raymarching (smooth boolean metaball union `smin` + analytic/finite-difference normals + procedural studio softbox reflections + thin-film Fresnel iridescence + ambient occlusion) OR a very high-density displaced 3D mesh with full dynamic heightfield wave PDE + analytical Rosensweig spike synthesis + smooth specular PBR studio lighting and glossy levitating orbital spheres — whichever guarantees razor-sharp, silky-smooth 60 FPS visuals at 1920x1080 with zero aliasing or artifacts!
+- Interactive 3D Floating Neodymium Magnetic Orbs suspended above the dish:
+  - Hovering and dragging the pointer over the ferrofluid glides a glowing magnetic attractor probe (with visible subtle flux rings) smoothly above the liquid, pulling a towering crown of glossy spikes right up toward the cursor!
+  - Clicking spawns or pins persistent floating magnetic orbs (North or South polarity) that orbit or hover above the dish, stretching glowing liquid-metal bridges and spiking towers between them.
+  - Dragging outside the dish smoothly orbits the 3D studio camera with damped inertia; scroll wheel zooms cleanly.
+
+Rich Interactive Controls (compact, sleek, collapsible corner dock — never blocking the sculpture):
+- Harmonic Electromagnetic Field Modes (instant dramatic transformations):
+  - "Rosensweig Crown" (default: central pulsating dipole erupting into razor-sharp hexagonal magnetic spike crowns responding vividly to the pointer)
+  - "Spiral Vortex" (rotating multipole electromagnetic stator spinning the entire ferrofluid into swirling helical liquid ridges and orbiting satellites)
+  - "Crystalline Lattice" (standing-wave acoustic + magnetic interference grid creating hypnotic geometric rows of breathing chrome pyramids)
+  - "Zero-G Levitation" (the entire ferrofluid mass lifts free from the dish into a hovering, morphing, spiked 3D liquid-metal sphere suspended in mid-air!)
+- 4 Curated Liquid-Metal Materials:
+  - "Obsidian Mercury" (deep jet-black liquid chrome with razor-sharp white studio softbox highlights)
+  - "Iridescent Bismuth" (spectral thin-film oil-slick interference shifting across teal, violet, magenta, and gold along spike curvature)
+  - "Molten Gold" (incandescent brushed liquid gold with warm amber rim glow)
+  - "Plasma Cobalt" (deep sapphire metallic liquid with electric cyan magnetic flux luminescence in the troughs)
+- Dramatic Action Triggers:
+  - "EM Surge" (fires a powerful high-voltage electromagnetic pulse that launches towering oscillating spikes and sends capillary shockwaves ringing across the dish)
+  - "Spawn Magnet Orb" / "Clear Orbs"
+  - "Toggle Flux Lines" (overlays delicate glowing 3D magnetic dipole field lines curving from pole to pole around the sculpture)
+- Sliders for Field Strength, Spike Sharpness / Viscosity, and Harmonic Pulse Speed, plus a "Hide UI" toggle.
+
+Strict Visual Cleanliness:
+- Full-bleed 100vw x 100vh high-DPI WebGL2 canvas filling the entire viewport with zero scrollbars.
+- Do NOT display any FPS counter, frame-time numbers, speed benchmarks, simulation timers, or debug telemetry overlays anywhere on screen — keep the visual presentation pure, clean, and gallery-ready.
+- Start immediately with the ferrofluid alive and sculpted into dramatic breathing obsidian-mercury Rosensweig spikes under studio softbox lights, reacting instantly on the very first cursor glide.
+
+Create all necessary files directly in the current working directory. Keep the architecture cohesive and well-structured (around 4–7 clean files); build the full WebGL2 shaders, physics, and interactive UI directly without spending loops on throwaway Node test scripts, always declare explicit GLSL ES 3.00 precision qualifiers (including `precision highp sampler2DShadow;` if shadow samplers are used), then run `node --check` on every JS file and do one quick headless Chrome check (using python3 playwright with `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` and `--use-gl=angle --use-angle=metal` against a temporary local static HTTP server) to confirm zero console/page/shader errors across all field modes and materials before finishing.
