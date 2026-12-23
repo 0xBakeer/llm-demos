@@ -1,0 +1,13 @@
+Build a complete original interactive WebGL2 demo called "The Winter Station" as a 360-degree tabletop diorama. Use only HTML, CSS, and JavaScript with native WebGL2. No libraries, no CDN, no remote fonts, no network requests, and no borrowed assets. Everything in the scene must be procedural.
+
+The diorama sits on a round walnut base with brass trim and an engraved brass nameplate that reads "THE WINTER STATION".
+
+FRONT, the opening view: a snowy mountain village at pink sunset. Include log cabins with snow-covered roofs and warm lit windows, a small chapel with a steeple, a decorated Christmas tree with glowing lights, street lamps, animated skaters gliding on a frozen pond, snowy pines, craggy snow-capped peaks, and gently falling snow.
+
+BACK, the surprise hidden from the front: behind the mountain sits a grand old railway station. A huge stone arch opens onto a vaulted hall with green iron ribs, golden brickwork, a big readable glowing station clock, chandeliers, lamp posts, benches, luggage, and travelers in coats and top hats. A green and brass steam locomotive with red carriages rolls smoothly out of a dark tunnel, with turning wheels, moving connecting rods, and rising steam puffs, pauses at the platform, and backs into the tunnel in a seamless loop. A tiny explorer in a red coat waits on the platform holding up a lantern. The station and train must never poke through or show from the front village side, and snow must not fall inside the vaulted station hall.
+
+LIGHTING: tie time of day smoothly to the camera orbit angle. Pink sunset in front, blue dusk on the sides, and a starry night with a shimmering green aurora at the back, with warm golden station light spilling out onto the snow.
+
+CAMERA AND CONTROLS: smooth seamless 360-degree auto-orbit by default, plus mouse and touch drag-to-orbit, scroll zoom, a play/pause toggle, Front / Side / Back / Close-up camera preset buttons, and an optional procedural Web Audio sound toggle. Sound stays muted by default. When enabled, play subtle wind, sleigh bells, chuffing steam, and a train whistle.
+
+Keep the source readable and unminified. Do not use document.cookie, navigator.sendBeacon, WebSocket, EventSource, parent.document, top.document, eval, or new Function. The demo must render a rich non-blank WebGL2 scene with no console errors.

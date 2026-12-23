@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-32 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 501,266 lines of zero-dependency code.
+33 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 503,493 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Strata Fracture](demos/strata-fracture-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 1 | - | - | - | 6,453 LOC | [app](demos/strata-fracture-gemini-helium/app/index.html), [meta](demos/strata-fracture-gemini-helium/meta.json), [prompt](demos/strata-fracture-gemini-helium/prompt.txt) |
 | [Pelagic](demos/pelagic-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 3 | - | - | - | 84,277 LOC | [app](demos/pelagic-gemini-helium/app/index.html), [meta](demos/pelagic-gemini-helium/meta.json), [prompt](demos/pelagic-gemini-helium/prompt.txt) |
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 4 | - | - | - | 5,690 LOC | [app](demos/inside-the-loop-gemini-helium/app/index.html), [meta](demos/inside-the-loop-gemini-helium/meta.json), [prompt](demos/inside-the-loop-gemini-helium/prompt.txt) |
+| [The Winter Station](demos/the-winter-station/README.md) | `Grok 4.7` | `Cloud API` | Cloud API | 3 | - | - | - | 2,227 LOC | [app](demos/the-winter-station/app/index.html), [meta](demos/the-winter-station/meta.json), [prompt](demos/the-winter-station/prompt.txt) |
 
 <!-- CATALOG:END -->
 

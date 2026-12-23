@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 32,
-    "model_count": 11,
+    "demo_count": 33,
+    "model_count": 12,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
     "total_tokens_output": 690528,
@@ -11,13 +11,14 @@
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 501266,
-    "total_files": 249
+    "total_lines": 503493,
+    "total_files": 258
   },
   "facets": {
     "models": [
       "DeepSeek-V4.1-Flash-1214",
       "Gemini 4 Helium",
+      "Grok 4.7",
       "HY4 Flash",
       "Lyria 4",
       "Mistral 5 Flash",
@@ -55,6 +56,7 @@
       "Structural Physics"
     ],
     "tags": [
+      "360 Orbit",
       "Aerial Tour",
       "Astrophysics",
       "Audio Forensics",
@@ -73,6 +75,7 @@
       "DGX Spark",
       "Decision Models",
       "Destruction",
+      "Diorama",
       "Dominoes",
       "Dragon",
       "Dragon Ride",
@@ -131,6 +134,7 @@
       "Three.js",
       "Tidal Disruption",
       "Toroidal",
+      "Train",
       "Volumetric Clouds",
       "Voxels",
       "Water",
@@ -138,6 +142,7 @@
       "Web Audio",
       "WebGL2",
       "Whale",
+      "Winter",
       "XPBD",
       "Zero Dependencies",
       "Zero Network"
@@ -3147,6 +3152,68 @@
         "explore": "Open Explore Lab to change loop count (1\u20135), morph loop to straight, toggle previous-journey stream, switch 5 word examples, or click 3D memory gates",
         "view": "X toggles X-Ray mode \u00b7 H hides/restores UI \u00b7 Drag to orbit, scroll to zoom"
       }
+    },
+    {
+      "slug": "the-winter-station",
+      "title": "The Winter Station",
+      "subtitle": "Grok 4.7 \u00b7 Cloud",
+      "summary": "A 360-degree WebGL2 winter diorama: a pink-sunset mountain village on the front, and a hidden railway hall with a looping steam train behind the peaks.",
+      "featured": false,
+      "created_at": "2026-12-23",
+      "category": "Procedural 3D",
+      "tags": [
+        "WebGL2",
+        "Diorama",
+        "360 Orbit",
+        "Winter",
+        "Train",
+        "Procedural Geometry",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "jwaynelowry",
+        "x": "wikiwayne"
+      },
+      "model": {
+        "name": "Grok 4.7",
+        "deployment": "cloud",
+        "provider": "SpaceXSI",
+        "quantization": "Cloud API"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 3,
+        "note": "Initial build plus two visual QA fix passes after headless Chromium screenshots of the front, sides, back, and close-up. Token usage, timing, and generation speed were not reported."
+      },
+      "code": {
+        "files_count": 9,
+        "total_lines": 2227,
+        "total_bytes": 70679,
+        "external_dependencies": 0,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/audio.js",
+          "js/geo.js",
+          "js/gl.js",
+          "js/main.js",
+          "js/math.js",
+          "js/shaders.js",
+          "js/world.js"
+        ]
+      },
+      "highlights": [
+        "Round walnut diorama base with brass trim and an engraved THE WINTER STATION nameplate.",
+        "Front village at pink sunset with cabins, chapel, Christmas tree, pond skaters, pines, and falling snow.",
+        "Hidden back railway hall with a readable clock, vaulted iron ribs, and a looping green steam locomotive.",
+        "Orbit-linked lighting from sunset through blue dusk to a starry night with green aurora.",
+        "Auto-orbit, drag, zoom, camera presets, play/pause, and optional muted-by-default procedural sound."
+      ]
     }
   ],
   "comparisons": [

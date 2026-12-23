@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>The Winter Station</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="gl" aria-label="The Winter Station 360 degree diorama"></canvas>
+  <div id="hud">
+    <div class="brand">
+      <h1>The Winter Station</h1>
+      <p>A snowy village in front. A hidden railway hall behind the mountain.</p>
+    </div>
+    <p class="hint">Drag to orbit. Scroll to zoom. Orbit to the back for the station surprise. Sound stays muted until you enable it.</p>
+    <div class="dock">
+      <button id="btn-play" type="button">Pause</button>
+      <button type="button" data-preset="front">Front</button>
+      <button type="button" data-preset="side">Side</button>
+      <button type="button" data-preset="back">Back</button>
+      <button type="button" data-preset="close">Close-up</button>
+      <button id="btn-sound" type="button">Sound off</button>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
