@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-49 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 765,262 lines of zero-dependency code.
+50 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 766,589 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,6 +65,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [HELIOS](demos/helios-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 18m 30s | 220.5k out | - | 1,254 LOC | [app](demos/helios-mistral-5-nano/app/index.html), [meta](demos/helios-mistral-5-nano/meta.json), [prompt](demos/helios-mistral-5-nano/prompt.txt) |
 | [Pelagic](demos/pelagic-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 6 | 16m 50s | 282.3k out | - | 82,739 LOC | [app](demos/pelagic-mistral-5-nano/app/index.html), [meta](demos/pelagic-mistral-5-nano/meta.json), [prompt](demos/pelagic-mistral-5-nano/prompt.txt) |
 | [Event Horizon](demos/event-horizon-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 9m 39s | 85.4k out | - | 2,101 LOC | [app](demos/event-horizon-mistral-5-nano/app/index.html), [meta](demos/event-horizon-mistral-5-nano/meta.json), [prompt](demos/event-horizon-mistral-5-nano/prompt.txt) |
+| [Ferrofluid Sculptor](demos/ferrofluid-sculptor-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 12m 46s | 110.7k out | - | 1,327 LOC | [app](demos/ferrofluid-sculptor-mistral-5-nano/app/index.html), [meta](demos/ferrofluid-sculptor-mistral-5-nano/meta.json), [prompt](demos/ferrofluid-sculptor-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 

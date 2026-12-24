@@ -1,0 +1,78 @@
+{
+  "slug": "ferrofluid-sculptor-mistral-5-nano",
+  "title": "Ferrofluid Sculptor",
+  "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+  "summary": "Single-pass SDF raymarched WebGL2 magnetic ferrofluid studio with hexagonal Rosensweig cone lattices, bisection-refined steep flanks, smooth-union levitating droplets and liquid orb bridges, thin-film iridescence, dipole flux lines, EM surge shockwaves, and HDR bloom.",
+  "featured": false,
+  "created_at": "2026-12-24T23:56:42Z",
+  "category": "Fluid & Field Simulation",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "SDF Raymarching",
+    "GLSL",
+    "Ferrofluid",
+    "Magnetics",
+    "HDR Bloom",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as ferrofluid-sculptor, with zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Nano (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-nano",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 46,
+    "wall_time_s": 766.2,
+    "tokens_output": 110687,
+    "tokens_input_uncached": 474792,
+    "tokens_cache_read": 4440832,
+    "tokens_prompt_total": 4915624,
+    "kv_cache_hit_pct": 90.3,
+    "note": "Single prompt run via Mistral Vibe CLI with internal headless Chrome Metal WebGL2 verification across all field modes, materials, and controls, and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 6,
+    "total_lines": 1327,
+    "total_bytes": 42140,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/input.js",
+      "js/main.js",
+      "js/shaders.js",
+      "js/ui.js"
+    ]
+  },
+  "highlights": [
+    "Single-pass SDF raymarched ferrofluid pool inside a brushed-titanium induction dish with bisection-refined steep spike flanks, capillary ripples, and smooth-union levitating droplets.",
+    "Procedural studio environment (overhead softboxes, cyan/gold rim lights, glowing induction coils) with Fresnel metal BRDF, thin-film iridescence, 5-tap AO, separable Gaussian bloom, and ACES tonemapping.",
+    "Interactive magnetic probe, pinnable orbiting N/S magnet orbs with liquid bridges, true dipole flux-line level-set overlay, EM surge shockwave rings, and four switchable field modes and materials."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
