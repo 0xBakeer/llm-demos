@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 46,
+    "demo_count": 47,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 3132526,
+    "total_tokens_output": 3353069,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 87297.5,
+    "total_wall_time_s": 88407.7,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 679168,
-    "total_files": 323
+    "total_lines": 680422,
+    "total_files": 324
   },
   "facets": {
     "models": [
@@ -4320,6 +4320,82 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "helios-mistral-5-nano",
+      "title": "HELIOS",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "A monumental twelve-blade machined brass and steel iris diaphragm on midnight petrol-blue enamel with ten-o'clock lighting, procedural Worley-granulation apricot sun, racing hairline of fire, radial corona, rim diamond flare, and 1:1 rim scrubbing across the angle seam.",
+      "featured": false,
+      "created_at": "2026-12-24T23:14:23Z",
+      "category": "Interactive Instrument",
+      "tags": [
+        "Canvas 2D",
+        "Procedural",
+        "Iris",
+        "Eclipse",
+        "Machined Metal",
+        "Interactive Instrument",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as helios, with zero manual code edits. The shared verbatim prompt names the original HY4 Flash EXL3 / OpenCode setup.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 91,
+        "wall_time_s": 1110.2,
+        "tokens_output": 220543,
+        "tokens_input_uncached": 627993,
+        "tokens_cache_read": 18881280,
+        "tokens_prompt_total": 19509273,
+        "kv_cache_hit_pct": 96.8,
+        "note": "Single prompt run via Mistral Vibe CLI including 4 internal headless Chrome visual refinement passes across desktop and phone viewports, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 1254,
+        "total_bytes": 46067,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Twelve overlapping blue-black steel curved iris blades with continuous cyclic overlap, clipped cavity cast shadows, and brushed champagne-brass outer dial lit from ten o'clock.",
+        "Procedural Worley-granulation apricot sun with white-hot limb, restrained halo, racing hairline of fire, radial corona, and diamond flare on totality.",
+        "Direct 1:1 rim scrubbing in both directions across the angle seam with weighty inertial coasting, totality catch detent, auto-resume, Hide UI (H), and offline file:// and HTTP compatibility."
+      ],
+      "controls": {
+        "scrub": "Drag the brass rim clockwise or counterclockwise (mouse or touch) to scrub and reverse the eclipse",
+        "hide_ui": "H hides or restores the fading hint overlay"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal, Playwright)",
+        "viewport": "1280x720; 390x844",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4367,7 +4443,8 @@
     [
       "helios",
       "helios-gemini-helium",
-      "helios-hy4-1-flash"
+      "helios-hy4-1-flash",
+      "helios-mistral-5-nano"
     ],
     [
       "lantern-tide",
