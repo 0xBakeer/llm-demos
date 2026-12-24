@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STRATA FRACTURE — Structural Seismic Laboratory</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="overlay"></canvas>
+
+<div id="chrome">
+  <header id="brand">
+    <div class="brand-rule"></div>
+    <div class="brand-text">
+      <h1>STRATA <span>FRACTURE</span></h1>
+      <p>STRUCTURAL SEISMIC LABORATORY</p>
+    </div>
+  </header>
+
+  <aside id="dock" class="open">
+    <div class="dock-head">
+      <div class="dock-title"><i class="dot"></i>CONTROL DECK</div>
+      <button id="btn-collapse" class="icon-btn" title="Collapse dock" aria-label="Collapse dock">
+        <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+    </div>
+
+    <div class="dock-body">
+      <section>
+        <div class="label">MONUMENT</div>
+        <div class="seg" id="structures">
+          <button data-structure="bridge" class="active">Suspension Bridge</button>
+          <button data-structure="aqueduct">Stone Aqueduct</button>
+          <button data-structure="tower">Cantilever Tower</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">INTERVENTION</div>
+        <div class="pills" id="tools">
+          <button data-tool="orbit" class="active"><span class="ico">◎</span>Orbit</button>
+          <button data-tool="laser"><span class="ico">⌁</span>Laser Cutter</button>
+          <button data-tool="pendulum"><span class="ico">◉</span>Wrecking Ball</button>
+          <button data-tool="meteor"><span class="ico">☄</span>Meteor</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">DYNAMIC EVENTS</div>
+        <div class="grid2">
+          <button id="btn-quake" class="action"><span class="ico">≋</span>Seismic Rupture</button>
+          <button id="btn-wind" class="action"><span class="ico">≈</span>Wind Gale</button>
+          <button id="btn-bullet" class="action"><span class="ico">◷</span>Bullet-Time</button>
+          <button id="btn-rebuild" class="action"><span class="ico">↻</span>Rebuild</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">VISUALIZATION</div>
+        <div class="row">
+          <button id="btn-xray" class="action wide"><span class="ico">◈</span>Stress X-Ray</button>
+          <button id="btn-hide" class="action hide-ui"><span class="ico">⌄</span>Hide UI</button>
+        </div>
+      </section>
+
+      <section class="sliders">
+        <div class="slider-row">
+          <div class="slider-head"><span>Quake Intensity</span><span class="val" id="val-quake">0.65</span></div>
+          <input id="slider-quake" type="range" min="0.15" max="1.5" step="0.01" value="0.65">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Material Strength</span><span class="val" id="val-strength">1.00</span></div>
+          <input id="slider-strength" type="range" min="0.35" max="2.0" step="0.01" value="1.00">
+        </div>
+      </section>
+
+      <div class="dock-foot" id="hint">Drag to orbit · Scroll to zoom</div>
+    </div>
+  </aside>
+
+  <button id="btn-show" class="show-ui" aria-label="Show controls">CONTROLS</button>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

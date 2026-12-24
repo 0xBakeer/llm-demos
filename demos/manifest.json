@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 40,
+    "demo_count": 41,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 1720406,
+    "total_tokens_output": 1937298,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 66942.7,
+    "total_wall_time_s": 70329.4,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 599475,
-    "total_files": 295
+    "total_lines": 603126,
+    "total_files": 303
   },
   "facets": {
     "models": [
@@ -3817,6 +3817,90 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "strata-fracture-hy4-1-flash",
+      "title": "Strata Fracture",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "Interactive 3D WebGL2 structural physics and seismic collapse sandbox set in a stratified limestone alpine canyon with an animated river, 4\u00d7 MSAA, 2048\u00b2 PCF shadows, live 3D spring-damper truss fracture solver, Stress X-Ray view, laser cutter, wrecking pendulum, meteor strike, wind gale, and three switchable monuments.",
+      "featured": false,
+      "created_at": "2026-12-24T18:50:40Z",
+      "category": "Structural Physics",
+      "tags": [
+        "WebGL2",
+        "Physics",
+        "Structural Physics",
+        "Destruction",
+        "Seismic Collapse",
+        "Bridge",
+        "PCF Shadows",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as strata-fracture, with zero manual code edits.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 294,
+        "tool_calls": 293,
+        "wall_time_s": 3386.7,
+        "tokens_output": 216892,
+        "tokens_input_uncached": 921524,
+        "tokens_cache_read": 57266944,
+        "tokens_prompt_total": 58188468,
+        "kv_cache_hit_pct": 98.4,
+        "peak_context_tokens": 304047,
+        "note": "Single prompt run via omp CLI with internal headless Chrome Metal WebGL2 verification across all three monuments and tools, and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 8,
+        "total_lines": 3651,
+        "total_bytes": 144009,
+        "files": [
+          "effects.js",
+          "gl.js",
+          "index.html",
+          "main.js",
+          "math.js",
+          "physics.js",
+          "structures.js",
+          "style.css"
+        ]
+      },
+      "highlights": [
+        "Three simulated monuments set across a stratified limestone alpine canyon with an animated river: Suspension Bridge (690 members, autonomous glowing vehicles), Roman Stone Aqueduct (2,214 members with spilling water trough), and Cantilever Cliff Tower (396 members).",
+        "3D spring-damper truss solver with axial Hookean forces, flexural bending springs, tension-only cables, buckling, fracture recoil, whipping cable chains, and tumbling debris.",
+        "4\u00d7 MSAA WebGL2 engine with 2048\u00b2 sampler2DShadow PCF shadows, HDR bloom, ACES tone mapping, dust plumes, sparks, frothy river splash rings, and Stress X-Ray tension/compression heat map.",
+        "Direct destruction tools (screen-space laser cutter, wrecking pendulum, hypersonic meteoroid, wind gale, seismic rupture), bullet-time slow motion, and animated monument rebuild."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -3838,7 +3922,8 @@
     ],
     [
       "strata-fracture",
-      "strata-fracture-gemini-helium"
+      "strata-fracture-gemini-helium",
+      "strata-fracture-hy4-1-flash"
     ],
     [
       "origami-metamorphosis",
