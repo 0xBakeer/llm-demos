@@ -1,0 +1,85 @@
+{
+  "slug": "lantern-tide-hy4-1-flash",
+  "title": "The Lantern Tide",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "A colossal humpback whale built from ~7,700 instanced glowing paper lanterns breaches over a blue-hour flooded canal with planar water reflections, stone arch, tiled roofs, skiff, exhaling lantern fountain, and tactile sweep-to-part and tap-to-launch interactions.",
+  "featured": false,
+  "created_at": "2026-12-24T18:41:34Z",
+  "category": "Procedural 3D",
+  "tags": [
+    "WebGL2",
+    "Instancing",
+    "Lanterns",
+    "Whale",
+    "Water Reflections",
+    "Procedural Geometry",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as lantern-tide, with zero manual code edits. The shared verbatim prompt names the original HY4 Flash EXL3 / OpenCode setup.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API",
+    "context_window": 983040,
+    "max_output_tokens": 65536
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 249,
+    "tool_calls": 251,
+    "wall_time_s": 4903.6,
+    "tokens_output": 156223,
+    "tokens_input_uncached": 905882,
+    "tokens_cache_read": 36911360,
+    "tokens_prompt_total": 37817242,
+    "kv_cache_hit_pct": 97.6,
+    "peak_context_tokens": 218210,
+    "note": "Single prompt run via omp CLI with internal headless Chrome visual refinement across desktop and mobile viewports and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 5,
+    "total_lines": 1947,
+    "total_bytes": 71936,
+    "files": [
+      "geometry.js",
+      "index.html",
+      "main.js",
+      "math.js",
+      "shaders.js"
+    ]
+  },
+  "highlights": [
+    "~7,700 instanced ribbed paper lanterns with warm cores, dark caps, and pendulum sway form a 3D humpback whale with dark eye socket, pleated throat, sweeping pectoral fin, and beating notched flukes.",
+    "Compressed planar water reflection broken into sliding amber ribbons over wave normals, framed by dark tiled roofs, lit windows, a stone arch, and a tiny figure in a skiff.",
+    "Press and sweep through the whale to part lanterns into a swirling current that heals in a head-to-tail warm ripple; tap the canal to send a fresh stream of lanterns rising to join the body.",
+    "Periodic exhaling lantern fountain, a quiet rising-lantern surprise for patient viewers, minimal fading typography, and H-to-hide filming mode."
+  ],
+  "controls": {
+    "sweep": "Press and sweep across the whale to part and swirl the paper lanterns",
+    "tap": "Tap or click the canal to launch a fresh stream of glowing lanterns",
+    "hide_ui": "Press H to hide or restore all UI for filming"
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, WebGL2, Playwright)",
+    "viewport": "1280x720; 390x844",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
