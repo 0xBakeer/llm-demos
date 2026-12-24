@@ -1,0 +1,71 @@
+{
+  "slug": "reversible-machine-mistral-5-nano",
+  "title": "The Reversible Machine",
+  "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+  "summary": "Standalone zero-dependency Canvas 2D toroidal reversible cellular automaton instrument implementing the exact 8\u00d78 alternating 2\u00d72 Margolus law with rigid rotation arcs duplicated across torus edges, live partition overlay, click-to-track reticle, paused drag editor, and chunked 100,000-tick reversibility self-test.",
+  "featured": false,
+  "created_at": "2026-12-24T22:54:54Z",
+  "category": "Simulation",
+  "tags": [
+    "Canvas 2D",
+    "Reversible Computing",
+    "Cellular Automata",
+    "Margolus Partition",
+    "Toroidal",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as reversible-machine-deepseek, with zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Nano (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-nano",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 2,
+    "steps": 37,
+    "wall_time_s": 785.8,
+    "tokens_output": 265205,
+    "tokens_input_uncached": 408506,
+    "tokens_cache_read": 7597568,
+    "tokens_prompt_total": 8006074,
+    "kv_cache_hit_pct": 94.9,
+    "note": "Initial build pass plus one resumed Mistral Vibe CLI pass fixing a gridSignature charCodeAt type error caught in headless Chrome, with zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 1,
+    "total_lines": 2147,
+    "total_bytes": 59815,
+    "files": [
+      "index.html"
+    ]
+  },
+  "highlights": [
+    "Pure O(1) reversible 8\u00d78 torus physics engine verified across 100,000 forward + 100,000 backward ticks and 20,000 randomized inverse checks with zero stored state history.",
+    "Rigid circular rotation arcs duplicated smoothly across torus boundary edges while keeping tile letters upright, supporting mid-animation direction reversal.",
+    "Interactive 2\u00d72 partition overlay with occupancy badges, click-to-track rotating ring, paused drag-to-move/swap editor, and chunked 1K/10K/100K reversibility self-test."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}

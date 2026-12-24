@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reversible Machine</title>
+<link rel="icon" href="data:,">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #04070a;
+    --panel: #0a1118;
+    --line: rgba(126, 190, 210, 0.13);
+    --line-strong: rgba(126, 190, 210, 0.26);
+    --text: #d7e6ec;
+    --text-dim: #8aa3b0;
+    --text-faint: #5c7482;
+    --cyan: #7fe3ef;
+    --cyan-dim: #4fb9c9;
+    --amber: #f0b45e;
+    --green: #7fe0a8;
+    --red: #ef7d6a;
+    --bone-1: #f7f0df;
+    --bone-2: #e9dcc0;
+    --bone-3: #d3c199;
+    --ink: #1b2632;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(1100px 700px at 50% -12%, rgba(38, 92, 112, 0.26), transparent 62%),
+      radial-gradient(900px 600px at 88% 112%, rgba(96, 62, 28, 0.12), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 38%, transparent 58%, rgba(0, 0, 0, 0.4) 100%);
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 30px 28px 44px;
+  }
+
+  /* ---------- header ---------- */
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 28px;
+  }
+
+  .emblem { width: 46px; height: 46px; flex: none; }
+
+  .title-block { flex: 1; min-width: 0; }
+
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(19px, 2.4vw, 28px);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e9f3f6;
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    margin-top: 7px;
+    font-size: 9px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .serial {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--text-faint);
+    text-align: right;
+    line-height: 1.9;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+
+  .serial b { color: var(--cyan-dim); font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .serial { display: none; }
+  }
+
+  /* ---------- layout ---------- */
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 352px;
+    gap: 30px;
+    align-items: start;
+  }
+
+  @media (max-width: 980px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .left-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---------- instrument ---------- */
+
+  .instrument {
+    width: 100%;
+    max-width: min(720px, 82vh);
+    margin: 0 auto;
+    background: linear-gradient(180deg, #0b131a, #070d12);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 0 0 1px rgba(0, 0, 0, 0.6);
+  }
+
+  .bezel {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #05090d;
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+      inset 0 0 46px rgba(0, 0, 0, 0.75);
+  }
+
+  canvas#grid {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    touch-action: none;
+    cursor: default;
+  }
+
+  .instrument-plate {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 6px 2px;
+    font-size: 8px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* ---------- chamber readout ---------- */
+
+  .readout {
+    width: 100%;
+    max-width: min(720px, 82vh);
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px 18px;
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1.2ch);
+    font-family: var(--mono);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    flex: none;
+  }
+
+  .readout-grid .cell { text-align: center; }
+  .readout-grid .cell.occ { color: var(--bone-2); }
+  .readout-grid .cell.empty { color: rgba(126, 160, 175, 0.3); }
+
+  .readout-meta {
+    flex: 0 1 240px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .meta-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .meta-line b { color: var(--text); font-weight: 500; }
+  .meta-line b.sig { color: var(--cyan-dim); }
+
+  /* ---------- panel ---------- */
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .panel-section {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-section:last-child { border-bottom: none; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 8px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .section-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ---------- buttons ---------- */
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: linear-gradient(180deg, #0e1922, #0a1219);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: rgba(127, 227, 239, 0.45);
+    color: #eaf7fa;
+    box-shadow: 0 0 18px rgba(127, 227, 239, 0.08);
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn.primary {
+    border-color: rgba(127, 227, 239, 0.5);
+    background: linear-gradient(180deg, rgba(127, 227, 239, 0.15), rgba(127, 227, 239, 0.05));
+    color: #dff8fc;
+    box-shadow: 0 0 24px rgba(127, 227, 239, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .btn.primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(127, 227, 239, 0.23), rgba(127, 227, 239, 0.09));
+  }
+
+  .row { display: flex; gap: 10px; }
+  .row + .row { margin-top: 9px; }
+  .row .btn { flex: 1; }
+
+  .seg-group {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .seg {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    cursor: pointer;
+    flex: 1;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .seg + .seg { border-left: 1px solid var(--line); }
+  .seg:hover:not(:disabled) { color: var(--text); }
+  .seg.active { background: rgba(127, 227, 239, 0.12); color: var(--cyan); }
+  .seg.active.bwd { background: rgba(240, 180, 94, 0.13); color: var(--amber); }
+  .seg:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ---------- speed ---------- */
+
+  .speed-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .speed-row label {
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 14px;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(127, 227, 239, 0.5), rgba(127, 227, 239, 0.1));
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5.5px;
+    border-radius: 50%;
+    background: #0b141b;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 10px rgba(127, 227, 239, 0.5);
+    cursor: pointer;
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(127, 227, 239, 0.5), rgba(127, 227, 239, 0.1));
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #0b141b;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 10px rgba(127, 227, 239, 0.5);
+    cursor: pointer;
+  }
+
+  input[type="range"]:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .speed-val {
+    font-size: 9px;
+    color: var(--text);
+    min-width: 58px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- tick display ---------- */
+
+  .tick-display {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 2px 0 12px;
+    flex-wrap: wrap;
+  }
+
+  .tick-label {
+    font-size: 8px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .tick-value {
+    font-size: 27px;
+    letter-spacing: 0.05em;
+    color: #eaf7fa;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 22px rgba(127, 227, 239, 0.22);
+    line-height: 1;
+  }
+
+  .tick-value.neg {
+    color: var(--amber);
+    text-shadow: 0 0 22px rgba(240, 180, 94, 0.22);
+  }
+
+  .status {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2a3a44;
+    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.8);
+    flex: none;
+  }
+
+  .led.on { background: var(--cyan); box-shadow: 0 0 10px var(--cyan), 0 0 3px var(--cyan); }
+  .led.paused { background: var(--amber); box-shadow: 0 0 8px rgba(240, 180, 94, 0.65); }
+  .led.test { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  /* ---------- toggles ---------- */
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 0;
+  }
+
+  .toggle-row .label {
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .toggle-row .hint {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  .switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    flex: none;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+    position: absolute;
+    z-index: 2;
+  }
+
+  .switch .track {
+    position: absolute;
+    inset: 0;
+    background: #0a1219;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .switch .track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #3d5563;
+    transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+
+  .switch input:checked + .track {
+    border-color: rgba(127, 227, 239, 0.5);
+    background: rgba(127, 227, 239, 0.08);
+  }
+
+  .switch input:checked + .track::after {
+    transform: translateX(16px);
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+
+  .switch input:disabled { cursor: not-allowed; }
+  .switch input:focus-visible + .track { outline: 1px solid var(--cyan); outline-offset: 2px; }
+
+  .hint-line {
+    margin-top: 8px;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    line-height: 1.7;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  /* ---------- tracking ---------- */
+
+  .track-info { display: flex; align-items: center; gap: 13px; }
+
+  .track-chip {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 21px;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--bone-1), var(--bone-3));
+    box-shadow: 0 0 18px rgba(240, 220, 180, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    flex: none;
+  }
+
+  .track-chip.none {
+    background: #0a1219;
+    border: 1px dashed var(--line-strong);
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: 10px;
+    box-shadow: none;
+  }
+
+  .track-meta {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    line-height: 1.8;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .track-meta b { color: var(--cyan); font-weight: 500; }
+
+  /* ---------- law ---------- */
+
+  .law { display: grid; gap: 6px; }
+
+  .law-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .law-badge {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    border: 1px solid var(--line-strong);
+    color: var(--text-faint);
+    flex: none;
+  }
+
+  .law-badge.k1, .law-badge.k3 { border-color: rgba(127, 227, 239, 0.5); color: var(--cyan); }
+  .law-badge.k2 { border-color: rgba(240, 180, 94, 0.5); color: var(--amber); }
+  .law-rot { color: var(--text); }
+
+  /* ---------- verification ---------- */
+
+  .test-row { display: flex; gap: 10px; align-items: stretch; }
+
+  .select-wrap {
+    position: relative;
+    flex: none;
+  }
+
+  .select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--text-dim);
+    border-bottom: 1.5px solid var(--text-dim);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: #0a1219;
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    padding: 9px 28px 9px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  select:disabled { opacity: 0.35; cursor: not-allowed; }
+  select option { background: #0a1219; color: var(--text); }
+
+  .progress {
+    height: 4px;
+    border-radius: 2px;
+    background: #0a1219;
+    border: 1px solid var(--line);
+    overflow: hidden;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .progress.visible { display: block; }
+
+  .progress .bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+    transition: width 0.1s linear;
+  }
+
+  .test-result {
+    margin-top: 11px;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+    color: var(--text-faint);
+    min-height: 15px;
+  }
+
+  .test-result.pass { color: var(--green); }
+  .test-result.fail { color: var(--red); }
+
+  /* ---------- footer ---------- */
+
+  footer {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    line-height: 1.9;
+  }
+
+  footer .keys { white-space: nowrap; }
+
+  @media (max-width: 980px) {
+    .instrument, .readout { max-width: min(100%, 82vh); }
+  }
+
+  @media (max-width: 640px) {
+    .app { padding: 22px 16px 32px; }
+    .app-header { gap: 14px; }
+    .instrument { max-width: 100%; }
+    .readout { max-width: 100%; }
+    .tick-value { font-size: 23px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <svg class="emblem" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="21" stroke="rgba(127,227,239,0.28)" stroke-width="1"/>
+      <circle cx="24" cy="24" r="16" stroke="rgba(127,227,239,0.1)" stroke-width="1"/>
+      <path d="M13 19 H35" stroke="#7fe3ef" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M35 19 l-4.5 -3.2 M35 19 l-4.5 3.2" stroke="#7fe3ef" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M35 29 H13" stroke="#f0b45e" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M13 29 l4.5 -3.2 M13 29 l4.5 3.2" stroke="#f0b45e" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div class="title-block">
+      <h1>The Reversible Machine</h1>
+      <div class="subtitle">Torus chamber &middot; 8 &times; 8 &middot; perfect time-reversal</div>
+    </div>
+    <div class="serial">Unit <b>RM&ndash;08</b><br>Rev <b>A</b> &middot; Torus</div>
+  </header>
+
+  <main>
+    <div class="left-col">
+      <div class="instrument">
+        <div class="bezel">
+          <canvas id="grid" aria-label="Eight by eight reversible machine chamber"></canvas>
+        </div>
+        <div class="instrument-plate">
+          <span>Chamber A &middot; torus</span>
+          <span id="partitionPlate">Partition: &mdash;</span>
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="readout-grid" id="readoutGrid" aria-label="Chamber state"></div>
+        <div class="readout-meta">
+          <div class="meta-line"><span>Chamber state</span><b id="readoutTick">T+000000</b></div>
+          <div class="meta-line"><span>Signature</span><b class="sig" id="readoutSig">0x00000000</b></div>
+          <div class="meta-line"><span>Occupancy</span><b id="readoutCount">15 / 64</b></div>
+          <div class="meta-line"><span>Mode</span><b id="readoutMode">PAUSE</b></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section class="panel-section">
+        <div class="section-head">Temporal drive</div>
+        <button id="playBtn" class="btn primary" style="width:100%">
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="playIcon" d="M2 1 L10 6 L2 11 Z" fill="currentColor"/></svg>
+          <span id="playLabel">Play</span>
+        </button>
+        <div class="row" style="margin-top:10px">
+          <div class="seg-group">
+            <button id="dirFwd" class="seg active">Forward</button>
+            <button id="dirBack" class="seg bwd">Backward</button>
+          </div>
+        </div>
+        <div class="row">
+          <button id="stepBackBtn" class="btn">&#9664; Step</button>
+          <button id="stepFwdBtn" class="btn">Step &#9654;</button>
+        </div>
+        <div class="speed-row">
+          <label for="speed">Speed</label>
+          <input id="speed" type="range" min="0" max="100" value="55">
+          <span class="speed-val" id="speedVal">2.1 t/s</span>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">Chamber</div>
+        <div class="tick-display">
+          <span class="tick-label">Tick</span>
+          <span class="tick-value" id="tickVal">+000000</span>
+          <span class="status"><span class="led paused" id="statusLed"></span><span id="statusText">Paused</span></span>
+        </div>
+        <div class="toggle-row">
+          <label class="switch"><input id="partitionToggle" type="checkbox"><span class="track"></span></label>
+          <span class="label">Show partitions</span>
+        </div>
+        <div class="toggle-row">
+          <label class="switch"><input id="editToggle" type="checkbox"><span class="track"></span></label>
+          <span class="label">Edit tiles <span class="hint">&middot; paused</span></span>
+        </div>
+        <div class="hint-line">Drag a tile to move or swap it. Editing pauses the chamber.</div>
+        <div style="margin-top:12px">
+          <button id="resetBtn" class="btn" style="width:100%">Reset chamber</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">Tracking</div>
+        <div class="track-info">
+          <div class="track-chip none" id="trackChip">&mdash;</div>
+          <div class="track-meta" id="trackMeta">Click a tile to follow it.<br>Position: <b>&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">Law of the chamber</div>
+        <div class="law">
+          <div class="law-row"><span class="law-badge">0</span><span>still</span></div>
+          <div class="law-row"><span class="law-badge k1">1</span><span class="law-rot">90&deg; clockwise</span></div>
+          <div class="law-row"><span class="law-badge k2">2</span><span class="law-rot">180&deg;</span></div>
+          <div class="law-row"><span class="law-badge k3">3</span><span class="law-rot">90&deg; counterclockwise</span></div>
+          <div class="law-row"><span class="law-badge">4</span><span>still</span></div>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="section-head">Verification</div>
+        <div class="test-row">
+          <div class="select-wrap">
+            <select id="testLength" aria-label="Test length">
+              <option value="1000">1,000 ticks</option>
+              <option value="10000">10,000 ticks</option>
+              <option value="100000" selected>100,000 ticks</option>
+            </select>
+          </div>
+          <button id="testBtn" class="btn" style="flex:1">Run test</button>
+        </div>
+        <div class="progress" id="testProgress"><div class="bar" id="testBar"></div></div>
+        <div class="test-result" id="testResult">Runs N forward, then N backward, and compares the recovered chamber.</div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Each tick re-partitions the torus into 2&times;2 blocks; occupancy sets the rotation. Backward time applies the exact inverse.</span>
+    <span class="keys">Space play/pause &middot; &larr; &rarr; step &middot; P partitions &middot; E edit</span>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   THE REVERSIBLE MACHINE
+   The entire simulation state is the 64-cell grid plus the tick
+   number. No snapshots, histories, or replays are stored.
+   Every tick is a bijection whose inverse is computed directly
+   from the current state, so backward time is exact.
+   ============================================================ */
+
+const SIZE = 8;
+const CELLS = SIZE * SIZE;
+
+const INITIAL_ROWS = [
+  'AB..C..D',
+  'E...F...',
+  '..GH....',
+  '..IJ....',
+  'K......L',
+  '........',
+  '....MN..',
+  '.......O',
+];
+
+// Local cell indices inside a 2x2 block: 0=TL, 1=TR, 2=BL, 3=BR.
+// pi[srcLocal] = destLocal for the rotation of a block with k tiles.
+const PERM_BY_COUNT = {
+  1: [1, 3, 0, 2], // 90 degrees clockwise
+  2: [3, 2, 1, 0], // 180 degrees
+  3: [2, 0, 3, 1], // 90 degrees counterclockwise
+};
+
+const SERIF = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
+const MONO = 'ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace';
+
+/* ---------- pure helpers ---------- */
+
+function parseGrid(rows) {
+  const g = new Array(CELLS).fill('.');
+  for (let r = 0; r < SIZE; r++) {
+    const row = rows[r] || '';
+    for (let c = 0; c < SIZE; c++) g[r * SIZE + c] = row[c] || '.';
+  }
+  return g;
+}
+
+function gridSignature(grid) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < CELLS; i++) {
+    h ^= grid[i].charCodeAt(0);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
+function parityStart(tick) {
+  const p = ((tick % 2) + 2) % 2;
+  return p === 1 ? 0 : 1; // odd tick -> aligned blocks; even tick -> shifted blocks
+}
+
+function blockCells(r0, c0) {
+  const cells = [];
+  for (let dr = 0; dr < 2; dr++) {
+    for (let dc = 0; dc < 2; dc++) {
+      const r = (r0 + dr) & 7;
+      const c = (c0 + dc) & 7;
+      cells.push({ dr, dc, r, c, idx: r * SIZE + c, local: dr * 2 + dc });
+    }
+  }
+  return cells;
+}
+
+function transformGrid(src, partitionTick, inverse) {
+  const dst = src.slice();
+  const start = parityStart(partitionTick);
+  for (let r0 = start; r0 < SIZE; r0 += 2) {
+    for (let c0 = start; c0 < SIZE; c0 += 2) {
+      const cells = blockCells(r0, c0);
+      let k = 0;
+      for (let i = 0; i < 4; i++) if (src[cells[i].idx] !== '.') k++;
+      if (k === 0 || k === 4) continue;
+      const pi = PERM_BY_COUNT[k];
+      const vals = [
+        src[cells[0].idx], src[cells[1].idx],
+        src[cells[2].idx], src[cells[3].idx],
+      ];
+      if (!inverse) {
+        for (let i = 0; i < 4; i++) dst[cells[pi[i]].idx] = vals[i];
+      } else {
+        for (let i = 0; i < 4; i++) dst[cells[i].idx] = vals[pi[i]];
+      }
+    }
+  }
+  return dst;
+}
+
+function gridsEqual(a, b) {
+  for (let i = 0; i < CELLS; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+/* ---------- allocation-free transform used by the long test ---------- */
+
+const _fastIdx = new Int32Array(4);
+const _fastVal = new Array(4);
+
+function transformGridFast(src, partitionTick, inverse, dst) {
+  for (let i = 0; i < CELLS; i++) dst[i] = src[i];
+  const start = parityStart(partitionTick);
+  for (let r0 = start; r0 < SIZE; r0 += 2) {
+    for (let c0 = start; c0 < SIZE; c0 += 2) {
+      const r1 = (r0 + 1) & 7;
+      const c1 = (c0 + 1) & 7;
+      const i00 = r0 * SIZE + c0;
+      const i01 = r0 * SIZE + c1;
+      const i10 = r1 * SIZE + c0;
+      const i11 = r1 * SIZE + c1;
+      _fastIdx[0] = i00;
+      _fastIdx[1] = i01;
+      _fastIdx[2] = i10;
+      _fastIdx[3] = i11;
+      const a = src[i00], b = src[i01], c = src[i10], d = src[i11];
+      _fastVal[0] = a; _fastVal[1] = b; _fastVal[2] = c; _fastVal[3] = d;
+      const k = (a !== '.') + (b !== '.') + (c !== '.') + (d !== '.');
+      if (k === 0 || k === 4) continue;
+      const pi = PERM_BY_COUNT[k];
+      if (!inverse) {
+        for (let i = 0; i < 4; i++) dst[_fastIdx[pi[i]]] = _fastVal[i];
+      } else {
+        for (let i = 0; i < 4; i++) dst[_fastIdx[i]] = _fastVal[pi[i]];
+      }
+    }
+  }
+  return dst;
+}
+
+/* ---------- detailed step used for animation ---------- */
+
+function forwardAngleFor(k) {
+  if (k === 1) return Math.PI / 2;
+  if (k === 2) return Math.PI;
+  if (k === 3) return -Math.PI / 2;
+  return 0;
+}
+
+function buildStep(grid, tick, dir) {
+  const fromTick = tick;
+  const toTick = tick + dir;
+  const partitionTick = dir === 1 ? toTick : fromTick; // the higher of the two ticks
+  const toGrid = transformGrid(grid, partitionTick, dir === -1);
+  const start = parityStart(partitionTick);
+  const blocks = [];
+
+  for (let r0 = start; r0 < SIZE; r0 += 2) {
+    for (let c0 = start; c0 < SIZE; c0 += 2) {
+      const cells = blockCells(r0, c0);
+      let k = 0;
+      for (let i = 0; i < 4; i++) if (grid[cells[i].idx] !== '.') k++;
+      const fwdAngle = forwardAngleFor(k);
+      const angle = dir === 1 ? fwdAngle : -fwdAngle;
+
+      const tiles = [];
+      for (let i = 0; i < 4; i++) {
+        const cell = cells[i];
+        if (grid[cell.idx] === '.') continue;
+        tiles.push({
+          letter: grid[cell.idx],
+          local: cell.local,
+          x: c0 + cell.dc + 0.5,
+          y: r0 + cell.dr + 0.5,
+        });
+      }
+
+      blocks.push({ r0, c0, k, angle, cx: c0 + 1, cy: r0 + 1, tiles });
+    }
+  }
+
+  return { fromGrid: grid, toGrid, fromTick, toTick, dir, partitionTick, blocks };
+}
+
+function rotatePoint(x, y, cx, cy, angle) {
+  const dx = x - cx;
+  const dy = y - cy;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+}
+
+function smoothstep(t) {
+  return t * t * (3 - 2 * t);
+}
+
+/* ============================================================
+   Simulation state and playback
+   ============================================================ */
+
+const sim = {
+  grid: parseGrid(INITIAL_ROWS),
+  tick: 0,
+  pending: null,      // { step, phase, phaseVel }
+  playing: false,
+  direction: 1,       // +1 forward, -1 backward
+  speed: 2.1,         // ticks per second
+  tracked: null,      // letter of the tracked tile
+  editMode: false,
+  partitionVisible: false,
+  testRunning: false,
+  testQueued: 0,      // test length requested while a tick is settling
+  queuedStep: 0,      // +1 / -1 single step requested while paused
+};
+
+let drag = null;      // { letter, fromIdx, gx, gy, pointerId }
+
+/* ============================================================
+   Canvas rendering
+   ============================================================ */
+
+const canvas = document.getElementById('grid');
+const ctx = canvas.getContext('2d');
+const view = { size: 0, pad: 0, gridSize: 0, cell: 0, dpr: 1 };
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 2) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  view.size = rect.width;
+  view.pad = rect.width * 0.075;
+  view.gridSize = rect.width - 2 * view.pad;
+  view.cell = view.gridSize / SIZE;
+  view.dpr = dpr;
+}
+
+function gx(x) { return view.pad + x * view.cell; }
+function gy(y) { return view.pad + y * view.cell; }
+
+function roundRectPath(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function torusOffsets(r0, c0, w, h) {
+  const out = [];
+  for (let dr = -8; dr <= 8; dr += 8) {
+    for (let dc = -8; dc <= 8; dc += 8) {
+      const x0 = c0 + dc;
+      const y0 = r0 + dr;
+      if (x0 + w > 0 && x0 < 8 && y0 + h > 0 && y0 < 8) out.push({ r: dr, c: dc });
+    }
+  }
+  return out;
+}
+
+function drawBackground() {
+  const S = view.size;
+  ctx.clearRect(0, 0, S, S);
+  const bg = ctx.createRadialGradient(S / 2, S * 0.42, S * 0.08, S / 2, S / 2, S * 0.78);
+  bg.addColorStop(0, '#0a141b');
+  bg.addColorStop(1, '#050a0e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, S, S);
+
+  const pad = view.pad;
+  const G = view.gridSize;
+  const gg = ctx.createRadialGradient(
+    pad + G / 2, pad + G / 2, G * 0.08,
+    pad + G / 2, pad + G / 2, G * 0.8
+  );
+  gg.addColorStop(0, 'rgba(15, 27, 35, 0.92)');
+  gg.addColorStop(1, 'rgba(6, 11, 15, 0.92)');
+  ctx.fillStyle = gg;
+  ctx.fillRect(pad, pad, G, G);
+}
+
+function drawLattice() {
+  const pad = view.pad;
+  const cell = view.cell;
+  const G = view.gridSize;
+
+  ctx.save();
+  ctx.strokeStyle = 'rgba(120, 180, 200, 0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < SIZE; i++) {
+    const p = pad + i * cell;
+    ctx.moveTo(p, pad);
+    ctx.lineTo(p, pad + G);
+    ctx.moveTo(pad, p);
+    ctx.lineTo(pad + G, p);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(130, 190, 210, 0.26)';
+  const grid = sim.grid;
+  const dotR = Math.max(1.1, cell * 0.042);
+  for (let r = 0; r < SIZE; r++) {
+    for (let c = 0; c < SIZE; c++) {
+      if (grid[r * SIZE + c] === '.') {
+        ctx.beginPath();
+        ctx.arc(gx(c + 0.5), gy(r + 0.5), dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawRulers() {
+  const pad = view.pad;
+  const cell = view.cell;
+  const G = view.gridSize;
+  const labelSize = Math.max(7, Math.round(cell * 0.16));
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(130, 170, 185, 0.55)';
+  ctx.font = labelSize + 'px ' + MONO;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < SIZE; i++) {
+    ctx.fillText(String(i), gx(i + 0.5), pad - cell * 0.32);
+    ctx.fillText(String(i), pad - cell * 0.32, gy(i + 0.5));
+  }
+
+  ctx.strokeStyle = 'rgba(130, 170, 185, 0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= SIZE; i++) {
+    const p = pad + i * cell;
+    ctx.moveTo(p, pad - cell * 0.12);
+    ctx.lineTo(p, pad);
+    ctx.moveTo(pad - cell * 0.12, p);
+    ctx.lineTo(pad, p);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(127, 227, 239, 0.16)';
+  ctx.strokeRect(pad - 0.5, pad - 0.5, G + 1, G + 1);
+
+  const b = cell * 0.55;
+  ctx.strokeStyle = 'rgba(127, 227, 239, 0.32)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pad - b, pad); ctx.lineTo(pad - b, pad - b); ctx.lineTo(pad, pad - b);
+  ctx.moveTo(pad + G + b, pad); ctx.lineTo(pad + G + b, pad - b); ctx.lineTo(pad + G, pad - b);
+  ctx.moveTo(pad - b, pad + G); ctx.lineTo(pad - b, pad + G + b); ctx.lineTo(pad, pad + G + b);
+  ctx.moveTo(pad + G + b, pad + G); ctx.lineTo(pad + G + b, pad + G + b); ctx.lineTo(pad + G, pad + G + b);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function blockColor(k) {
+  if (k === 1 || k === 3) {
+    return {
+      faint: 'rgba(127, 227, 239, 0.13)',
+      bright: 'rgba(127, 227, 239, 0.55)',
+      text: '#7fe3ef',
+    };
+  }
+  if (k === 2) {
+    return {
+      faint: 'rgba(240, 180, 94, 0.13)',
+      bright: 'rgba(240, 180, 94, 0.55)',
+      text: '#f0b45e',
+    };
+  }
+  return {
+    faint: 'rgba(130, 160, 175, 0.07)',
+    bright: 'rgba(130, 160, 175, 0.3)',
+    text: 'rgba(150, 175, 188, 0.72)',
+  };
+}
+
+function getDisplayBlocks() {
+  if (sim.pending) return sim.pending.step.blocks;
+  const dir = sim.direction;
+  const partitionTick = dir === 1 ? sim.tick + 1 : sim.tick;
+  const start = parityStart(partitionTick);
+  const blocks = [];
+  for (let r0 = start; r0 < SIZE; r0 += 2) {
+    for (let c0 = start; c0 < SIZE; c0 += 2) {
+      const cells = blockCells(r0, c0);
+      let k = 0;
+      for (let i = 0; i < 4; i++) if (sim.grid[cells[i].idx] !== '.') k++;
+      const fwdAngle = forwardAngleFor(k);
+      const angle = dir === 1 ? fwdAngle : -fwdAngle;
+      blocks.push({ r0, c0, k, angle, cx: c0 + 1, cy: r0 + 1, tiles: [] });
+    }
+  }
+  return blocks;
+}
+
+function drawPartitionBlocks(blocks) {
+  const cell = view.cell;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.pad, view.pad, view.gridSize, view.gridSize);
+  ctx.clip();
+
+  for (const block of blocks) {
+    const color = blockColor(block.k);
+    const offsets = torusOffsets(block.r0, block.c0, 2, 2);
+    for (const off of offsets) {
+      const x = gx(block.c0 + off.c);
+      const y = gy(block.r0 + off.r);
+      const w = 2 * cell;
+      const h = 2 * cell;
+
+      ctx.strokeStyle = color.faint;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+      const b = cell * 0.42;
+      ctx.strokeStyle = color.bright;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + b, y); ctx.lineTo(x, y); ctx.lineTo(x, y + b);
+      ctx.moveTo(x + w - b, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + b);
+      ctx.moveTo(x, y + h - b); ctx.lineTo(x, y + h); ctx.lineTo(x + b, y + h);
+      ctx.moveTo(x + w - b, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - b);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPartitionBadges(blocks) {
+  const cell = view.cell;
+  if (cell < 22) return;
+  ctx.save();
+  for (const block of blocks) {
+    const color = blockColor(block.k);
+    const bx = gx(block.c0 + 0.27);
+    const by = gy(block.r0 + 0.27);
+    const fs = Math.max(7, Math.round(cell * 0.29));
+    ctx.font = '700 ' + fs + 'px ' + MONO;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, fs * 0.4);
+    ctx.strokeStyle = 'rgba(4, 8, 11, 0.85)';
+    ctx.strokeText(String(block.k), bx, by);
+    ctx.fillStyle = color.text;
+    ctx.fillText(String(block.k), bx, by);
+  }
+  ctx.restore();
+}
+
+function drawMotionArcs(step, eased) {
+  if (!step) return;
+  const cell = view.cell;
+  const radius = Math.SQRT1_2 * cell;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.pad, view.pad, view.gridSize, view.gridSize);
+  ctx.clip();
+  ctx.lineCap = 'round';
+
+  for (const block of step.blocks) {
+    if (block.k === 0 || block.k === 4) continue;
+    const offsets = torusOffsets(block.r0, block.c0, 2, 2);
+    for (const tile of block.tiles) {
+      const theta0 = Math.atan2(tile.y - block.cy, tile.x - block.cx);
+      const theta1 = theta0 + block.angle * eased;
+      for (const off of offsets) {
+        const cx = gx(block.cx + off.c);
+        const cy = gy(block.cy + off.r);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, theta0, theta1, block.angle < 0);
+        ctx.strokeStyle = 'rgba(127, 227, 239, 0.3)';
+        ctx.lineWidth = Math.max(1.4, cell * 0.032);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+let renderedTiles = [];
+
+function drawTiles() {
+  const cell = view.cell;
+  const step = sim.pending ? sim.pending.step : null;
+  const phase = sim.pending ? smoothstep(sim.pending.phase) : 0;
+
+  renderedTiles = [];
+  if (step) {
+    for (const block of step.blocks) {
+      for (const tile of block.tiles) {
+        const p = rotatePoint(tile.x, tile.y, block.cx, block.cy, block.angle * phase);
+        renderedTiles.push({ letter: tile.letter, x: p.x, y: p.y });
+      }
+    }
+  } else {
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const letter = sim.grid[r * SIZE + c];
+        if (letter !== '.') renderedTiles.push({ letter, x: c + 0.5, y: r + 0.5 });
+      }
+    }
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.pad, view.pad, view.gridSize, view.gridSize);
+  ctx.clip();
+
+  for (const t of renderedTiles) {
+    const nx = ((t.x % 8) + 8) % 8;
+    const ny = ((t.y % 8) + 8) % 8;
+    for (let dr = -8; dr <= 8; dr += 8) {
+      for (let dc = -8; dc <= 8; dc += 8) {
+        const x = nx + dc;
+        const y = ny + dr;
+        if (x + 0.5 < 0 || x - 0.5 > 8 || y + 0.5 < 0 || y - 0.5 > 8) continue;
+        drawTile(gx(x), gy(y), t.letter, t.letter === sim.tracked, 1);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawTile(px, py, letter, tracked, scale) {
+  const cell = view.cell;
+  const s = cell * 0.84;
+  const r = s * 0.2;
+
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(scale, scale);
+
+  ctx.shadowColor = tracked ? 'rgba(127, 227, 239, 0.45)' : 'rgba(240, 220, 170, 0.15)';
+  ctx.shadowBlur = cell * (tracked ? 0.42 : 0.28);
+  ctx.shadowOffsetY = cell * 0.05;
+
+  roundRectPath(-s / 2, -s / 2, s, s, r);
+  const grad = ctx.createLinearGradient(0, -s / 2, 0, s / 2);
+  grad.addColorStop(0, '#f7f0df');
+  grad.addColorStop(0.55, '#e9dcc0');
+  grad.addColorStop(1, '#d3c199');
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  ctx.shadowColor = 'rgba(0, 0, 0, 0)';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  ctx.lineWidth = Math.max(1, cell * 0.018);
+  ctx.strokeStyle = 'rgba(110, 92, 62, 0.6)';
+  ctx.stroke();
+
+  roundRectPath(-s / 2 + s * 0.09, -s / 2 + s * 0.07, s * 0.82, s * 0.36, r * 0.6);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+  ctx.fill();
+
+  ctx.fillStyle = '#1b2632';
+  ctx.font = '700 ' + Math.round(s * 0.5) + 'px ' + SERIF;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(letter, 0, s * 0.03);
+
+  ctx.restore();
+}
+
+function drawTrackedRing() {
+  if (!sim.tracked) return;
+  const cell = view.cell;
+  let tracked = null;
+  for (const t of renderedTiles) {
+    if (t.letter === sim.tracked) { tracked = t; break; }
+  }
+  if (!tracked) return;
+
+  const nx = ((tracked.x % 8) + 8) % 8;
+  const ny = ((tracked.y % 8) + 8) % 8;
+  const ringR = cell * 0.52;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.pad, view.pad, view.gridSize, view.gridSize);
+  ctx.clip();
+  ctx.strokeStyle = 'rgba(127, 227, 239, 0.9)';
+  ctx.lineWidth = Math.max(1.5, cell * 0.024);
+  ctx.setLineDash([cell * 0.1, cell * 0.09]);
+  ctx.lineDashOffset = -(performance.now() / 45) % (cell * 0.19);
+  for (let dr = -8; dr <= 8; dr += 8) {
+    for (let dc = -8; dc <= 8; dc += 8) {
+      const x = nx + dc;
+      const y = ny + dr;
+      if (x + 0.5 < 0 || x - 0.5 > 8 || y + 0.5 < 0 || y - 0.5 > 8) continue;
+      ctx.beginPath();
+      ctx.arc(gx(x), gy(y), ringR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+function drawVignette() {
+  const pad = view.pad;
+  const G = view.gridSize;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, pad, G, G);
+  ctx.clip();
+  const vg = ctx.createRadialGradient(
+    pad + G / 2, pad + G / 2, G * 0.38,
+    pad + G / 2, pad + G / 2, G * 0.72
+  );
+  vg.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  vg.addColorStop(1, 'rgba(0, 0, 0, 0.32)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(pad, pad, G, G);
+  ctx.restore();
+}
+
+function drawDraggedTile() {
+  if (!drag) return;
+  drawTile(gx(drag.gx), gy(drag.gy), drag.letter, true, 1.08);
+}
+
+function draw() {
+  if (!view.size) return;
+  drawBackground();
+  drawLattice();
+  drawRulers();
+
+  const step = sim.pending ? sim.pending.step : null;
+  const eased = sim.pending ? smoothstep(sim.pending.phase) : 0;
+  const blocks = sim.partitionVisible ? getDisplayBlocks() : null;
+
+  if (blocks) drawPartitionBlocks(blocks);
+  if (step) drawMotionArcs(step, eased);
+  drawTiles();
+  drawVignette();
+  if (blocks) drawPartitionBadges(blocks);
+  drawTrackedRing();
+  drawDraggedTile();
+}
+
+/* ============================================================
+   Playback engine
+   ============================================================ */
+
+let lastTime = 0;
+
+function frame(now) {
+  if (!lastTime) lastTime = now;
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+  updateSimulation(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function updateSimulation(dt) {
+  if (sim.testRunning) return;
+  const pending = sim.pending;
+  if (pending) {
+    pending.phase += pending.phaseVel * sim.speed * dt;
+    if (pending.phase >= 1) {
+      pending.phase = 1;
+      commitPending();
+    } else if (pending.phase <= 0 && pending.phaseVel < 0) {
+      pending.phase = 0;
+      discardPending();
+    }
+  } else {
+    startNextStep();
+  }
+}
+
+function commitPending() {
+  const pending = sim.pending;
+  if (!pending) return;
+  sim.grid = pending.step.toGrid;
+  sim.tick = pending.step.toTick;
+  sim.pending = null;
+  updateChamberUI();
+  updateTransportUI();
+  afterPendingResolved();
+}
+
+function discardPending() {
+  sim.pending = null;
+  updateTransportUI();
+  afterPendingResolved();
+}
+
+function afterPendingResolved() {
+  if (sim.testQueued) {
+    const n = sim.testQueued;
+    sim.testQueued = 0;
+    startTest(n);
+    return;
+  }
+  startNextStep();
+}
+
+function startNextStep() {
+  if (sim.testRunning || sim.pending) return;
+  let dir = 0;
+  if (sim.playing) {
+    dir = sim.direction;
+  } else if (sim.queuedStep) {
+    dir = sim.queuedStep;
+    sim.queuedStep = 0;
+  }
+  if (!dir) return;
+  const step = buildStep(sim.grid, sim.tick, dir);
+  sim.pending = { step, phase: 0, phaseVel: 1 };
+  updateTransportUI();
+}
+
+/* ============================================================
+   UI elements
+   ============================================================ */
+
+const playBtn = document.getElementById('playBtn');
+const playLabelEl = document.getElementById('playLabel');
+const playIconEl = document.getElementById('playIcon');
+const dirFwdEl = document.getElementById('dirFwd');
+const dirBackEl = document.getElementById('dirBack');
+const stepBackBtn = document.getElementById('stepBackBtn');
+const stepFwdBtn = document.getElementById('stepFwdBtn');
+const speedEl = document.getElementById('speed');
+const speedValEl = document.getElementById('speedVal');
+const tickValEl = document.getElementById('tickVal');
+const statusLedEl = document.getElementById('statusLed');
+const statusTextEl = document.getElementById('statusText');
+const partitionToggleEl = document.getElementById('partitionToggle');
+const editToggleEl = document.getElementById('editToggle');
+const resetBtn = document.getElementById('resetBtn');
+const partitionPlateEl = document.getElementById('partitionPlate');
+const trackChipEl = document.getElementById('trackChip');
+const trackMetaEl = document.getElementById('trackMeta');
+const readoutGridEl = document.getElementById('readoutGrid');
+const readoutTickEl = document.getElementById('readoutTick');
+const readoutSigEl = document.getElementById('readoutSig');
+const readoutCountEl = document.getElementById('readoutCount');
+const readoutModeEl = document.getElementById('readoutMode');
+const testLengthEl = document.getElementById('testLength');
+const testBtn = document.getElementById('testBtn');
+const testProgressEl = document.getElementById('testProgress');
+const testBarEl = document.getElementById('testBar');
+const testResultEl = document.getElementById('testResult');
+
+const readoutCells = [];
+
+function tickString(tick) {
+  return (tick < 0 ? '-' : '+') + Math.abs(tick).toString().padStart(6, '0');
+}
+
+function updateTransportUI() {
+  tickValEl.textContent = tickString(sim.tick);
+  tickValEl.classList.toggle('neg', sim.tick < 0);
+
+  let status = 'Paused';
+  let ledClass = 'led paused';
+  if (sim.testRunning) {
+    status = 'Testing';
+    ledClass = 'led test';
+  } else if (sim.playing) {
+    status = 'Running';
+    ledClass = 'led on';
+  }
+  statusTextEl.textContent = status;
+  statusLedEl.className = ledClass;
+
+  playLabelEl.textContent = sim.playing ? 'Pause' : 'Play';
+  playIconEl.setAttribute(
+    'd',
+    sim.playing ? 'M3 1 H5 V11 H3 Z M7 1 H9 V11 H7 Z' : 'M2 1 L10 6 L2 11 Z'
+  );
+
+  dirFwdEl.classList.toggle('active', sim.direction === 1);
+  dirBackEl.classList.toggle('active', sim.direction === -1);
+
+  let partitionTick;
+  if (sim.pending) partitionTick = sim.pending.step.partitionTick;
+  else partitionTick = sim.direction === 1 ? sim.tick + 1 : sim.tick;
+  const odd = ((partitionTick % 2) + 2) % 2 === 1;
+  partitionPlateEl.textContent = odd ? 'Partition: aligned' : 'Partition: shifted';
+
+  speedValEl.textContent = sim.speed < 1
+    ? sim.speed.toFixed(2) + ' t/s'
+    : sim.speed.toFixed(1) + ' t/s';
+}
+
+function initReadout() {
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < CELLS; i++) {
+    const span = document.createElement('span');
+    span.className = 'cell empty';
+    span.textContent = '.';
+    readoutCells.push(span);
+    frag.appendChild(span);
+  }
+  readoutGridEl.appendChild(frag);
+}
+
+function updateChamberUI() {
+  for (let i = 0; i < CELLS; i++) {
+    const ch = sim.grid[i];
+    const span = readoutCells[i];
+    if (span.textContent !== ch) span.textContent = ch;
+    const cls = ch === '.' ? 'cell empty' : 'cell occ';
+    if (span.className !== cls) span.className = cls;
+  }
+  readoutTickEl.textContent = 'T' + tickString(sim.tick);
+  readoutSigEl.textContent = '0x' + gridSignature(sim.grid);
+  let count = 0;
+  for (let i = 0; i < CELLS; i++) if (sim.grid[i] !== '.') count++;
+  readoutCountEl.textContent = count + ' / ' + CELLS;
+  readoutModeEl.textContent = sim.testRunning ? 'TEST' : sim.playing ? 'RUN' : 'PAUSE';
+  updateTrackingUI();
+}
+
+function updateTrackingUI() {
+  if (!sim.tracked) {
+    trackChipEl.textContent = '\u2014';
+    trackChipEl.classList.add('none');
+    trackMetaEl.innerHTML = 'Click a tile to follow it.<br>Position: <b>\u2014</b>';
+    return;
+  }
+  trackChipEl.classList.remove('none');
+  trackChipEl.textContent = sim.tracked;
+
+  if (drag && drag.letter === sim.tracked) {
+    trackMetaEl.innerHTML = 'Tile ' + sim.tracked + ' tracked.<br>Position: <b>in hand</b>';
+    return;
+  }
+
+  const idx = sim.grid.indexOf(sim.tracked);
+  if (idx >= 0) {
+    const r = Math.floor(idx / SIZE);
+    const c = idx % SIZE;
+    trackMetaEl.innerHTML = 'Tile ' + sim.tracked + ' tracked.<br>Position: <b>(' + r + ', ' + c + ')</b>';
+  } else {
+    trackMetaEl.innerHTML = 'Tile ' + sim.tracked + ' not in chamber.<br>Position: <b>\u2014</b>';
+  }
+}
+
+function updateUI() {
+  updateTransportUI();
+  updateChamberUI();
+}
+
+/* ============================================================
+   Controls
+   ============================================================ */
+
+function sliderToSpeed(v) {
+  const t = Math.max(0, Math.min(100, v)) / 100;
+  return 0.25 * Math.pow(12 / 0.25, t);
+}
+
+function togglePlay() {
+  if (sim.testRunning) return;
+  exitEditMode();
+  sim.playing = !sim.playing;
+  if (sim.playing) sim.queuedStep = 0;
+  updateTransportUI();
+  updateChamberUI();
+}
+
+function setDirection(dir) {
+  if (sim.testRunning) return;
+  exitEditMode();
+  if (sim.direction === dir) return;
+  sim.direction = dir;
+  if (sim.pending && sim.playing) {
+    sim.pending.phaseVel = -sim.pending.phaseVel;
+  }
+  updateTransportUI();
+}
+
+function requestStep(dir) {
+  if (sim.testRunning) return;
+  exitEditMode();
+  sim.playing = false;
+  sim.direction = dir;
+  if (sim.pending) {
+    const p = sim.pending;
+    if (p.step.dir === dir) {
+      // A step in this direction is in flight. If it is being reversed,
+      // resume it so it completes in the requested direction.
+      if (p.phaseVel < 0) p.phaseVel = 1;
+      sim.queuedStep = 0;
+    } else {
+      // Opposite direction: unwind the in-flight step, then perform this one.
+      if (p.phaseVel > 0) p.phaseVel = -1;
+      sim.queuedStep = dir;
+    }
+  } else {
+    sim.queuedStep = dir;
+  }
+  updateTransportUI();
+  updateChamberUI();
+}
+
+function onPartitionToggle() {
+  if (sim.testRunning) {
+    partitionToggleEl.checked = sim.partitionVisible;
+    return;
+  }
+  sim.partitionVisible = partitionToggleEl.checked;
+  draw();
+}
+
+function onEditToggle() {
+  if (sim.testRunning) {
+    editToggleEl.checked = false;
+    return;
+  }
+  if (editToggleEl.checked) {
+    sim.editMode = true;
+    sim.playing = false;
+    sim.queuedStep = 0;
+  } else {
+    cancelDrag();
+    sim.editMode = false;
+  }
+  updateTransportUI();
+  updateChamberUI();
+  draw();
+}
+
+function cancelDrag() {
+  if (drag) {
+    sim.grid[drag.fromIdx] = drag.letter;
+    drag = null;
+    updateChamberUI();
+  }
+}
+
+function exitEditMode() {
+  cancelDrag();
+  if (sim.editMode) {
+    sim.editMode = false;
+    editToggleEl.checked = false;
+  }
+}
+
+function resetChamber() {
+  if (sim.testRunning) return;
+  sim.playing = false;
+  sim.pending = null;
+  sim.queuedStep = 0;
+  exitEditMode();
+  sim.grid = parseGrid(INITIAL_ROWS);
+  sim.tick = 0;
+  updateUI();
+  draw();
+}
+
+function setControlsDisabled(disabled) {
+  const els = [
+    playBtn, dirFwdEl, dirBackEl, stepBackBtn, stepFwdBtn, speedEl,
+    partitionToggleEl, editToggleEl, resetBtn, testBtn, testLengthEl,
+  ];
+  for (const el of els) el.disabled = disabled;
+}
+
+/* ============================================================
+   Reversibility test
+   ============================================================ */
+
+function formatNumber(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function updateTestProgress(phase, i, n) {
+  const total = 2 * n;
+  const done = phase === 'forward' ? i : n + i;
+  const pct = Math.min(100, (done / total) * 100);
+  testProgressEl.classList.add('visible');
+  testBarEl.style.width = pct.toFixed(1) + '%';
+  testResultEl.className = 'test-result';
+  testResultEl.textContent =
+    (phase === 'forward' ? 'Forward' : 'Backward') + ' ' +
+    formatNumber(i) + ' / ' + formatNumber(n) + ' ticks';
+}
+
+function showTestResult(pass, n, elapsed, sigBefore, sigAfter) {
+  testProgressEl.classList.remove('visible');
+  testBarEl.style.width = '0%';
+  if (pass) {
+    testResultEl.className = 'test-result pass';
+    testResultEl.textContent =
+      'PASS \u2014 exact recovery after ' + formatNumber(2 * n) + ' ticks (' +
+      elapsed.toFixed(0) + ' ms). SIG 0x' + sigBefore + ' \u2192 0x' + sigAfter;
+  } else {
+    testResultEl.className = 'test-result fail';
+    testResultEl.textContent =
+      'FAIL \u2014 chamber did not recover. SIG 0x' + sigBefore + ' \u2192 0x' + sigAfter;
+  }
+}
+
+function requestTest() {
+  if (sim.testRunning || sim.testQueued) return;
+  const n = parseInt(testLengthEl.value, 10) || 100000;
+  sim.playing = false;
+  exitEditMode();
+  sim.testQueued = n;
+  if (sim.pending) {
+    sim.pending.phaseVel = -1; // rewind the in-flight tick
+  } else {
+    startTest(n);
+  }
+  updateTransportUI();
+}
+
+function startTest(n) {
+  const savedGrid = sim.grid.slice();
+  const savedTick = sim.tick;
+  const sigBefore = gridSignature(savedGrid);
+
+  sim.testRunning = true;
+  sim.pending = null;
+  sim.playing = false;
+  sim.queuedStep = 0;
+  setControlsDisabled(true);
+  updateTransportUI();
+  updateChamberUI();
+
+  let a = savedGrid.slice();
+  let b = new Array(CELLS);
+  let t = savedTick;
+  let phase = 'forward';
+  let i = 0;
+  const t0 = performance.now();
+
+  function chunk() {
+    const start = performance.now();
+    while (i < n) {
+      for (let j = 0; j < 128 && i < n; j++, i++) {
+        if (phase === 'forward') {
+          transformGridFast(a, t + 1, false, b);
+          t = t + 1;
+        } else {
+          transformGridFast(a, t, true, b);
+          t = t - 1;
+        }
+        const tmp = a;
+        a = b;
+        b = tmp;
+      }
+      if (performance.now() - start > 8) break;
+    }
+    updateTestProgress(phase, i, n);
+
+    if (i < n) {
+      setTimeout(chunk, 0);
+    } else if (phase === 'forward') {
+      phase = 'backward';
+      i = 0;
+      updateTestProgress(phase, 0, n);
+      setTimeout(chunk, 0);
+    } else {
+      const elapsed = performance.now() - t0;
+      const pass = t === savedTick && gridsEqual(a, savedGrid);
+      sim.grid = savedGrid;
+      sim.tick = savedTick;
+      sim.testRunning = false;
+      sim.testQueued = 0;
+      setControlsDisabled(false);
+      showTestResult(pass, n, elapsed, sigBefore, gridSignature(sim.grid));
+      updateUI();
+    }
+  }
+
+  setTimeout(chunk, 0);
+}
+
+/* ============================================================
+   Pointer interaction
+   ============================================================ */
+
+function canvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { px: e.clientX - rect.left, py: e.clientY - rect.top };
+}
+
+function cellFromPoint(px, py) {
+  const gx = (px - view.pad) / view.cell;
+  const gy = (py - view.pad) / view.cell;
+  if (gx < 0 || gx >= SIZE || gy < 0 || gy >= SIZE) return null;
+  return { r: Math.floor(gy), c: Math.floor(gx) };
+}
+
+function hitTestTile(px, py) {
+  const gx = (px - view.pad) / view.cell;
+  const gy = (py - view.pad) / view.cell;
+  if (gx < -0.6 || gx > SIZE + 0.6 || gy < -0.6 || gy > SIZE + 0.6) return null;
+  let best = null;
+  let bestDist = Infinity;
+  for (const t of renderedTiles) {
+    let dx = gx - t.x;
+    dx -= Math.round(dx / SIZE) * SIZE;
+    let dy = gy - t.y;
+    dy -= Math.round(dy / SIZE) * SIZE;
+    const half = 0.46;
+    if (Math.abs(dx) <= half && Math.abs(dy) <= half) {
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = t.letter;
+      }
+    }
+  }
+  return best;
+}
+
+function onPointerDown(e) {
+  if (sim.testRunning) return;
+  const pt = canvasPoint(e);
+  if (sim.editMode && !sim.playing && !sim.pending) {
+    const cell = cellFromPoint(pt.px, pt.py);
+    if (cell) {
+      const idx = cell.r * SIZE + cell.c;
+      const letter = sim.grid[idx];
+      if (letter !== '.') {
+        drag = {
+          letter,
+          fromIdx: idx,
+          gx: cell.c + 0.5,
+          gy: cell.r + 0.5,
+          pointerId: e.pointerId,
+        };
+        sim.grid[idx] = '.';
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = 'grabbing';
+        updateChamberUI();
+        draw();
+        e.preventDefault();
+        return;
+      }
+    }
+  }
+}
+
+function onPointerMove(e) {
+  const pt = canvasPoint(e);
+  if (drag) {
+    drag.gx = (pt.px - view.pad) / view.cell;
+    drag.gy = (pt.py - view.pad) / view.cell;
+    draw();
+    return;
+  }
+  if (sim.editMode && !sim.playing && !sim.pending) {
+    const cell = cellFromPoint(pt.px, pt.py);
+    const hasTile = cell && sim.grid[cell.r * SIZE + cell.c] !== '.';
+    canvas.style.cursor = hasTile ? 'grab' : 'default';
+  } else {
+    const letter = hitTestTile(pt.px, pt.py);
+    canvas.style.cursor = letter ? 'pointer' : 'default';
+  }
+}
+
+function onPointerUp(e) {
+  if (!drag) return;
+  const pt = canvasPoint(e);
+  const cell = cellFromPoint(pt.px, pt.py);
+  if (cell) {
+    const targetIdx = cell.r * SIZE + cell.c;
+    if (targetIdx === drag.fromIdx) {
+      sim.grid[drag.fromIdx] = drag.letter;
+    } else {
+      const occupant = sim.grid[targetIdx];
+      sim.grid[targetIdx] = drag.letter;
+      sim.grid[drag.fromIdx] = occupant;
+    }
+  } else {
+    sim.grid[drag.fromIdx] = drag.letter;
+  }
+  drag = null;
+  canvas.style.cursor = 'default';
+  updateChamberUI();
+  draw();
+  e.preventDefault();
+}
+
+function onPointerCancel() {
+  if (!drag) return;
+  sim.grid[drag.fromIdx] = drag.letter;
+  drag = null;
+  canvas.style.cursor = 'default';
+  updateChamberUI();
+  draw();
+}
+
+function onCanvasClick(e) {
+  if (sim.testRunning || sim.editMode || drag) return;
+  const pt = canvasPoint(e);
+  const letter = hitTestTile(pt.px, pt.py);
+  if (letter) {
+    sim.tracked = sim.tracked === letter ? null : letter;
+  } else {
+    sim.tracked = null;
+  }
+  updateChamberUI();
+  draw();
+}
+
+/* ============================================================
+   Keyboard and lifecycle
+   ============================================================ */
+
+function onKeyDown(e) {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    togglePlay();
+  } else if (e.code === 'ArrowRight') {
+    e.preventDefault();
+    requestStep(1);
+  } else if (e.code === 'ArrowLeft') {
+    e.preventDefault();
+    requestStep(-1);
+  } else if (e.key === 'p' || e.key === 'P') {
+    partitionToggleEl.checked = !partitionToggleEl.checked;
+    onPartitionToggle();
+  } else if (e.key === 'e' || e.key === 'E') {
+    editToggleEl.checked = !editToggleEl.checked;
+    onEditToggle();
+  }
+}
+
+function bindUI() {
+  playBtn.addEventListener('click', togglePlay);
+  dirFwdEl.addEventListener('click', function () { setDirection(1); });
+  dirBackEl.addEventListener('click', function () { setDirection(-1); });
+  stepBackBtn.addEventListener('click', function () { requestStep(-1); });
+  stepFwdBtn.addEventListener('click', function () { requestStep(1); });
+  resetBtn.addEventListener('click', resetChamber);
+  testBtn.addEventListener('click', requestTest);
+
+  partitionToggleEl.addEventListener('change', onPartitionToggle);
+  editToggleEl.addEventListener('change', onEditToggle);
+
+  speedEl.addEventListener('input', function () {
+    sim.speed = sliderToSpeed(parseFloat(speedEl.value));
+    updateTransportUI();
+  });
+
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerCancel);
+  canvas.addEventListener('click', onCanvasClick);
+
+  document.addEventListener('keydown', onKeyDown);
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(function () {
+      resizeCanvas();
+      draw();
+    });
+    ro.observe(canvas.parentElement);
+  }
+  window.addEventListener('resize', function () {
+    resizeCanvas();
+    draw();
+  });
+}
+
+function init() {
+  initReadout();
+  sim.speed = sliderToSpeed(parseFloat(speedEl.value));
+  bindUI();
+  resizeCanvas();
+  updateUI();
+  draw();
+  requestAnimationFrame(frame);
+}
+
+init();
+</script>
+</body>
+</html>
