@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-38 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 593,511 lines of zero-dependency code.
+39 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 597,528 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -54,6 +54,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Event Horizon](demos/event-horizon-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 19m 02s | 74.0k out | - | 1,974 LOC | [app](demos/event-horizon-hy4-1-flash/app/index.html), [meta](demos/event-horizon-hy4-1-flash/meta.json), [prompt](demos/event-horizon-hy4-1-flash/prompt.txt) |
 | [HELIOS](demos/helios-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 34m 16s | 102.0k out | - | 1,113 LOC | [app](demos/helios-hy4-1-flash/app/index.html), [meta](demos/helios-hy4-1-flash/meta.json), [prompt](demos/helios-hy4-1-flash/prompt.txt) |
 | [Ferrofluid Sculptor](demos/ferrofluid-sculptor-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 25m 52s | 81.8k out | - | 2,226 LOC | [app](demos/ferrofluid-sculptor-hy4-1-flash/app/index.html), [meta](demos/ferrofluid-sculptor-hy4-1-flash/meta.json), [prompt](demos/ferrofluid-sculptor-hy4-1-flash/prompt.txt) |
+| [Domino Cathedral](demos/domino-cathedral-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 39m 59s | 152.6k out | - | 4,017 LOC | [app](demos/domino-cathedral-hy4-1-flash/app/index.html), [meta](demos/domino-cathedral-hy4-1-flash/meta.json), [prompt](demos/domino-cathedral-hy4-1-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 

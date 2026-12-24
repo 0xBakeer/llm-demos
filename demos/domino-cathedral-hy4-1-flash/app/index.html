@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DOMINO CATHEDRAL</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="glcanvas" aria-label="Domino Cathedral 3D interactive visualization"></canvas>
+
+<header id="wordmark" class="ui-layer">
+  <div class="wm-line"></div>
+  <div class="wm-text">
+    <span class="wm-title">DOMINO CATHEDRAL</span>
+    <span class="wm-sub">A KINETIC ARCHITECTURE</span>
+  </div>
+</header>
+
+<div id="hint" class="ui-layer">Drag to orbit &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Click a domino to nudge</div>
+
+<aside id="dock" class="ui-layer" aria-label="Scene controls">
+  <div class="dock-head" id="dockHead">
+    <div class="dock-brand">
+      <span class="brand-glyph"></span>
+      <span class="brand-name">CONTROL</span>
+    </div>
+    <button class="icon-btn" id="collapseBtn" title="Collapse panel" aria-label="Collapse panel">
+      <svg viewBox="0 0 16 16" width="13" height="13"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="dock-body" id="dockBody">
+    <div class="section">
+      <div class="actions">
+        <button class="act primary" id="btnTrigger"><span class="act-ico">▶</span>Trigger Cascade</button>
+        <button class="act" id="btnBullet"><span class="act-ico">◷</span>Bullet-Time</button>
+        <button class="act" id="btnReverse"><span class="act-ico">↺</span>Reverse Rebuild</button>
+        <button class="act" id="btnShock"><span class="act-ico">✳</span>Shockwave</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">INTERACTION</div>
+      <div class="pills three" id="toolPills">
+        <button class="pill active" data-tool="orbit">Orbit</button>
+        <button class="pill" data-tool="draw">Draw Path</button>
+        <button class="pill" data-tool="sphere">Launch Sphere</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">MONUMENT</div>
+      <div class="select-wrap">
+        <select id="presetSelect" aria-label="Monument preset">
+          <option value="cathedral">Grand Spiral Cathedral</option>
+          <option value="bridges">Twin Helical Bridges</option>
+          <option value="tower">Kinetic Cascade Tower</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">MATERIAL THEME</div>
+      <div class="select-wrap">
+        <select id="themeSelect" aria-label="Material theme">
+          <option value="sunlit">Sunlit Marble &amp; Gold</option>
+          <option value="obsidian">Obsidian &amp; Neon Amber</option>
+          <option value="porcelain">Porcelain &amp; Cobalt</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section sliders">
+      <div class="slider-row">
+        <span class="sl-label">Gravity</span>
+        <input type="range" id="gravitySlider" min="0.35" max="2.0" step="0.01" value="1.0" aria-label="Gravity">
+      </div>
+      <div class="slider-row">
+        <span class="sl-label">Spacing / Speed</span>
+        <input type="range" id="spacingSlider" min="0.48" max="0.76" step="0.01" value="0.60" aria-label="Domino spacing and chain speed">
+      </div>
+    </div>
+
+    <div class="dock-foot">
+      <button class="mini" id="btnCinematic" title="Cinematic camera">Cinematic Cam</button>
+      <button class="mini" id="btnAudio" title="Toggle porcelain clacks">Sound On</button>
+      <button class="mini" id="btnHide" title="Hide interface">Hide UI</button>
+    </div>
+  </div>
+</aside>
+
+<button id="restoreUI" class="ui-layer" aria-label="Show interface">Show UI</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

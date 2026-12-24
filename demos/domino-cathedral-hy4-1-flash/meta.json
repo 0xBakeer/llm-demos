@@ -1,0 +1,88 @@
+{
+  "slug": "domino-cathedral-hy4-1-flash",
+  "title": "Domino Cathedral",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "Multi-tier 3D WebGL2 architectural domino simulator with continuous rigid-body toppling, PCF shadows, 4\u00d7 MSAA, golden floor trails, volumetric sun shafts, bullet-time, magnetic reverse rebuild, path drawing, sphere launcher, Web Audio porcelain clacks, and three monuments.",
+  "featured": false,
+  "created_at": "2026-12-24T18:33:16Z",
+  "category": "Rigid-Body Physics",
+  "tags": [
+    "WebGL2",
+    "Physics",
+    "Rigid Body",
+    "Rigid-Body Physics",
+    "PCF Shadows",
+    "Web Audio",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as domino-cathedral, with zero manual code edits.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API",
+    "context_window": 983040,
+    "max_output_tokens": 65536
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 204,
+    "tool_calls": 203,
+    "wall_time_s": 2399.0,
+    "tokens_output": 152553,
+    "tokens_input_uncached": 601387,
+    "tokens_cache_read": 25455872,
+    "tokens_prompt_total": 26057259,
+    "kv_cache_hit_pct": 97.7,
+    "peak_context_tokens": 189969,
+    "note": "Single prompt run via omp CLI with internal headless Chrome verification across all monuments, themes, and tools, and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 13,
+    "total_lines": 4017,
+    "total_bytes": 147760,
+    "files": [
+      "index.html",
+      "js/audio.js",
+      "js/camera.js",
+      "js/geometry.js",
+      "js/gl.js",
+      "js/main.js",
+      "js/math.js",
+      "js/physics.js",
+      "js/render.js",
+      "js/scenes.js",
+      "js/shaders.js",
+      "js/themes.js",
+      "styles.css"
+    ]
+  },
+  "highlights": [
+    "Three switchable monuments (Grand Spiral Cathedral, Twin Helical Bridges, Kinetic Cascade Tower) and three material themes with procedural marble, obsidian, gold, porcelain, and crystal shading.",
+    "Continuous 3D rigid-body toppling physics with angular-momentum transfer, free tumbling off ledges, rolling steel spheres, spring-loaded catapult levers, pendulums, and shattering crystal pillars.",
+    "4\u00d7 MSAA WebGL2 renderer with PCF shadows, golden floor mosaic trails, expanding ripples, HDR bloom, volumetric sun shafts, and wave-tracking cinematic camera.",
+    "Interactive Draw Path, Launch Sphere, radial shockwave, bullet-time slow motion, magnetic reverse rebuild, and procedural Web Audio porcelain clacks."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
