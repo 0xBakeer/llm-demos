@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>EVENT HORIZON // RELATIVISTIC SANDBOX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2302030a'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffb46a' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23000'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="glcanvas"></canvas>
+
+<div id="ui">
+  <header class="brand" id="brand">
+    <div class="brand-mark"><span></span></div>
+    <div class="brand-text">
+      <h1>EVENT HORIZON</h1>
+      <p>// RELATIVISTIC SANDBOX</p>
+    </div>
+  </header>
+
+  <div class="hint" id="hint">DRAG TO ORBIT &nbsp;·&nbsp; SCROLL TO ZOOM</div>
+
+  <button id="restore-ui" class="restore-btn" title="Show controls" aria-label="Show controls">◇</button>
+
+  <aside class="dock" id="dock">
+    <div class="dock-head" id="dock-head">
+      <div class="dock-title"><span class="dot"></span> CONTROL DECK</div>
+      <button id="collapse-btn" class="icon-btn" title="Collapse" aria-label="Collapse controls">−</button>
+    </div>
+
+    <div class="dock-body" id="dock-body">
+      <section>
+        <div class="label">INTERACTION MODE</div>
+        <div class="segmented" id="mode-group">
+          <button data-mode="orbit" class="active">Orbit Camera</button>
+          <button data-mode="slingshot">Slingshot Star</button>
+        </div>
+        <div class="subnote" id="mode-note">Drag anywhere to orbit the singularity</div>
+      </section>
+
+      <section>
+        <div class="label">COSMIC EVENTS</div>
+        <div class="preset-grid" id="preset-group">
+          <button data-preset="tde"><span class="p-ico">✦</span>Tidal Disruption</button>
+          <button data-preset="binary"><span class="p-ico">◐</span>Binary Star Dance</button>
+          <button data-preset="storm"><span class="p-ico">✺</span>Accretion Storm</button>
+          <button data-preset="quiescent"><span class="p-ico">◎</span>Quiescent Gargantua</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">STAR CLASS <span class="label-hint">FOR SLINGSHOT</span></div>
+        <div class="segmented three" id="star-group">
+          <button data-star="giant">Red Giant</button>
+          <button data-star="blue" class="active">Blue Supergiant</button>
+          <button data-star="neutron">Neutron Star</button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">FIELD TOGGLES</div>
+        <div class="toggle-row">
+          <span>Spacetime Grid</span>
+          <button class="switch" data-toggle="grid" aria-label="Toggle spacetime grid"><i></i></button>
+        </div>
+        <div class="toggle-row">
+          <span>Polar Jets</span>
+          <button class="switch on" data-toggle="jets" aria-label="Toggle polar jets"><i></i></button>
+        </div>
+        <div class="toggle-row">
+          <span>Doppler Beaming</span>
+          <button class="switch on" data-toggle="doppler" aria-label="Toggle Doppler beaming"><i></i></button>
+        </div>
+        <div class="toggle-row">
+          <span>Time Dilation <em>0.2×</em></span>
+          <button class="switch" data-toggle="dilation" aria-label="Toggle time dilation"><i></i></button>
+        </div>
+      </section>
+
+      <section>
+        <div class="label">RELATIVISTIC PARAMETERS</div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Spin / Lensing</span><output id="out-spin">0.90</output></div>
+          <input id="sl-spin" type="range" min="0.25" max="1.60" step="0.01" value="0.90">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Disk Temperature</span><output id="out-temp">1.00</output></div>
+          <input id="sl-temp" type="range" min="0.55" max="1.65" step="0.01" value="1.00">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Orbital Speed</span><output id="out-speed">1.00</output></div>
+          <input id="sl-speed" type="range" min="0.20" max="2.00" step="0.01" value="1.00">
+        </div>
+      </section>
+
+      <section>
+        <div class="label">SPECTRAL PALETTE</div>
+        <div class="segmented three" id="palette-group">
+          <button data-palette="0" class="active">Gargantua</button>
+          <button data-palette="1">Quasar</button>
+          <button data-palette="2">Crimson</button>
+        </div>
+      </section>
+
+      <section class="last">
+        <button id="hide-ui" class="ghost-btn">Hide Interface</button>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

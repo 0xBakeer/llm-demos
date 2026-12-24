@@ -1,0 +1,84 @@
+{
+  "slug": "event-horizon-hy4-1-flash",
+  "title": "Event Horizon",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "Real-time WebGL2 raymarched spinning black hole with velocity-Verlet null-geodesic gravitational lensing, exact gl_FragDepth occlusion, Doppler-beamed turbulent accretion disk, polar jets, warped spacetime grid, HDR bloom, and a drag-to-slingshot 3D tidal disruption sandbox.",
+  "featured": false,
+  "created_at": "2026-12-24T17:53:09Z",
+  "category": "Astrophysics",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "GLSL",
+    "Astrophysics",
+    "Black Hole",
+    "Gravitational Lensing",
+    "Tidal Disruption",
+    "HDR Bloom",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as event-horizon-sandbox, with zero manual code edits.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API",
+    "context_window": 983040,
+    "max_output_tokens": 65536
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 59,
+    "tool_calls": 58,
+    "wall_time_s": 1141.8,
+    "tokens_output": 73950,
+    "tokens_input_uncached": 335618,
+    "tokens_cache_read": 3746304,
+    "tokens_prompt_total": 4081922,
+    "kv_cache_hit_pct": 91.8,
+    "peak_context_tokens": 96065,
+    "note": "Single prompt run via omp CLI with internal headless Chrome Metal WebGL2 verification and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 1974,
+    "total_bytes": 71100,
+    "files": [
+      "index.html",
+      "src/gl.js",
+      "src/main.js",
+      "src/math.js",
+      "src/sandbox.js",
+      "src/shaders.js",
+      "style.css"
+    ]
+  },
+  "highlights": [
+    "Velocity-Verlet null-geodesic GLSL ES 3.00 raymarcher rendering upper and lower lensed accretion disk images, Einstein-ring starfield deflection, razor-sharp photon ring, and pitch-black event horizon shadow.",
+    "Exact 3D depth matching via gl_FragDepth so orbiting stars, tidal debris streams, spacetime grid, and slingshot trajectory arcs occlude properly behind the horizon and disk.",
+    "3D relativistic N-body tidal disruption sandbox with Roche-limit mass shedding into plasma particles that spiral into the disk, trigger accretion flares, and surge helical polar jets.",
+    "Multi-pass RGBA16F HDR bloom and ACES tone mapping with four presets, three disk palettes, 0.2x time dilation, spacetime grid toggle, and collapsible smoked-glass control deck."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
