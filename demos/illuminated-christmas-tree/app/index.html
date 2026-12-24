@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title></title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#040714; }
+  canvas { display:block; width:100vw; height:100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+'use strict';
+
+// ============================================================================
+//  SMALL MATH LIBRARY
+// ============================================================================
+const TAU = Math.PI * 2;
+const clamp = (x, a, b) => x < a ? a : (x > b ? b : x);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const rng = mulberry32(20261224);
+const rand = (a = 0, b = 1) => a + (b - a) * rng();
+
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  scale: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  len: a => Math.hypot(a[0], a[1], a[2]),
+  norm: a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+};
+function basisFromZ(z, upHint = [0, 1, 0]) {
+  const Z = v3.norm(z);
+  let X = v3.cross(upHint, Z);
+  if (v3.len(X) < 0.001) X = v3.cross([1, 0, 0], Z);
+  X = v3.norm(X);
+  const Y = v3.norm(v3.cross(Z, X));
+  return [X, Y, Z];
+}
+function mat4Identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  }
+  return o;
+}
+function mat4Perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return new Float32Array([f / aspect,0,0,0, 0,f,0,0, 0,0,(far + near) * nf,-1, 0,0,2 * far * near * nf,0]);
+}
+function mat4LookAt(eye, center, up) {
+  const z = v3.norm(v3.sub(eye, center));
+  const x = v3.norm(v3.cross(up, z));
+  const y = v3.cross(z, x);
+  return new Float32Array([
+    x[0], y[0], z[0], 0,
+    x[1], y[1], z[1], 0,
+    x[2], y[2], z[2], 0,
+    -v3.dot(x, eye), -v3.dot(y, eye), -v3.dot(z, eye), 1
+  ]);
+}
+function mat4Invert(m) {
+  const o = new Float32Array(16);
+  const a00=m[0],a01=m[1],a02=m[2],a03=m[3], a10=m[4],a11=m[5],a12=m[6],a13=m[7],
+        a20=m[8],a21=m[9],a22=m[10],a23=m[11], a30=m[12],a31=m[13],a32=m[14],a33=m[15];
+  const b00=a00*a11-a01*a10, b01=a00*a12-a02*a10, b02=a00*a13-a03*a10,
+        b03=a01*a12-a02*a11, b04=a01*a13-a03*a11, b05=a02*a13-a03*a12,
+        b06=a20*a31-a21*a30, b07=a20*a32-a22*a30, b08=a20*a33-a23*a30,
+        b09=a21*a32-a22*a31, b10=a21*a33-a23*a31, b11=a22*a33-a23*a32;
+  let det = b00*b11 - b01*b10 + b02*b09 + b03*b08 - b04*b07 + b05*b06;
+  if (!det) return mat4Identity();
+  det = 1 / det;
+  o[0]=(a11*b11-a12*b10+a13*b09)*det; o[1]=(a02*b10-a01*b11-a03*b09)*det;
+  o[2]=(a31*b05-a32*b04+a33*b03)*det; o[3]=(a22*b04-a21*b05-a23*b03)*det;
+  o[4]=(a12*b08-a10*b11-a13*b07)*det; o[5]=(a00*b11-a02*b08+a03*b07)*det;
+  o[6]=(a32*b02-a30*b05-a33*b01)*det; o[7]=(a20*b05-a22*b02+a23*b01)*det;
+  o[8]=(a10*b10-a11*b08+a13*b06)*det; o[9]=(a01*b08-a00*b10-a03*b06)*det;
+  o[10]=(a30*b04-a31*b02+a33*b00)*det; o[11]=(a21*b02-a20*b04-a23*b00)*det;
+  o[12]=(a11*b07-a10*b09-a12*b06)*det; o[13]=(a00*b09-a01*b07+a02*b06)*det;
+  o[14]=(a31*b01-a30*b03-a32*b00)*det; o[15]=(a20*b03-a21*b01+a22*b00)*det;
+  return o;
+}
+function hash2(x, y) {
+  let h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+  return h - Math.floor(h);
+}
+function noise2(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy), b = hash2(ix + 1, iy), c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+  return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+}
+
+// ============================================================================
+//  WEBGL SETUP
+// ============================================================================
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', {
+  antialias: true, alpha: false, depth: true, stencil: false,
+  powerPreference: 'high-performance', preserveDrawingBuffer: false
+});
+if (!gl) return;
+
+const extFloat = gl.getExtension('EXT_color_buffer_float');
+gl.getExtension('OES_texture_float_linear');
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    console.error(gl.getShaderInfoLog(s), src.split('\n').slice(0, 8).join('\n'));
+    throw new Error('shader compile failed');
+  }
+  return s;
+}
+function program(vs, fs) {
+  const p = gl.createProgram();
+  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(p));
+    throw new Error('program link failed');
+  }
+  const uniforms = {};
+  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) {
+    const info = gl.getActiveUniform(p, i);
+    const name = info.name.replace(/\[0\]$/, '');
+    uniforms[name] = gl.getUniformLocation(p, info.name);
+  }
+  return { p, u: uniforms };
+}
+
+// ============================================================================
+//  VERTEX MESH BUILDER  (one interleaved format for all lit geometry)
+//  layout: pos3 nrm3 col3 extra4(snow,rough,spec,ao) uv2 matId1 = 16 floats
+// ============================================================================
+class Mesh {
+  constructor() {
+    this.a = [];
+    this.v = 0;
+  }
+  vert(p, n, c, e, uv, m) {
+    this.a.push(p[0], p[1], p[2], n[0], n[1], n[2], c[0], c[1], c[2], e[0], e[1], e[2], e[3], uv[0], uv[1], m);
+    this.v++;
+  }
+  tri(p0, p1, p2, n0, n1, n2, c, e, uv0, uv1, uv2, m) {
+    this.vert(p0, n0, c, e, uv0, m);
+    this.vert(p1, n1, c, e, uv1, m);
+    this.vert(p2, n2, c, e, uv2, m);
+  }
+  quad(p0, p1, p2, p3, n0, n1, n2, n3, c, e, uv, m) {
+    this.tri(p0, p1, p2, n0, n1, n2, c, e, uv[0], uv[1], uv[2], m);
+    this.tri(p0, p2, p3, n0, n2, n3, c, e, uv[0], uv[2], uv[3], m);
+  }
+  // Append a prototype (built with Mesh) transformed by basis axes + origin + scale
+  append(proto, origin, ax, ay, az, scale, colMul, snowAdd = 0, matOverride = null) {
+    const s = Array.isArray(scale) ? scale : [scale, scale, scale];
+    const A = proto.a;
+    for (let i = 0; i < A.length; i += 16) {
+      const lx = A[i] * s[0], ly = A[i + 1] * s[1], lz = A[i + 2] * s[2];
+      const p = [
+        origin[0] + ax[0] * lx + ay[0] * ly + az[0] * lz,
+        origin[1] + ax[1] * lx + ay[1] * ly + az[1] * lz,
+        origin[2] + ax[2] * lx + ay[2] * ly + az[2] * lz
+      ];
+      const nx = A[i + 3], ny = A[i + 4], nz = A[i + 5];
+      const n = v3.norm([
+        ax[0] * nx / s[0] + ay[0] * ny / s[1] + az[0] * nz / s[2],
+        ax[1] * nx / s[0] + ay[1] * ny / s[1] + az[1] * nz / s[2],
+        ax[2] * nx / s[0] + ay[2] * ny / s[1] + az[2] * nz / s[2]
+      ]);
+      const c = colMul ? [A[i+6] * colMul[0], A[i+7] * colMul[1], A[i+8] * colMul[2]] : [A[i+6], A[i+7], A[i+8]];
+      const e = [clamp(A[i+9] + snowAdd, 0, 1), A[i+10], A[i+11], A[i+12]];
+      this.vert(p, n, c, e, [A[i+13], A[i+14]], matOverride === null ? A[i+15] : matOverride);
+    }
+  }
+  upload() {
+    const data = new Float32Array(this.a);
+    const vao = gl.createVertexArray(), vbo = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const stride = 64;
+    const layout = [[0,3,0],[1,3,12],[2,3,24],[3,4,36],[4,2,52],[5,1,60]];
+    for (const [loc, size, off] of layout) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off);
+    }
+    gl.bindVertexArray(null);
+    return { vao, vbo, count: this.v };
+  }
+}
+
+// ---- prototype builders ----------------------------------------------------
+function makeSphere(stacks, slices, color, extra, matId, radiusFn) {
+  const m = new Mesh();
+  const rf = radiusFn || (() => 1);
+  for (let j = 0; j < stacks; j++) {
+    const v0 = j / stacks, v1 = (j + 1) / stacks;
+    const p0 = v0 * Math.PI, p1 = v1 * Math.PI;
+    for (let i = 0; i < slices; i++) {
+      const u0 = i / slices, u1 = (i + 1) / slices;
+      const t0 = u0 * TAU, t1 = u1 * TAU;
+      const sph = (p, t) => {
+        const r = rf(p, t);
+        return [r * Math.sin(p) * Math.cos(t), r * Math.cos(p), r * Math.sin(p) * Math.sin(t)];
+      };
+      const a = sph(p0, t0), b = sph(p1, t0), c = sph(p1, t1), d = sph(p0, t1);
+      const na = v3.norm(a), nb = v3.norm(b), nc = v3.norm(c), nd = v3.norm(d);
+      m.quad(a, d, c, b, na, nd, nc, nb, color, extra, [[u0,v0],[u1,v0],[u1,v1],[u0,v1]], matId);
+    }
+  }
+  return m;
+}
+function makeTube(points, radii, sides, color, extra, matId, uvScale = 1) {
+  const m = new Mesh();
+  const rings = [];
+  let prevX = null;
+  for (let k = 0; k < points.length; k++) {
+    const tang = v3.norm(v3.sub(points[Math.min(k+1, points.length-1)], points[Math.max(k-1, 0)]));
+    let X;
+    if (prevX) {
+      X = v3.norm(v3.sub(prevX, v3.scale(tang, v3.dot(prevX, tang))));
+    } else {
+      X = basisFromZ(tang)[0];
+    }
+    prevX = X;
+    const Y = v3.norm(v3.cross(tang, X));
+    const ring = [];
+    for (let j = 0; j <= sides; j++) {
+      const a = j / sides * TAU;
+      const n = v3.norm(v3.add(v3.scale(X, Math.cos(a)), v3.scale(Y, Math.sin(a))));
+      ring.push({ p: v3.add(points[k], v3.scale(n, radii[k])), n, u: j / sides, v: k / (points.length - 1) * uvScale });
+    }
+    rings.push(ring);
+  }
+  for (let k = 0; k < rings.length - 1; k++) {
+    for (let j = 0; j < sides; j++) {
+      const a = rings[k][j], b = rings[k+1][j], c = rings[k+1][j+1], d = rings[k][j+1];
+      m.quad(a.p, b.p, c.p, d.p, a.n, b.n, c.n, d.n, color, extra,
+        [[a.u,a.v],[b.u,b.v],[c.u,c.v],[d.u,d.v]], matId);
+    }
+  }
+  return m;
+}
+
+// ============================================================================
+//  PROCEDURAL WORLD GEOMETRY
+// ============================================================================
+const LF_MIN = [-6.0, -0.6, -6.0];
+const LF_SIZE = [12.0, 9.2, 12.0];
+const LF_DIM = [30, 34, 30];
+
+function groundH(x, z) {
+  const r = Math.hypot(x, z);
+  let h = 0.16 * (noise2(x * 0.26 + 4, z * 0.26 + 9) - 0.5) * 2
+        + 0.08 * (noise2(x * 0.72 + 13, z * 0.72 + 2) - 0.5) * 2
+        + 0.026 * (noise2(x * 1.9, z * 1.9) - 0.5) * 2;
+  h += 0.24 * Math.exp(-r * r * 0.10);
+  h += 0.14 * Math.exp(-Math.pow((r - 4.2) * 0.55, 2)) * (0.55 + 0.45 * Math.sin(Math.atan2(z, x) * 3 + 0.6));
+  return h - 0.10;
+}
+
+const scene = new Mesh();
+const sprigProto = new Mesh();
+const lights = [];       // {p:[x,y,z], c:[r,g,b], power, phase, speed, size, sparkle}
+const branchTips = [];   // spots for hanging ornaments
+const keyLightIndices = [];
+
+// ---- Sprig prototype: feathery 3D fir needle shoot -------------------------
+(function buildSprig() {
+  const N = 48;
+  const stemDark = [0.045, 0.095, 0.052];
+  // central slender woody-green stem
+  const stemPts = [], stemRad = [];
+  for (let i = 0; i <= 5; i++) {
+    const t = i / 5;
+    stemPts.push([0, 0.045 * Math.sin(t * Math.PI * 0.8), t]);
+    stemRad.push(0.012 * (1 - t * 0.75) + 0.002);
+  }
+  const stem = makeTube(stemPts, stemRad, 3, stemDark, [0, 0.88, 0.08, 0.85], 2);
+  sprigProto.append(stem, [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+  for (let i = 0; i < N; i++) {
+    const t = 0.035 + 0.94 * (i / (N - 1)) + (rng() - 0.5) * 0.012;
+    const az = i * 2.39996323 + (rng() - 0.5) * 0.35;
+    const spread = 0.78 + rng() * 0.42 + t * 0.16;
+    const len = (0.115 + 0.13 * (1 - t * 0.55)) * (0.75 + rng() * 0.55);
+    const base = [0, 0.045 * Math.sin(t * Math.PI * 0.8), t];
+    const dir = v3.norm([Math.cos(az) * Math.sin(spread), Math.sin(az) * Math.sin(spread) * 0.85 + 0.10, Math.cos(spread)]);
+    const side = v3.norm(v3.cross(dir, [0, 0, 1]));
+    const w = 0.010 + rng() * 0.007;
+    const p0 = v3.add(base, v3.scale(side, -w));
+    const p1 = v3.add(base, v3.scale(side, w));
+    const p2 = v3.add(base, v3.scale(dir, len));
+    const n = v3.norm(v3.add(v3.scale(dir, 0.30), [0, 0.85, 0.10]));
+    // deep forest pine at base, fresher evergreen toward needle tip
+    const c1 = [0.055 + rng() * 0.030, 0.255 + rng() * 0.065, 0.085 + rng() * 0.025];
+    const snowT = smoothstep(0.36, 0.94, dir[1]) * smoothstep(0.48, 1.0, t);
+    sprigProto.tri(p0, p1, p2, n, n, n, c1, [snowT * 0.34, 0.72, 0.10, 0.82],
+      [0, t], [0.1, t], [0.05, t + len], 2);
+  }
+})();
+
+const sprigInstances = []; // {origin, ax, ay, az, scale, snow, tint}
+
+// ---- Tree trunk ------------------------------------------------------------
+(function buildTrunk() {
+  const pts = [], rad = [];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    pts.push([0.045 * Math.sin(t * 7.3), -0.15 + t * 7.25, 0.035 * Math.cos(t * 6.1)]);
+    rad.push(lerp(0.29, 0.024, Math.pow(t, 0.75)));
+  }
+  scene.append(makeTube(pts, rad, 9, [0.105, 0.068, 0.045], [0.02, 0.94, 0.06, 0.70], 1, 7),
+    [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+  // a few exposed root flare ridges near the snow
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * TAU + 0.2;
+    const p = [[Math.cos(a)*0.18, 0.12, Math.sin(a)*0.18], [Math.cos(a)*0.42, 0.02, Math.sin(a)*0.42], [Math.cos(a)*0.68, -0.04, Math.sin(a)*0.68]];
+    scene.append(makeTube(p, [0.13, 0.085, 0.03], 5, [0.095,0.062,0.042], [0.05,0.95,0.05,0.72], 1, 1),
+      [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+  }
+})();
+
+// ---- Tree radius profile ---------------------------------------------------
+function treeR(y) {
+  const u = clamp((y - 0.70) / 6.35, 0, 1);
+  return 3.18 * Math.pow(1 - u, 0.88) * (1 + 0.085 * Math.sin(u * 46)) + 0.035;
+}
+
+// ---- Boughs, foliage, snow tufts -------------------------------------------
+const snowTuftProto = (function () {
+  const m = new Mesh();
+  const rings = [
+    { r: 0.0, y: 0.022 },
+    { r: 0.55, y: 0.018 },
+    { r: 0.88, y: 0.008 },
+    { r: 1.0, y: 0.0 }
+  ];
+  const seg = 9;
+  for (let j = 0; j < rings.length - 1; j++) {
+    for (let i = 0; i < seg; i++) {
+      const a0 = i / seg * TAU, a1 = (i + 1) / seg * TAU;
+      const wob0 = 0.82 + 0.28 * noise2(Math.cos(a0) * 3 + j, Math.sin(a0) * 3);
+      const wob1 = 0.82 + 0.28 * noise2(Math.cos(a1) * 3 + j, Math.sin(a1) * 3);
+      const p = (ring, a, w) => [Math.cos(a) * ring.r * w, ring.y * (0.85 + 0.3 * w), Math.sin(a) * ring.r * w];
+      const A = p(rings[j], a0, wob0), B = p(rings[j+1], a0, wob0), C = p(rings[j+1], a1, wob1), D = p(rings[j], a1, wob1);
+      const n0 = v3.norm([Math.cos(a0) * 0.35, 1, Math.sin(a0) * 0.35]);
+      const n1 = v3.norm([Math.cos(a1) * 0.35, 1, Math.sin(a1) * 0.35]);
+      m.quad(A, D, C, B, n0, n0, n1, n1, [0.78, 0.84, 0.92], [1, 0.78, 0.18, 0.95],
+        [[a0, rings[j].r], [a1, rings[j].r], [a1, rings[j+1].r], [a0, rings[j+1].r]], 3);
+    }
+  }
+  return m;
+})();
+
+function addSprig(origin, dir, length, snow, tint, upHint) {
+  const B = basisFromZ(dir, upHint || [0, 1, 0]);
+  sprigInstances.push({
+    origin, ax: B[0], ay: B[1], az: B[2],
+    scale: [length * (0.7 + rng() * 0.5), length * (0.7 + rng() * 0.5), length],
+    snow, tint
+  });
+}
+
+function addSnowTuft(p, dir, size, snow) {
+  const B = basisFromZ([0, 1, 0], dir);
+  // tilt slightly along branch direction
+  const up = v3.norm(v3.add([0, 1, 0], v3.scale(dir, 0.22)));
+  const ax = v3.norm(v3.cross([0, 1, 0], [dir[2], 0.2, -dir[0]]));
+  const az = v3.norm(v3.cross(ax, up));
+  scene.append(snowTuftProto, p, ax, up, az, [size * 1.4, size * 0.55, size],
+    [0.88 + snow * 0.08, 0.92 + snow * 0.06, 0.99], 0, 3);
+}
+
+(function buildTree() {
+  const TIERS = 29;
+  for (let t = 0; t < TIERS; t++) {
+    const u = t / (TIERS - 1);
+    const y0 = 1.02 + u * 5.96;
+    const R = treeR(y0);
+    const count = Math.max(4, Math.round(lerp(14, 4.5, Math.pow(u, 0.85))));
+    const baseAng = t * 2.39996323;
+    for (let b = 0; b < count; b++) {
+      const ang = baseAng + b / count * TAU + rand(-0.14, 0.14);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const L = R * rand(0.88, 1.14);
+      const droop = lerp(0.40, 0.10, u) * rand(0.75, 1.25);
+      const pts = [], rad = [];
+      const SEG = 7;
+      for (let k = 0; k <= SEG; k++) {
+        const s = k / SEG;
+        const rr = L * s;
+        const yy = y0 + 0.11 * Math.sin(s * Math.PI) - droop * s * s + 0.055 * Math.pow(s, 4);
+        pts.push([ca * rr, yy, sa * rr]);
+        rad.push(lerp(0.040, 0.006, s) * (1 - 0.45 * u) + 0.003);
+      }
+      scene.append(makeTube(pts, rad, 5, [0.085, 0.056, 0.038], [0.04, 0.93, 0.05, 0.62], 1, 2),
+        [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+      const tangentAt = s => v3.norm([
+        ca * L, 0.11 * Math.PI * Math.cos(s * Math.PI) - 2 * droop * s + 0.22 * Math.pow(s, 3), sa * L
+      ]);
+      const posAt = s => {
+        const rr = L * s;
+        return [ca * rr, y0 + 0.11 * Math.sin(s * Math.PI) - droop * s * s + 0.055 * Math.pow(s, 4), sa * rr];
+      };
+      const outerSnow = smoothstep(0.35, 0.92, u * 0.35 + 0.65) * 0.78 * (1 - 0.55 * u);
+      // central foliage along main bough
+      for (let k = 1; k <= 7; k++) {
+        const s = 0.12 + k / 7 * 0.84;
+        const p = posAt(s);
+        const tang = tangentAt(s);
+        const side = v3.norm([-sa, 0, ca]);
+        const snow = outerSnow * smoothstep(0.35, 1.0, s) * (0.18 + rng() * 0.60);
+        const tint = 0.82 + rng() * 0.34;
+        addSprig(p, v3.norm(v3.add(tang, [0, 0.14, 0])), lerp(0.56, 0.24, u) * rand(0.85, 1.25), snow, tint, [0,1,0]);
+        // lateral feathered shoots
+        for (const sign of [-1, 1]) {
+          const spread = sign * rand(0.42, 0.90);
+          const ld = v3.norm(v3.add(v3.add(v3.scale(tang, 0.68), v3.scale(side, spread)), [0, rand(-0.16, 0.18), 0]));
+          const lp = v3.add(p, v3.scale(side, sign * 0.035));
+          const ls = snow * rand(0.6, 1.05);
+          addSprig(lp, ld, lerp(0.49, 0.22, u) * (1 - 0.32 * s) * rand(0.78, 1.2), ls, tint * rand(0.9, 1.1), [0,1,0]);
+          if (s > 0.28 && rng() < 0.62) {
+            const ld2 = v3.norm(v3.add(v3.add(v3.scale(tang, 0.55), v3.scale(side, sign * 0.30)), [0, -0.28, 0]));
+            addSprig(v3.add(lp, v3.scale(ld, 0.16)), ld2, lerp(0.34, 0.16, u) * rand(0.75, 1.15), ls * 0.55, tint, [0,1,0]);
+          }
+        }
+        // inner feathery fill near the trunk for a rich, full silhouette
+        if (u < 0.55 && s < 0.55 && rng() < 0.55) {
+          const idir = v3.norm(v3.add(v3.scale(tang, 0.5), [0, rand(0.05, 0.35), 0]));
+          addSprig(v3.scale(p, 0.82), idir, lerp(0.42, 0.24, u) * rand(0.8, 1.2), snow * 0.12, tint * 0.82, [0,1,0]);
+        }
+        if (s > 0.42 && rng() < 0.24) {
+          addSnowTuft(v3.add(p, [0, 0.055, 0]), tang, (0.07 + rng() * 0.10) * (1 - 0.35 * u), snow);
+        }
+      }
+      // tip snow & hanging spot
+      const tip = posAt(0.98);
+      if (rng() < 0.36 + 0.12 * u) addSnowTuft(v3.add(tip, [0, 0.03, 0]), tangentAt(0.96), (0.07 + rng() * 0.08) * (1 - 0.4 * u), 0.9);
+      branchTips.push({ p: tip, u, ang, L, tang: tangentAt(0.9) });
+    }
+  }
+})();
+
+// ---- Fairy light garlands --------------------------------------------------
+const LIGHT_COLORS = [
+  [1.00, 0.74, 0.36], // candlelit gold
+  [1.00, 0.84, 0.56], // soft warm white
+  [1.00, 0.55, 0.18], // warm amber
+  [1.00, 0.16, 0.16], // ruby
+  [0.24, 0.48, 1.00], // sapphire
+  [0.32, 0.92, 0.52]  // emerald accent
+];
+function pickBulbColor() {
+  const r = rng();
+  if (r < 0.50) return LIGHT_COLORS[0];
+  if (r < 0.72) return LIGHT_COLORS[1];
+  if (r < 0.83) return LIGHT_COLORS[2];
+  if (r < 0.91) return LIGHT_COLORS[3];
+  if (r < 0.97) return LIGHT_COLORS[4];
+  return LIGHT_COLORS[5];
+}
+const wireMat = new Mesh();
+(function buildGarlands() {
+  const STRANDS = 34;
+  for (let s = 0; s < STRANDS; s++) {
+    const depth = (s % 5 === 0) ? rand(0.45, 0.70) : rand(1.14, 1.34);
+    const startY = 0.70 + rand(0, 0.75);
+    const endY = 6.65 + rand(-0.2, 0.35);
+    const turns = rand(2.1, 3.4) * (rng() < 0.5 ? 1 : -1);
+    const phase = rand(0, TAU);
+    const sagAmp = rand(0.10, 0.24);
+    const samples = Math.round(lerp(34, 52, rng()));
+    const pts = [];
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples;
+      const y = lerp(startY, endY, t);
+      const ang = phase + turns * TAU * t;
+      const R = treeR(y) * depth;
+      const sag = -sagAmp * (0.5 - 0.5 * Math.cos(t * TAU * (7 + (s % 3))));
+      pts.push([Math.cos(ang) * R, y + sag, Math.sin(ang) * R]);
+    }
+    // thin copper/gold wire
+    const wr = pts.map(() => 0.0055);
+    wireMat.append(makeTube(pts, wr, 3, [0.34, 0.22, 0.10], [0, 0.45, 0.60, 1], 5, 4),
+      [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+    for (let i = 2; i < pts.length - 1; i += 2) {
+      const p = pts[i];
+      const c = pickBulbColor();
+      const warm = c[0] > 0.7 && c[2] < 0.7;
+      lights.push({
+        p: [p[0], p[1] - 0.028, p[2]],
+        c,
+        power: (warm ? 0.064 : 0.054) * rand(0.75, 1.25),
+        phase: rand(0, TAU),
+        speed: rand(0.55, 2.35),
+        size: rand(0.075, 0.125) * (depth > 0.80 ? 1.08 : 0.80),
+        sparkle: rng() < 0.10 ? 1 : 0
+      });
+    }
+  }
+})();
+
+// ---- Golden beaded garlands & ribbon swags ---------------------------------
+const beadProto = makeSphere(4, 6, [0.95, 0.72, 0.28], [0, 0.22, 0.92, 1], 5);
+(function buildFestoonery() {
+  // spiralling golden beads
+  for (let s = 0; s < 7; s++) {
+    const phase = s * 2.399963 + 0.4;
+    const y0 = 1.15 + rand(-0.2, 0.5), y1 = 6.5;
+    const turns = rand(1.8, 2.6), N = 150;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      const y = lerp(y0, y1, t);
+      const ang = phase + turns * TAU * t;
+      const R = treeR(y) * (0.94 + 0.04 * Math.sin(t * 30));
+      const p = [Math.cos(ang) * R, y - 0.06 * (0.5 - 0.5 * Math.cos(t * TAU * 10)), Math.sin(ang) * R];
+      scene.append(beadProto, p, [1,0,0], [0,1,0], [0,0,1], rand(0.018, 0.028), null, 0);
+    }
+  }
+  // ribbon swags draped from bough to bough
+  for (let s = 0; s < 22; s++) {
+    const y = rand(1.2, 6.1);
+    const a0 = rand(0, TAU);
+    const span = rand(0.5, 1.15);
+    const R = treeR(y) * rand(0.88, 1.0);
+    const gold = rng() < 0.45;
+    const col = gold ? [0.62, 0.43, 0.14] : [0.42, 0.028, 0.048];
+    const seg = 18;
+    const pts = [], normals = [], uvs = [];
+    for (let i = 0; i <= seg; i++) {
+      const t = i / seg;
+      const a = a0 + (t - 0.5) * span;
+      const sag = 0.28 * Math.sin(t * Math.PI);
+      const rr = R * (0.94 + 0.08 * Math.sin(t * Math.PI));
+      const p = [Math.cos(a) * rr, y + 0.06 - sag, Math.sin(a) * rr];
+      const tangent = v3.norm([-Math.sin(a) * span, -0.28 * Math.PI * Math.cos(t * Math.PI), Math.cos(a) * span]);
+      const radial = [Math.cos(a), 0, Math.sin(a)];
+      const side = v3.norm(v3.cross(tangent, radial));
+      const twist = t * 2.2 + s;
+      const w = 0.032 + 0.011 * Math.sin(t * Math.PI);
+      const up = v3.norm(v3.add(v3.scale(radial, Math.cos(twist)), v3.scale([0,1,0], Math.sin(twist))));
+      pts.push([v3.add(p, v3.scale(up, -w)), v3.add(p, v3.scale(up, w))]);
+      const n = v3.norm(v3.cross(tangent, up));
+      normals.push(n, n);
+      uvs.push([t * 3, 0], [t * 3, 1]);
+    }
+    for (let i = 0; i < seg; i++) {
+      scene.quad(pts[i][0], pts[i+1][0], pts[i+1][1], pts[i][1],
+        normals[i], normals[i+1], normals[i+1], normals[i], col, [0, 0.32, 0.65, 0.92],
+        [uvs[i][0], uvs[i+1][0], uvs[i+1][1], uvs[i][1]], gold ? 5 : 8);
+    }
+  }
+})();
+
+// ---- Heirloom ornaments ----------------------------------------------------
+const BAUBLE_COLORS = [
+  [0.62, 0.035, 0.055], // deep crimson
+  [0.90, 0.64, 0.20],   // burnished gold
+  [0.72, 0.76, 0.80],   // antique silver
+  [0.045, 0.11, 0.42],  // midnight blue
+  [0.035, 0.30, 0.17],  // forest emerald
+  [0.42, 0.06, 0.12]    // garnet
+];
+const baubleProto = makeSphere(9, 13, [1,1,1], [0, 0.11, 0.95, 1], 4);
+const capProto = makeTube([[0,0,0],[0,0.028,0],[0,0.042,0]], [0.026,0.024,0.010], 7,
+  [0.85, 0.65, 0.26], [0, 0.24, 0.85, 1], 5);
+const hookProto = makeTube([[0,0,0],[0,0.06,0],[0,0.11,0]], [0.003,0.003,0.003], 3,
+  [0.78, 0.62, 0.30], [0, 0.3, 0.8, 1], 5);
+(function buildBaubles() {
+  // shuffle tips
+  for (let i = branchTips.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = branchTips[i]; branchTips[i] = branchTips[j]; branchTips[j] = tmp;
+  }
+  const N = Math.min(215, branchTips.length);
+  for (let i = 0; i < N; i++) {
+    const tip = branchTips[i];
+    const col = BAUBLE_COLORS[Math.floor(rng() * BAUBLE_COLORS.length)];
+    const r = rand(0.062, 0.125) * (1 - 0.22 * tip.u);
+    const radial = v3.norm([tip.p[0], 0, tip.p[2]]);
+    const hang = rand(0.085, 0.20) + r;
+    const center = v3.add(tip.p, [0, -hang, 0]);
+    scene.append(baubleProto, center, [1,0,0], [0,1,0], [0,0,1], r, col, 0);
+    scene.append(capProto, v3.add(center, [0, r * 0.94, 0]), [1,0,0], [0,1,0], [0,0,1], r / 0.09, null, 0);
+    scene.append(hookProto, v3.add(center, [0, r * 0.94, 0]), [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+    void radial;
+  }
+})();
+
+// ---- Frosted pinecones -----------------------------------------------------
+const coneProto = (function () {
+  const m = new Mesh();
+  const scaleProto = new Mesh();
+  // one diamond-ish scale pointing outward-down
+  scaleProto.tri([-0.35,0.4,0],[0.35,0.4,0],[0,-0.55,0.55],
+    [0,0.3,0.95],[0,0.3,0.95],[0,0.3,0.95], [0.30,0.17,0.09], [0.15,0.83,0.12,0.8],[0,0],[1,0],[0.5,1], 9);
+  const core = makeSphere(6, 8, [0.14, 0.085, 0.05], [0.1, 0.86, 0.06, 0.7], 9,
+    (p) => 0.45 * (1 - p / Math.PI) + 0.08);
+  m.append(core, [0,0,0], [1,0,0], [0,1,0], [0,0,1], 1, null, 0);
+  for (let row = 0; row < 9; row++) {
+    const t = row / 8;
+    const y = -0.55 + t * 1.05;
+    const rr = 0.40 * Math.sin((1 - t) * Math.PI * 0.72 + 0.18) + 0.05;
+    const n = 7 + (row > 5 ? 2 : 0);
+    for (let i = 0; i < n; i++) {
+      const a = (i + (row % 2) * 0.5) / n * TAU;
+      const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+      const up = v3.norm([Math.cos(a) * 0.85, 0.35 - t * 0.45, Math.sin(a) * 0.85]);
+      const ax = basisFromZ(up, [0,1,0])[0];
+      const ay = v3.norm(v3.cross(up, ax));
+      const frost = (1 - t) * 0.55 + 0.25;
+      m.append(scaleProto, [x, y, z], ax, ay, up, [0.22 * (1 - 0.35*t), 0.22, 0.26],
+        [1, 1, 1], frost);
+    }
+  }
+  return m;
+})();
+(function buildPinecones() {
+  for (let i = 0; i < 62; i++) {
+    const tip = branchTips[Math.floor(rng() * branchTips.length)];
+    const pos = v3.add(tip.p, [rand(-0.10, 0.10), rand(-0.08, 0.05), rand(-0.10, 0.10)]);
+    const B = basisFromZ(v3.norm([rand(-0.3,0.3), -1, rand(-0.3,0.3)]), [1,0,0]);
+    scene.append(coneProto, pos, B[0], B[2], B[1], rand(0.11, 0.19), null, rand(0.05, 0.35));
+  }
+})();
+
+// ---- Golden bells ----------------------------------------------------------
+const bellProto = (function () {
+  const pts = [], rad = [];
+  for (let i = 0; i <= 9; i++) {
+    const t = i / 9;
+    pts.push([0, -t * 0.22, 0]);
+    rad.push(0.03 + 0.10 * Math.pow(t, 1.7) + 0.012 * Math.sin(t * Math.PI * 2));
+  }
+  const m = makeTube(pts, rad, 10, [0.92, 0.68, 0.24], [0, 0.16, 0.95, 1], 5);
+  m.append(makeSphere(5, 7, [0.85,0.62,0.20], [0,0.2,0.9,1], 5), [0,-0.235,0], [1,0,0],[0,1,0],[0,0,1], 0.035, null, 0);
+  return m;
+})();
+(function buildBells() {
+  for (let i = 0; i < 34; i++) {
+    const tip = branchTips[Math.floor(rng() * branchTips.length)];
+    const pos = v3.add(tip.p, [0, -rand(0.05, 0.11), 0]);
+    scene.append(bellProto, pos, [1,0,0], [0,1,0], [0,0,1], rand(0.65, 1.15), null, 0);
+  }
+})();
+
+// ---- Striped candy canes ---------------------------------------------------
+const caneProto = (function () {
+  const pts = [];
+  for (let i = 0; i <= 11; i++) {
+    const t = i / 11;
+    pts.push([0, -t * 0.34, 0]);
+  }
+  for (let i = 1; i <= 10; i++) {
+    const a = Math.PI - i / 10 * Math.PI;
+    pts.push([0.072 + 0.072 * Math.cos(a), -0.34 - 0.072 * Math.sin(a), 0]);
+  }
+  const rad = pts.map(() => 0.024);
+  return makeTube(pts, rad, 7, [1,1,1], [0, 0.24, 0.55, 0.95], 6, 1);
+})();
+(function buildCanes() {
+  for (let i = 0; i < 20; i++) {
+    const tip = branchTips[Math.floor(rng() * branchTips.length)];
+    if (tip.u > 0.55) continue;
+    const B = basisFromZ([0, 0, 1], [0, 1, 0]);
+    const a = rand(0, TAU);
+    const ax = [Math.cos(a), 0, Math.sin(a)];
+    const az = v3.norm(v3.cross(ax, [0, 1, 0]));
+    scene.append(caneProto, v3.add(tip.p, [0, -0.03, 0]), ax, [0,1,0], az, rand(0.85, 1.25), null, 0);
+  }
+})();
+
+// ---- Glass icicles ---------------------------------------------------------
+const icicleProto = (function () {
+  const pts = [[0,0,0],[0,-0.10,0],[0,-0.24,0],[0,-0.42,0]];
+  const rad = [0.028, 0.022, 0.012, 0.001];
+  return makeTube(pts, rad, 6, [0.80, 0.90, 1.0], [0.3, 0.07, 1.0, 1], 10);
+})();
+(function buildIcicles() {
+  for (let i = 0; i < 78; i++) {
+    const tip = branchTips[Math.floor(rng() * branchTips.length)];
+    const B = basisFromZ(v3.norm([rand(-0.12,0.12), -1, rand(-0.12,0.12)]), [1,0,0]);
+    scene.append(icicleProto, v3.add(tip.p, [rand(-0.05,0.05), -0.02, rand(-0.05,0.05)]),
+      B[0], B[2], B[1], rand(0.55, 1.35), null, 0);
+  }
+})();
+
+// ---- Golden star topper ----------------------------------------------------
+const STAR_TOP = [0, 7.42, 0];
+(function buildStar() {
+  // vertical mounting spike (the sculpted star itself is drawn as a separate camera-facing mesh)
+  scene.append(makeTube([[0,7.02,0],[0,7.42,0]], [0.018,0.010], 6,
+    [0.88,0.65,0.24], [0,0.2,0.9,1], 5), [0,0,0],[1,0,0],[0,1,0],[0,0,1],1,null,0);
+})();
+
+// ---- Snow-covered winter clearing -----------------------------------------
+(function buildGround() {
+  const N = 128, S = 30;
+  const heights = [], norms = [];
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+    const x = (i / N - 0.5) * S, z = (j / N - 0.5) * S;
+    const h = groundH(x, z);
+    heights.push(h);
+    const e = 0.09;
+    const hx = (groundH(x + e, z) - groundH(x - e, z)) / (2 * e);
+    const hz = (groundH(x, z + e) - groundH(x, z - e)) / (2 * e);
+    norms.push(v3.norm([-hx, 1, -hz]));
+  }
+  const at = (i, j) => j * (N + 1) + i;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = [ (i/N-0.5)*S, heights[at(i,j)], (j/N-0.5)*S ];
+    const b = [ ((i+1)/N-0.5)*S, heights[at(i+1,j)], (j/N-0.5)*S ];
+    const c = [ ((i+1)/N-0.5)*S, heights[at(i+1,j+1)], ((j+1)/N-0.5)*S ];
+    const d = [ (i/N-0.5)*S, heights[at(i,j+1)], ((j+1)/N-0.5)*S ];
+    const na = norms[at(i,j)], nb = norms[at(i+1,j)], nc = norms[at(i+1,j+1)], nd = norms[at(i,j+1)];
+    scene.quad(a, d, c, b, na, nd, nc, nb, [0.84, 0.89, 0.97], [0.95, 0.68, 0.22, 1],
+      [[i/N*14,j/N*14],[i/N*14,(j+1)/N*14],[(i+1)/N*14,(j+1)/N*14],[(i+1)/N*14,j/N*14]], 3);
+  }
+})();
+
+// ---- Wrapped gifts ---------------------------------------------------------
+function makeGiftBox(w, h, d, paperCol, pattern, ribbonCol) {
+  const m = new Mesh();
+  const P = (x,y,z,n,uv) => [x,y,z];
+  const py = h * 0.5, px = w * 0.5, pz = d * 0.5;
+  const ePaper = [0.06, 0.66, 0.12, pattern];
+  const eRibbon = [0, 0.28, 0.70, 1];
+  const faces = [
+    { n:[0,0,1], q:[[-px,-py,pz],[px,-py,pz],[px,py,pz],[-px,py,pz]] },
+    { n:[0,0,-1],q:[[px,-py,-pz],[-px,-py,-pz],[-px,py,-pz],[px,py,-pz]] },
+    { n:[1,0,0], q:[[px,-py,pz],[px,-py,-pz],[px,py,-pz],[px,py,pz]] },
+    { n:[-1,0,0],q:[[-px,-py,-pz],[-px,-py,pz],[-px,py,pz],[-px,py,-pz]] },
+    { n:[0,1,0], q:[[-px,py,pz],[px,py,pz],[px,py,-pz],[-px,py,-pz]] },
+    { n:[0,-1,0],q:[[-px,-py,-pz],[px,-py,-pz],[px,-py,pz],[-px,-py,pz]] }
+  ];
+  for (const f of faces) {
+    m.quad(f.q[0],f.q[1],f.q[2],f.q[3], f.n,f.n,f.n,f.n, paperCol, ePaper,
+      [[0,0],[1,0],[1,1],[0,1]], 7);
+  }
+  // satin ribbons crossing on all faces
+  const rw = Math.min(w, d) * 0.145 + 0.014;
+  const eps = 0.006;
+  const addBand = (q, n, uvw) => m.quad(q[0],q[1],q[2],q[3], n,n,n,n, ribbonCol, eRibbon,
+    [[0,0],[uvw[0],0],[uvw[0],uvw[1]],[0,uvw[1]]], 8);
+  // ribbon around X (band in z)
+  for (const s of [1, -1]) {
+    const z = s * pz;
+    addBand([[-rw,-py-eps,z+s*eps],[rw,-py-eps,z+s*eps],[rw,py+eps,z+s*eps],[-rw,py+eps,z+s*eps]], [0,0,s], [1,1]);
+    const x = s * px;
+    addBand([[x+s*eps,-py-eps,-rw],[x+s*eps,-py-eps,rw],[x+s*eps,py+eps,rw],[x+s*eps,py+eps,-rw]], [s,0,0], [1,1]);
+  }
+  addBand([[-rw,py+eps,-pz-eps],[-rw,py+eps,pz+eps],[rw,py+eps,pz+eps],[rw,py+eps,-pz-eps]], [0,1,0], [1,1]);
+  addBand([[-px-eps,py+eps,-rw],[-px-eps,py+eps,rw],[px+eps,py+eps,rw],[px+eps,py+eps,-rw]], [0,1,0], [1,1]);
+  // sculpted bow: loops + tails
+  const bowY = py + eps + 0.015;
+  const bowCol = ribbonCol;
+  for (const s of [-1, 1]) {
+    // loop arc
+    const pts = [], rad = [];
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      const a = t * TAU * 0.62;
+      pts.push([s * (0.025 + 0.13 * Math.sin(a)), bowY + 0.055 * (1 - Math.cos(a)) * 0.5 + 0.02, 0.028 * Math.sin(a * 2)]);
+      rad.push(0.015 + 0.012 * Math.sin(t * Math.PI));
+    }
+    m.append(makeTube(pts, rad, 4, bowCol, [0,0.26,0.72,1], 8), [0,0,0],[1,0,0],[0,1,0],[0,0,1],1,null,0);
+    // tail
+    const tp = [[s*0.02,bowY,0],[s*0.09,bowY-0.04,0.02],[s*0.15,bowY-0.015,0.05]];
+    m.append(makeTube(tp, [0.016,0.015,0.011], 4, bowCol, [0,0.26,0.72,1], 8), [0,0,0],[1,0,0],[0,1,0],[0,0,1],1,null,0);
+  }
+  m.append(makeSphere(5,7,bowCol,[0,0.24,0.8,1],8), [0,bowY+0.025,0],[1,0,0],[0,1,0],[0,0,1], rw*0.42, null, 0);
+  return m;
+}
+const GIFT_PAPERS = [
+  [0.74, 0.055, 0.085], // deep red
+  [0.045, 0.30, 0.15],  // forest green
+  [0.92, 0.88, 0.78],   // ivory
+  [0.07, 0.14, 0.44],   // navy
+  [0.90, 0.68, 0.22]    // gold
+];
+const GIFT_RIBBONS = [
+  [0.92, 0.72, 0.28], [0.75, 0.06, 0.09], [0.90, 0.87, 0.80], [0.95, 0.78, 0.34]
+];
+(function buildGifts() {
+  const placed = [];
+  for (let i = 0; i < 24; i++) {
+    const a = i * 2.399963 + rand(-0.15, 0.15);
+    const r = rand(1.55, 3.55);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const w = rand(0.30, 0.64), h = rand(0.24, 0.56), d = rand(0.30, 0.62);
+    const y = groundH(x, z) + h * 0.5 - 0.012;
+    const paper = GIFT_PAPERS[i % GIFT_PAPERS.length];
+    const ribbon = GIFT_RIBBONS[(i * 3 + 1) % GIFT_RIBBONS.length];
+    const proto = makeGiftBox(w, h, d, paper, i % 4, ribbon);
+    const rot = a + rand(-0.5, 0.5);
+    scene.append(proto, [x,y,z], [Math.cos(rot),0,Math.sin(rot)], [0,1,0], [-Math.sin(rot),0,Math.cos(rot)], 1, null, 0);
+    placed.push({x,z,y: y+h*0.5,h,w,d});
+  }
+  // a few stacked presents
+  for (let k = 0; k < 4; k++) {
+    const b = placed[(k * 5 + 2) % placed.length];
+    const w = b.w * 0.62, h = b.h * 0.62, d = b.d * 0.62;
+    const proto = makeGiftBox(w, h, d, GIFT_PAPERS[(k+2)%5], (k+1)%4, GIFT_RIBBONS[(k+2)%4]);
+    const rot = rand(-0.7, 0.7);
+    scene.append(proto, [b.x + rand(-0.05,0.05), b.y + b.h*0.5 + h*0.5 - 0.01, b.z + rand(-0.05,0.05)],
+      [Math.cos(rot),0,Math.sin(rot)], [0,1,0], [-Math.sin(rot),0,Math.cos(rot)], 1, null, 0);
+  }
+})();
+
+// ---- Distant snowy pine silhouettes & far-off village lights ---------------
+const villageLights = [];
+(function buildDistantPines() {
+  for (let i = 0; i < 64; i++) {
+    const a = (i + rand(-0.35, 0.35)) / 64 * TAU;
+    const r = rand(15.5, 23.0);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const base = groundH(x, z) - 0.35;
+    const h = rand(2.2, 5.2);
+    const w = h * rand(0.19, 0.28);
+    const col = [0.008, 0.020, 0.040];
+    for (let tier = 0; tier < 4; tier++) {
+      const t0 = tier * 0.22, t1 = Math.min(1.0, t0 + 0.42);
+      const y0 = base + h * t0, y1 = base + h * t1;
+      const rw = w * (1 - t0 * 0.68) * rand(0.9, 1.1);
+      const cone = makeTube([[0,y1,0],[0,y0 + 0.05,0]], [0.010, rw], 7, col, [0.18,0.92,0.04,0.65], 13);
+      scene.append(cone, [x,0,z], [1,0,0],[0,1,0],[0,0,1], 1, null, 0.22);
+    }
+  }
+  // tiny far-off warm village lights near the horizon in two clusters
+  for (const cluster of [0.55, 3.75]) {
+    for (let i = 0; i < 16; i++) {
+      const a = cluster + rand(-0.20, 0.20);
+      const r = rand(16.0, 21.0);
+      villageLights.push([Math.cos(a) * r, groundH(Math.cos(a)*r, Math.sin(a)*r) + rand(0.15, 0.55), Math.sin(a) * r]);
+    }
+  }
+})();
+
+const staticMesh = scene.upload();
+const starMesh = (() => {
+  const m = new Mesh();
+  const R = 0.58, r = 0.24, half = 0.060;
+  const pts2 = [];
+  for (let i = 0; i < 10; i++) {
+    const a = Math.PI / 2 + i * Math.PI / 5;
+    const rad = (i % 2 === 0) ? R : r;
+    pts2.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+  }
+  for (const s of [1, -1]) {
+    const n = [0, 0, s];
+    for (let i = 0; i < 10; i++) {
+      const A = pts2[i], B = pts2[(i + 1) % 10];
+      const pc = [0, 0, s * (half + 0.095)];
+      const p1 = [A[0], A[1], s * half], p2 = [B[0], B[1], s * half];
+      const col = (i % 2 === 0) ? [0.96, 0.72, 0.24] : [0.66, 0.39, 0.09];
+      m.tri(pc, p1, p2, n, n, n, col, [0, 0.15, 0.95, 1],
+        [0.5, 0.5], [A[0]+0.5, A[1]+0.5], [B[0]+0.5, B[1]+0.5], 12);
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    const A = pts2[i], B = pts2[(i + 1) % 10];
+    const n = v3.norm([(A[0] + B[0]) * 0.5, (A[1] + B[1]) * 0.5, 0.25]);
+    m.quad([A[0],A[1],half], [A[0],A[1],-half], [B[0],B[1],-half], [B[0],B[1],half],
+      n, n, n, n, [1.0, 0.74, 0.26], [0, 0.14, 0.95, 1], [[0,0],[0,1],[1,1],[1,0]], 12);
+  }
+  return m.upload();
+})();
+const sprigMesh = sprigProto.upload();
+
+// ============================================================================
+//  BAKED 3D IRRADIANCE LIGHT FIELD FROM ALL FAIRY LIGHTS
+// ============================================================================
+function toHalf(f) {
+  const buf = new ArrayBuffer(4);
+  const f32 = new Float32Array(buf), u32 = new Uint32Array(buf);
+  f32[0] = f;
+  const x = u32[0];
+  const sign = (x >>> 16) & 0x8000;
+  let exp = ((x >>> 23) & 0xff) - 127 + 15;
+  let mant = x & 0x7fffff;
+  if (exp <= 0) return sign;
+  if (exp >= 31) return sign | 0x7c00;
+  return sign | (exp << 10) | (mant >>> 13);
+}
+const lightFieldData = (function bakeLightField() {
+  const [NX, NY, NZ] = LF_DIM;
+  const data = new Uint16Array(NX * NY * NZ * 4);
+  const acc = new Float32Array(NX * NY * NZ * 3);
+  const dx = LF_SIZE[0] / (NX - 1), dy = LF_SIZE[1] / (NY - 1), dz = LF_SIZE[2] / (NZ - 1);
+  const R2 = 4.2, invR2 = 1 / R2;
+  const allLights = lights.concat([{ p: STAR_TOP, c: [1.0, 0.76, 0.34], power: 0.95 }]);
+  // soft warm spill from the lowest lit boughs into the gift clearing
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * TAU;
+    allLights.push({ p: [Math.cos(a) * 2.45, 0.80 + 0.22 * Math.sin(i * 2.3), Math.sin(a) * 2.45],
+                     c: [1.0, 0.70, 0.32], power: 0.10 });
+  }
+  for (const l of allLights) {
+    const gx = (l.p[0] - LF_MIN[0]) / dx, gy = (l.p[1] - LF_MIN[1]) / dy, gz = (l.p[2] - LF_MIN[2]) / dz;
+    const rx = Math.ceil(Math.sqrt(R2) / dx), ry = Math.ceil(Math.sqrt(R2) / dy), rz = Math.ceil(Math.sqrt(R2) / dz);
+    const x0 = Math.max(0, Math.floor(gx - rx)), x1 = Math.min(NX - 1, Math.ceil(gx + rx));
+    const y0 = Math.max(0, Math.floor(gy - ry)), y1 = Math.min(NY - 1, Math.ceil(gy + ry));
+    const z0 = Math.max(0, Math.floor(gz - rz)), z1 = Math.min(NZ - 1, Math.ceil(gz + rz));
+    const p = l.power;
+    for (let z = z0; z <= z1; z++) {
+      const dz2 = (z * dz + LF_MIN[2] - l.p[2]);
+      const dzz = dz2 * dz2;
+      for (let y = y0; y <= y1; y++) {
+        const dyy = (y * dy + LF_MIN[1] - l.p[1]);
+        const dyy2 = dyy * dyy + dzz;
+        if (dyy2 >= R2) continue;
+        for (let x = x0; x <= x1; x++) {
+          const dxx = (x * dx + LF_MIN[0] - l.p[0]);
+          const r2 = dxx * dxx + dyy2;
+          if (r2 >= R2) continue;
+          const fall = 1 - r2 * invR2;
+          const w = p * fall * fall / (r2 + 0.11);
+          const idx = ((z * NY + y) * NX + x) * 3;
+          acc[idx]     += l.c[0] * w;
+          acc[idx + 1] += l.c[1] * w;
+          acc[idx + 2] += l.c[2] * w;
+        }
+      }
+    }
+  }
+  for (let i = 0, j = 0; i < acc.length; i += 3, j += 4) {
+    data[j] = toHalf(acc[i]);
+    data[j+1] = toHalf(acc[i+1]);
+    data[j+2] = toHalf(acc[i+2]);
+    data[j+3] = toHalf(1.0);
+  }
+  return data;
+})();
+const lightFieldTex = gl.createTexture();
+gl.bindTexture(gl.TEXTURE_3D, lightFieldTex);
+gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA16F, LF_DIM[0], LF_DIM[1], LF_DIM[2], 0, gl.RGBA, gl.HALF_FLOAT, lightFieldData);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
+
+// ============================================================================
+//  INSTANCE BUFFERS: SPRIGS, LIGHT HALOS, SNOWFLAKES, VILLAGE GLOWS
+// ============================================================================
+const sprigData = new Float32Array(sprigInstances.length * 16);
+for (let i = 0; i < sprigInstances.length; i++) {
+  const s = sprigInstances[i];
+  const o = i * 16;
+  sprigData.set([s.origin[0], s.origin[1], s.origin[2], s.scale[0]], o);
+  sprigData.set([s.ax[0], s.ax[1], s.ax[2], s.snow], o + 4);
+  sprigData.set([s.ay[0], s.ay[1], s.ay[2], s.tint], o + 8);
+  sprigData.set([s.az[0], s.az[1], s.az[2], 0], o + 12);
+}
+const sprigInstVBO = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, sprigInstVBO);
+gl.bufferData(gl.ARRAY_BUFFER, sprigData, gl.STATIC_DRAW);
+gl.bindVertexArray(sprigMesh.vao);
+for (let k = 0; k < 4; k++) {
+  const loc = 6 + k;
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 64, k * 16);
+  gl.vertexAttribDivisor(loc, 1);
+}
+gl.bindVertexArray(null);
+
+const quadVAO = gl.createVertexArray();
+const quadVBO = gl.createBuffer();
+gl.bindVertexArray(quadVAO);
+gl.bindBuffer(gl.ARRAY_BUFFER, quadVBO);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);
+gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
+gl.bindVertexArray(null);
+
+function makeInstanceVBO(data) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  return b;
+}
+// bulb halos: pos3,size | col3,power | phase,speed,sparkle,unused
+const haloCount = lights.length + villageLights.length;
+const haloData = new Float32Array(haloCount * 12);
+for (let i = 0; i < lights.length; i++) {
+  const l = lights[i], o = i * 12;
+  haloData.set([l.p[0], l.p[1], l.p[2], l.size], o);
+  haloData.set([l.c[0], l.c[1], l.c[2], l.power / 0.064], o + 4);
+  haloData.set([l.phase, l.speed, l.sparkle, 1], o + 8);
+}
+for (let i = 0; i < villageLights.length; i++) {
+  const p = villageLights[i], o = (lights.length + i) * 12;
+  haloData.set([p[0], p[1], p[2], 0.16], o);
+  haloData.set([1.0, 0.68, 0.32, 0.55], o + 4);
+  haloData.set([i * 1.7, 0.7, 0, 0], o + 8);
+}
+const haloVBO = makeInstanceVBO(haloData);
+
+// soft snowflakes: x,z,seed,yTop | size,fallSpeed,phase,sway
+const FLAKES = 1850;
+const flakeData = new Float32Array(FLAKES * 8);
+for (let i = 0; i < FLAKES; i++) {
+  const a = rand(0, TAU), r = Math.sqrt(rng()) * 11.5;
+  const o = i * 8;
+  flakeData.set([Math.cos(a)*r, Math.sin(a)*r, rng(), rand(1.0, 11.8), rand(0.011, 0.030), rand(0.24, 0.62), rand(0, TAU), rand(0.12, 0.55)], o);
+}
+const flakeVBO = makeInstanceVBO(flakeData);
+
+// ============================================================================
+//  SHADERS
+// ============================================================================
+const COMMON_LIGHT_GLSL = `
+uniform sampler3D uLightField;
+uniform vec3 uLFMin, uLFSize;
+uniform vec3 uCamPos;
+uniform float uTime;
+uniform vec3 uKeyPos[6];
+uniform vec4 uKeyCol[6];
+
+vec3 lightFieldAt(vec3 P) {
+  vec3 uvw = (P - uLFMin) / uLFSize;
+  if (any(lessThan(uvw, vec3(0.0))) || any(greaterThan(uvw, vec3(1.0)))) return vec3(0.0);
+  return texture(uLightField, uvw).rgb;
+}
+float hash12(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float noiseG(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1,0)), f.x),
+             mix(hash12(i + vec2(0,1)), hash12(i + vec2(1,1)), f.x), f.y);
+}
+vec3 skyGradient(vec3 rd) {
+  float h = rd.y;
+  vec3 zen = vec3(0.004, 0.008, 0.028);
+  vec3 mid = vec3(0.018, 0.030, 0.082);
+  vec3 hor = vec3(0.050, 0.070, 0.140);
+  vec3 c = mix(hor, mid, smoothstep(-0.04, 0.24, h));
+  c = mix(c, zen, smoothstep(0.18, 0.78, h));
+  c += vec3(0.032, 0.022, 0.038) * exp(-abs(h) * 9.0);
+  return c;
+}
+vec3 shadeSurface(vec3 P, vec3 N, vec3 albedo, float rough, float spec, float ao, float matId, vec2 uv) {
+  vec3 V = normalize(uCamPos - P);
+  N = normalize(N);
+  if (dot(N, V) < 0.0) N = -N;
+  float snow = 0.0;
+
+  // material-specific detail
+  if (matId > 0.5 && matId < 1.5) { // furrowed bark
+    float furrow = noiseG(vec2(atan(P.z,P.x) * 14.0, P.y * 5.5));
+    furrow = 0.55 + 0.45 * sin(uv.x * 34.0 + furrow * 5.0);
+    albedo *= (0.55 + 0.65 * furrow);
+    rough = 0.94;
+    spec = 0.05;
+  } else if (matId > 5.5 && matId < 6.5) { // candy cane stripes
+    float stripe = fract(uv.x * 7.0 + uv.y * 3.5);
+    albedo = mix(vec3(0.78, 0.035, 0.05), vec3(0.93, 0.90, 0.84), smoothstep(0.46, 0.54, stripe));
+    rough = 0.24; spec = 0.75;
+  } else if (matId > 6.5 && matId < 7.5) { // gift paper
+    float pat = ao; ao = 1.0;
+    if (pat < 0.5) {
+      // delicate diagonal pinstripes
+      float s = sin((uv.x + uv.y) * 34.0);
+      albedo *= 0.90 + 0.16 * smoothstep(0.2, 0.8, s);
+    } else if (pat < 1.5) {
+      // polka dots
+      vec2 g = fract(uv * 6.0) - 0.5;
+      albedo *= 1.0 - 0.30 * (1.0 - smoothstep(0.12, 0.18, length(g)));
+    } else if (pat < 2.5) {
+      // festive plaid
+      float a = sin(uv.x * 25.0) * sin(uv.y * 25.0);
+      albedo *= 0.85 + 0.25 * smoothstep(0.1, 0.7, a);
+    } else {
+      // subtle gold fleck foil
+      float f = hash12(floor(uv * 42.0));
+      albedo += vec3(0.22, 0.15, 0.04) * step(0.93, f);
+      spec = 0.45;
+    }
+  } else if (matId > 10.5 && matId < 11.5) { // glass icicle
+    rough = 0.05; spec = 1.0;
+  } else if (matId > 11.5) { // radiant golden star
+    float pulse = 0.92 + 0.08 * sin(uTime * 1.7 + P.y * 3.0);
+    vec3 em = albedo * (0.58 + 0.26 * pow(max(dot(N, V), 0.0), 2.0)) * pulse;
+    vec3 lf = lightFieldAt(P);
+    return em + albedo * lf * 0.35;
+  }
+
+  // natural snow frosting on upward faces
+  snow = clamp(aExtraSnow(), 0.0, 1.0);
+  if (snow > 0.01 && matId > 1.5 && matId < 2.5) {
+    albedo = mix(albedo, vec3(0.86, 0.92, 0.99),
+      smoothstep(0.34, 0.88, snow) * (0.72 - 0.24 * smoothstep(4.2, 7.0, P.y)));
+    rough = mix(rough, 0.76, snow * 0.7);
+    spec = mix(spec, 0.28, snow * 0.7);
+  } else if (matId > 12.5) {
+    float dust = clamp(aExtraSnow() * max(N.y, 0.0) * 4.5, 0.0, 1.0);
+    albedo = mix(albedo, vec3(0.16, 0.22, 0.34), dust);
+  }
+
+  // ambient winter night sky + soft warm bounce inside the tree
+  float hemi = N.y * 0.5 + 0.5;
+  float coolFade = 1.0;
+  if (matId > 2.5 && matId < 3.5 && P.y < 1.0)
+    coolFade = 1.0 - 0.78 * exp(-dot(P.xz, P.xz) * 0.095);
+  vec3 amb = mix(vec3(0.012, 0.020, 0.052), vec3(0.048, 0.074, 0.145), hemi) * ao * coolFade;
+  float nearTree = exp(-dot(P.xz, P.xz) * 0.055) * smoothstep(8.6, 0.8, P.y);
+  amb += vec3(0.075, 0.040, 0.016) * nearTree * 0.45 * ao;
+
+  // soft moonlight
+  vec3 Lm = normalize(vec3(-0.50, 0.76, -0.40));
+  float ndl = max(dot(N, Lm), 0.0);
+  vec3 moon = vec3(0.14, 0.21, 0.40) * ndl * 0.50 * ao * coolFade;
+
+  // baked irradiance from all hundreds of fairy lights
+  vec3 irr = lightFieldAt(P);
+  if (matId > 2.5 && matId < 3.5 && P.y < 1.0) {
+    // golden pools spilled down from the boughs onto the snow clearing
+    vec3 spill = (irr + lightFieldAt(P + vec3(0.0, 0.50, 0.0)) * 1.75) * vec3(1.25, 0.92, 0.52);
+    float pool = exp(-dot(P.xz, P.xz) * 0.105);
+    amb += vec3(0.34, 0.15, 0.032) * pool;
+    irr = spill;
+  }
+  float wrap = 0.52 + 0.48 * max(dot(N, normalize(vec3(P.x, P.y - 3.2, P.z) + vec3(0.001))), 0.0);
+  if (P.y < 0.6) wrap = 0.85; // upward light onto snow from the boughs
+  vec3 warmDiff = albedo * irr * (1.10 * wrap + 0.26) * (1.05 - rough * 0.30) * ao;
+  if ((matId > 6.5 && matId < 8.5) && P.y < 1.4) {
+    // warm light spilled onto the gift boxes beneath the skirt
+    amb += vec3(0.22, 0.11, 0.035) * exp(-dot(P.xz, P.xz) * 0.075);
+  }
+  // subtle needle translucency: light bleeding through foliage
+  if (matId > 1.5 && matId < 2.5) warmDiff += albedo * irr * 0.50;
+
+  // glossy reflection of the surrounding light field
+  vec3 R = reflect(-V, N);
+  vec3 irrR = lightFieldAt(P + R * 0.28) + lightFieldAt(P + R * 0.62) * 0.5;
+  float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+  vec3 env = skyGradient(R) * 0.55;
+  vec3 refl = (env + irrR * (0.38 + spec * 0.35)) * (0.03 + 0.65 * fres) * (1.0 - rough) * (0.35 + spec);
+
+  // key point lights for crisp glints
+  vec3 diffKey = vec3(0.0), specKey = vec3(0.0);
+  for (int i = 0; i < 6; i++) {
+    vec3 Lv = uKeyPos[i] - P;
+    float d2 = dot(Lv, Lv);
+    vec3 L = Lv * inversesqrt(max(d2, 1e-5));
+    float att = uKeyCol[i].a / (d2 + 0.22);
+    float nd = max(dot(N, L), 0.0);
+    diffKey += uKeyCol[i].rgb * att * nd * 0.22;
+    vec3 H = normalize(L + V);
+    float nh = max(dot(N, H), 0.0);
+    float sh = mix(10.0, 190.0, 1.0 - rough);
+    specKey += uKeyCol[i].rgb * att * pow(nh, sh) * (0.16 + 0.85 * spec) * (sh + 8.0) / 40.0;
+  }
+
+  vec3 col = albedo * (amb + moon + warmDiff + diffKey) + refl + specKey;
+  // diamond-like snow sparkles on the clearing
+  if (matId > 2.5 && matId < 3.5 && P.y < 0.8) {
+    vec2 cell = floor(P.xz * 26.0);
+    vec2 f = fract(P.xz * 26.0) - 0.5;
+    float h = hash12(cell);
+    vec2 jitter = (vec2(hash12(cell + 13.1), hash12(cell + 71.7)) - 0.5) * 0.6;
+    float d = length(f - jitter);
+    float tw = 0.55 + 0.45 * sin(uTime * 2.2 + h * 40.0 + dot(V.xz, cell) * 0.8);
+    float sparkle = smoothstep(0.075, 0.0, d) * step(0.90, h) * tw;
+    col += vec3(1.0, 0.92, 0.78) * sparkle * (0.45 + length(irr) * 2.0);
+  }
+  // distance fog into the winter night
+  float dist = length(uCamPos - P);
+  float fog = 1.0 - exp(-pow(max(dist - 6.0, 0.0) * 0.038, 1.7));
+  if (matId > 12.5) fog = max(fog, 0.42);
+  col = mix(col, vec3(0.022, 0.036, 0.078), clamp(fog * 0.92, 0.0, 0.92));
+  return col;
+}
+`;
+// aExtra snow is passed via vertex attribute; declare helper in vertex shaders.
+const LIT_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec3 aColor;
+layout(location=3) in vec4 aExtra;
+layout(location=4) in vec2 aUV;
+layout(location=5) in float aMatId;
+uniform mat4 uViewProj;
+uniform mat4 uModel;
+out vec3 vP; out vec3 vN; out vec3 vC; out vec4 vE; out vec2 vUV; out float vM;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vP = wp.xyz; vN = mat3(uModel) * aNormal;
+  vC = aColor; vE = aExtra; vUV = aUV; vM = aMatId;
+  gl_Position = uViewProj * wp;
+}`;
+const LIT_FS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vE; in vec2 vUV; in float vM;
+out vec4 frag;
+float aExtraSnow() { return vE.x; }
+${COMMON_LIGHT_GLSL}
+void main() {
+  vec3 c = shadeSurface(vP, vN, vC, vE.y, vE.z, vE.w, vM, vUV);
+  frag = vec4(c, 1.0);
+}`;
+
+const SPRIG_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 aPos;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec3 aColor;
+layout(location=3) in vec4 aExtra;
+layout(location=4) in vec2 aUV;
+layout(location=5) in float aMatId;
+layout(location=6) in vec4 iOrigin; // xyz, scaleX
+layout(location=7) in vec4 iAx;     // xyz, snow
+layout(location=8) in vec4 iAy;     // xyz, tint
+layout(location=9) in vec4 iAz;     // xyz, unused
+uniform mat4 uViewProj;
+out vec3 vP; out vec3 vN; out vec3 vC; out vec4 vE; out vec2 vUV; out float vM;
+void main() {
+  vec3 p = iOrigin.xyz + iAx.xyz * (aPos.x * iOrigin.w) + iAy.xyz * (aPos.y * iAy.w) + iAz.xyz * aPos.z;
+  vec3 n = normalize(iAx.xyz * aNormal.x + iAy.xyz * aNormal.y + iAz.xyz * aNormal.z);
+  vP = p; vN = n;
+  vC = aColor * iAx.w;
+  vE = vec4(aExtra.x * iAx.w * (0.55 + 0.45 * aExtra.x), aExtra.y, aExtra.z, aExtra.w);
+  vUV = aUV; vM = aMatId;
+  gl_Position = uViewProj * vec4(p, 1.0);
+}`;
+const SPRIG_FS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+in vec3 vP; in vec3 vN; in vec3 vC; in vec4 vE; in vec2 vUV; in float vM;
+out vec4 frag;
+float aExtraSnow() { return vE.x; }
+${COMMON_LIGHT_GLSL}
+void main() {
+  vec3 c = shadeSurface(vP, vN, vC, vE.y, vE.z, vE.w, vM, vUV);
+  frag = vec4(c, 1.0);
+}`;
+
+const SKY_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+uniform mat4 uInvViewProj;
+uniform vec3 uCamPos;
+out vec3 vRay;
+void main() {
+  vec4 p = uInvViewProj * vec4(aPos, 1.0, 1.0);
+  vRay = p.xyz / p.w - uCamPos;
+  gl_Position = vec4(aPos, 1.0, 1.0);
+}`;
+const SKY_FS = `#version 300 es
+precision highp float;
+in vec3 vRay;
+uniform float uTime;
+out vec4 frag;
+float hash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+vec3 starLayer(vec3 rd, float scale, float density, float size, float t) {
+  vec3 p = rd * scale;
+  vec3 id = floor(p);
+  vec3 f = fract(p) - 0.5;
+  float h = hash31(id);
+  if (h > density) return vec3(0.0);
+  vec3 off = (vec3(hash31(id + 11.3), hash31(id + 27.1), hash31(id + 53.7)) - 0.5) * 0.7;
+  float d = length(f - off);
+  float b = pow(hash31(id + 91.7), 2.4);
+  float tw = 0.75 + 0.25 * sin(t * (1.2 + h * 3.0) + h * 60.0);
+  float core = smoothstep(size, 0.0, d);
+  vec3 tint = mix(vec3(0.72, 0.84, 1.0), vec3(1.0, 0.90, 0.74), hash31(id + 7.2));
+  return tint * core * (0.35 + b * 2.4) * tw;
+}
+void main() {
+  vec3 rd = normalize(vRay);
+  float h = rd.y;
+  vec3 zen = vec3(0.003, 0.006, 0.022);
+  vec3 mid = vec3(0.014, 0.024, 0.068);
+  vec3 hor = vec3(0.040, 0.058, 0.118);
+  vec3 col = mix(hor, mid, smoothstep(-0.06, 0.22, h));
+  col = mix(col, zen, smoothstep(0.16, 0.76, h));
+  col += vec3(0.030, 0.022, 0.040) * exp(-abs(h) * 9.5);
+  // faint milky-way dust band
+  float band = exp(-pow((rd.x * 0.55 + rd.y * 0.62 - rd.z * 0.56) * 3.4, 2.0));
+  col += vec3(0.012, 0.016, 0.032) * band * smoothstep(-0.05, 0.3, h);
+  if (h > -0.02) {
+    col += starLayer(rd, 42.0, 0.42, 0.075, uTime) * 0.55;
+    col += starLayer(rd, 95.0, 0.20, 0.090, uTime * 0.7) * 0.95;
+    col += starLayer(rd, 165.0, 0.10, 0.10, uTime * 0.5) * 0.45;
+  }
+  frag = vec4(col, 1.0);
+}`;
+
+const HALO_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+layout(location=1) in vec4 iPosSize;
+layout(location=2) in vec4 iColPow;
+layout(location=3) in vec4 iParams;
+uniform mat4 uView, uViewProj;
+uniform float uTime;
+out vec2 vUV; out vec4 vCol; out float vTw; out float vSpark;
+void main() {
+  vUV = aPos;
+  float tw = 0.78 + 0.22 * sin(uTime * iParams.y + iParams.x) * sin(uTime * iParams.y * 0.43 + iParams.x * 1.7);
+  vTw = tw; vSpark = iParams.z;
+  vCol = vec4(iColPow.rgb * iColPow.a * tw, iColPow.a);
+  vec3 right = vec3(uView[0][0], uView[1][0], uView[2][0]);
+  vec3 up = vec3(uView[0][1], uView[1][1], uView[2][1]);
+  float size = iPosSize.w * (vSpark > 0.5 ? 1.25 : 1.0);
+  vec3 P = iPosSize.xyz + (right * aPos.x + up * aPos.y) * size;
+  gl_Position = uViewProj * vec4(P, 1.0);
+}`;
+const HALO_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; in vec4 vCol; in float vTw; in float vSpark;
+out vec4 frag;
+void main() {
+  float r = length(vUV) * 2.0;
+  if (r > 1.0) discard;
+  float edge = smoothstep(1.0, 0.62, r);
+  float core = exp(-r * r * 40.0);
+  float inner = exp(-r * r * 14.0);
+  float halo = exp(-r * r * 4.0);
+  float wide = exp(-r * r * 1.6);
+  vec3 hot = mix(vCol.rgb, vec3(1.0, 0.97, 0.88), 0.28);
+  vec3 c = hot * core * 1.90 + vCol.rgb * inner * 1.00 + vCol.rgb * halo * 0.42 + vCol.rgb * wide * 0.09;
+  if (vSpark > 0.5) {
+    float cx = exp(-abs(vUV.x) * 34.0) * exp(-abs(vUV.y) * 3.5);
+    float cy = exp(-abs(vUV.y) * 34.0) * exp(-abs(vUV.x) * 3.5);
+    c += mix(vCol.rgb, vec3(1.0), 0.40) * (cx + cy) * 0.30;
+  }
+  frag = vec4(c * edge, 1.0);
+}`;
+
+const STAR_RAYS_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+uniform mat4 uView, uViewProj;
+uniform vec3 uCenter;
+uniform float uTime;
+out vec2 vUV;
+void main() {
+  vUV = aPos;
+  vec3 right = vec3(uView[0][0], uView[1][0], uView[2][0]);
+  vec3 up = vec3(uView[0][1], uView[1][1], uView[2][1]);
+  vec3 P = uCenter + (right * aPos.x + up * aPos.y) * 1.10;
+  gl_Position = uViewProj * vec4(P, 1.0);
+}`;
+const STAR_RAYS_FS = `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform float uTime;
+out vec4 frag;
+void main() {
+  float r = length(vUV) * 2.0;
+  if (r > 1.0) discard;
+  float a = atan(vUV.y, vUV.x);
+  float rays = pow(abs(cos(a * 4.0 + 0.35)), 42.0) * 0.55 + pow(abs(cos(a * 4.0 + 1.15)), 80.0) * 0.35;
+  float glow = exp(-r * r * 5.2) * 0.18 + exp(-r * r * 24.0) * 0.40;
+  float pulse = 0.88 + 0.12 * sin(uTime * 1.9);
+  float fall = smoothstep(1.0, 0.15, r);
+  vec3 c = vec3(1.0, 0.78, 0.34) * (glow + rays * exp(-r * 2.6)) * fall * pulse;
+  frag = vec4(c, 1.0);
+}`;
+
+const FLAKE_VS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+layout(location=0) in vec2 aPos;
+layout(location=1) in vec4 iXZSeedY;
+layout(location=2) in vec4 iSizeSpeedPhaseSway;
+uniform mat4 uView, uViewProj;
+uniform float uTime;
+uniform vec3 uLFMin, uLFSize;
+uniform sampler3D uLightField;
+out vec2 vUV; out vec4 vCol;
+void main() {
+  float speed = iSizeSpeedPhaseSway.y;
+  float y = mod(iXZSeedY.w - uTime * speed, 12.2) - 0.45;
+  float ph = iSizeSpeedPhaseSway.z;
+  float sway = iSizeSpeedPhaseSway.w;
+  vec3 P = vec3(
+    iXZSeedY.x + sin(uTime * 0.38 + ph) * sway + sin(uTime * 0.13 + iXZSeedY.z * 20.0) * 0.35,
+    y,
+    iXZSeedY.y + cos(uTime * 0.31 + ph * 1.3) * sway
+  );
+  vec3 uvw = (P - uLFMin) / uLFSize;
+  vec3 irr = vec3(0.0);
+  if (all(greaterThanEqual(uvw, vec3(0.0))) && all(lessThanEqual(uvw, vec3(1.0))))
+    irr = texture(uLightField, uvw).rgb;
+  float warm = clamp(length(irr) * 0.55, 0.0, 1.0);
+  vec3 col = mix(vec3(0.66, 0.76, 0.95), vec3(1.0, 0.84, 0.58), warm);
+  float alpha = (0.10 + 0.18 * iXZSeedY.z) * (0.65 + 0.80 * warm);
+  vCol = vec4(col * alpha, alpha);
+  vUV = aPos;
+  vec3 right = vec3(uView[0][0], uView[1][0], uView[2][0]);
+  vec3 up = vec3(uView[0][1], uView[1][1], uView[2][1]);
+  float sz = iSizeSpeedPhaseSway.x * (1.0 + warm * 0.35);
+  vec3 Q = P + (right * aPos.x + up * aPos.y) * sz;
+  gl_Position = uViewProj * vec4(Q, 1.0);
+}`;
+const FLAKE_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; in vec4 vCol;
+out vec4 frag;
+void main() {
+  float r = length(vUV);
+  if (r > 1.0) discard;
+  float a = exp(-r * r * 7.5) * smoothstep(1.0, 0.50, r);
+  frag = vec4(vCol.rgb * a, 1.0);
+}`;
+
+const QUAD_VS = `#version 300 es
+precision highp float;
+layout(location=0) in vec2 aPos;
+out vec2 vUV;
+void main() { vUV = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }`;
+const BRIGHT_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; uniform sampler2D uTex; uniform float uThresh;
+out vec4 frag;
+void main() {
+  vec3 c = texture(uTex, vUV).rgb;
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float k = smoothstep(uThresh, uThresh + 0.55, lum);
+  frag = vec4(c * k, 1.0);
+}`;
+const BLUR_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; uniform sampler2D uTex; uniform vec2 uDir;
+out vec4 frag;
+void main() {
+  vec3 s = texture(uTex, vUV).rgb * 0.227027;
+  s += texture(uTex, vUV + uDir * 1.384615).rgb * 0.316216;
+  s += texture(uTex, vUV - uDir * 1.384615).rgb * 0.316216;
+  s += texture(uTex, vUV + uDir * 3.230769).rgb * 0.070270;
+  s += texture(uTex, vUV - uDir * 3.230769).rgb * 0.070270;
+  frag = vec4(s, 1.0);
+}`;
+const COMPOSITE_FS = `#version 300 es
+precision highp float;
+in vec2 vUV;
+uniform sampler2D uScene, uBloom1, uBloom2, uBloom3;
+out vec4 frag;
+vec3 aces(vec3 x) {
+  const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
+  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+}
+void main() {
+  vec3 c = texture(uScene, vUV).rgb;
+  vec3 bloom = texture(uBloom1, vUV).rgb * 0.50 + texture(uBloom2, vUV).rgb * 0.40 + texture(uBloom3, vUV).rgb * 0.34;
+  c += bloom * 0.64;
+  c *= 1.12;
+  c = aces(c);
+  // gentle saturation and warm/cool painterly grade
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(lum), c, 1.14);
+  c *= vec3(1.025, 1.0, 0.985);
+  float vig = 1.0 - 0.28 * dot(vUV - 0.5, vUV - 0.5) * 2.2;
+  c *= clamp(vig, 0.65, 1.0);
+  c = pow(max(c, 0.0), vec3(1.0 / 2.2));
+  float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+  c += dither / 255.0;
+  frag = vec4(c, 1.0);
+}`;
+
+const pLit = program(LIT_VS, LIT_FS);
+const pSprig = program(SPRIG_VS, SPRIG_FS);
+const pSky = program(SKY_VS, SKY_FS);
+const pHalo = program(HALO_VS, HALO_FS);
+const pRays = program(STAR_RAYS_VS, STAR_RAYS_FS);
+const pFlake = program(FLAKE_VS, FLAKE_FS);
+const pBright = program(QUAD_VS, BRIGHT_FS);
+const pBlur = program(QUAD_VS, BLUR_FS);
+const pComp = program(QUAD_VS, COMPOSITE_FS);
+
+// ============================================================================
+//  FRAMEBUFFERS (HDR with RGBA8 fallback)
+// ============================================================================
+function makeFBO(w, h, useFloat, depth) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  const internal = useFloat ? gl.RGBA16F : gl.RGBA8;
+  const type = useFloat ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, gl.RGBA, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  let rb = null;
+  if (depth) {
+    rb = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+  }
+  const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (!ok && useFloat) return makeFBO(w, h, false, depth);
+  return { fb, tex, rb, w, h };
+}
+let W = 0, H = 0, sceneFBO, blurs = [];
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+  const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+  if (w === W && h === H) return;
+  W = w; H = h;
+  canvas.width = W; canvas.height = H;
+  const floatOK = !!extFloat;
+  const del = f => { if (f) { gl.deleteFramebuffer(f.fb); gl.deleteTexture(f.tex); if (f.rb) gl.deleteRenderbuffer(f.rb); } };
+  del(sceneFBO); blurs.forEach(l => { del(l[0]); del(l[1]); });
+  sceneFBO = makeFBO(W, H, floatOK, true);
+  blurs = [];
+  let bw = Math.max(2, W >> 1), bh = Math.max(2, H >> 1);
+  for (let i = 0; i < 3; i++) {
+    blurs.push([makeFBO(bw, bh, floatOK, false), makeFBO(bw, bh, floatOK, false)]);
+    bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1);
+  }
+}
+window.addEventListener('resize', resize);
+resize();
+
+// key lights for crisp specular glints on glass, bells, snow
+const KEY_POS = new Float32Array([
+  STAR_TOP[0], STAR_TOP[1], STAR_TOP[2],
+  ...[0.11, 0.29, 0.47, 0.69, 0.87].flatMap(f => lights[Math.floor(f * lights.length)].p)
+]);
+const KEY_COL = new Float32Array([
+  1.0, 0.78, 0.36, 1.95,
+  1.0, 0.72, 0.34, 0.45,
+  1.0, 0.82, 0.50, 0.45,
+  1.0, 0.24, 0.20, 0.36,
+  0.30, 0.55, 1.0, 0.36,
+  1.0, 0.86, 0.55, 0.45
+]);
+
+function bindCommon(u) {
+  gl.uniform3fv(u.uLFMin, LF_MIN);
+  gl.uniform3fv(u.uLFSize, LF_SIZE);
+  gl.uniform3fv(u.uKeyPos, KEY_POS);
+  gl.uniform4fv(u.uKeyCol, KEY_COL);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_3D, lightFieldTex);
+  gl.uniform1i(u.uLightField, 0);
+}
+function bindHaloInst(vbo) {
+  gl.bindVertexArray(quadVAO);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+  for (let k = 0; k < 3; k++) {
+    const loc = 1 + k;
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 48, k * 16);
+    gl.vertexAttribDivisor(loc, 1);
+  }
+}
+function bindFlakeInst() {
+  gl.bindVertexArray(quadVAO);
+  gl.bindBuffer(gl.ARRAY_BUFFER, flakeVBO);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0);
+  gl.vertexAttribDivisor(1, 1);
+  gl.enableVertexAttribArray(2);
+  gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16);
+  gl.vertexAttribDivisor(2, 1);
+}
+function drawFullscreen() {
+  gl.bindVertexArray(quadVAO);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+// ============================================================================
+//  RENDER LOOP — unhurried continuous 360° orbit
+// ============================================================================
+const ORBIT_PERIOD = 58.0;
+const startTime = performance.now();
+function render(now) {
+  resize();
+  const t = (now - startTime) * 0.001;
+  const orbit = t * TAU / ORBIT_PERIOD;
+  const rad = 12.6;
+  const camY = 4.15 + 1.45 * Math.sin(orbit - 0.7);
+  const camPos = [Math.cos(orbit) * rad, camY, Math.sin(orbit) * rad];
+  const target = [0, 3.78, 0];
+  const aspect = W / H;
+  const fitY = 9.9, fitX = 8.0;
+  const need = Math.max(fitY, fitX / aspect);
+  const fov = clamp(2 * Math.atan(need / (2 * rad * 0.90)), 0.70, 1.15);
+  const proj = mat4Perspective(fov, aspect, 0.1, 120);
+  const view = mat4LookAt(camPos, target, [0, 1, 0]);
+  const vp = mat4Mul(proj, view);
+  const invVP = mat4Invert(vp);
+
+  // ---- scene pass ----
+  gl.bindFramebuffer(gl.FRAMEBUFFER, sceneFBO.fb);
+  gl.viewport(0, 0, W, H);
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.clearColor(0.003, 0.006, 0.02, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  // sky
+  gl.disable(gl.DEPTH_TEST);
+  gl.useProgram(pSky.p);
+  gl.uniformMatrix4fv(pSky.u.uInvViewProj, false, invVP);
+  gl.uniform3fv(pSky.u.uCamPos, camPos);
+  gl.uniform1f(pSky.u.uTime, t);
+  drawFullscreen();
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.CULL_FACE);
+
+  // static lit geometry
+  gl.useProgram(pLit.p);
+  gl.uniformMatrix4fv(pLit.u.uViewProj, false, vp);
+  gl.uniform3fv(pLit.u.uCamPos, camPos);
+  gl.uniform1f(pLit.u.uTime, t);
+  bindCommon(pLit.u);
+  gl.uniformMatrix4fv(pLit.u.uModel, false, mat4Identity());
+  gl.bindVertexArray(staticMesh.vao);
+  gl.drawArrays(gl.TRIANGLES, 0, staticMesh.count);
+
+  // sculpted golden star, gently turning to present its faceted face
+  const sa = Math.PI / 2 - orbit, ca = Math.cos(sa), sna = Math.sin(sa);
+  const tilt = 0.05 * Math.sin(t * 0.55), ct = Math.cos(tilt), st = Math.sin(tilt);
+  // model = translate(STAR_TOP) * rotateY(sa) * rotateZ(tilt)
+  const m00 = ca * ct, m01 = -ca * st, m02 = sna;
+  const m10 = st,      m11 = ct,       m12 = 0;
+  const m20 = -sna * ct, m21 = sna * st, m22 = ca;
+  const starModel = new Float32Array([
+    m00, m10, m20, 0,
+    m01, m11, m21, 0,
+    m02, m12, m22, 0,
+    STAR_TOP[0], STAR_TOP[1], STAR_TOP[2], 1
+  ]);
+  gl.uniformMatrix4fv(pLit.u.uModel, false, starModel);
+  gl.bindVertexArray(starMesh.vao);
+  gl.drawArrays(gl.TRIANGLES, 0, starMesh.count);
+  gl.uniformMatrix4fv(pLit.u.uModel, false, mat4Identity());
+
+  // needle sprigs (two-sided)
+  gl.disable(gl.CULL_FACE);
+  gl.useProgram(pSprig.p);
+  gl.uniformMatrix4fv(pSprig.u.uViewProj, false, vp);
+  gl.uniform3fv(pSprig.u.uCamPos, camPos);
+  gl.uniform1f(pSprig.u.uTime, t);
+  bindCommon(pSprig.u);
+  gl.bindVertexArray(sprigMesh.vao);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, sprigMesh.count, sprigInstances.length);
+
+  // additive glows: bulbs, star rays, snowflakes
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+
+  gl.useProgram(pHalo.p);
+  gl.uniformMatrix4fv(pHalo.u.uView, false, view);
+  gl.uniformMatrix4fv(pHalo.u.uViewProj, false, vp);
+  gl.uniform1f(pHalo.u.uTime, t);
+  bindHaloInst(haloVBO);
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, haloCount);
+
+  gl.useProgram(pRays.p);
+  gl.uniformMatrix4fv(pRays.u.uView, false, view);
+  gl.uniformMatrix4fv(pRays.u.uViewProj, false, vp);
+  gl.uniform3fv(pRays.u.uCenter, [0, STAR_TOP[1] + 0.05, 0]);
+  gl.uniform1f(pRays.u.uTime, t);
+  drawFullscreen();
+
+  gl.useProgram(pFlake.p);
+  gl.uniformMatrix4fv(pFlake.u.uView, false, view);
+  gl.uniformMatrix4fv(pFlake.u.uViewProj, false, vp);
+  gl.uniform1f(pFlake.u.uTime, t);
+  gl.uniform3fv(pFlake.u.uLFMin, LF_MIN);
+  gl.uniform3fv(pFlake.u.uLFSize, LF_SIZE);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_3D, lightFieldTex);
+  gl.uniform1i(pFlake.u.uLightField, 0);
+  bindFlakeInst();
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FLAKES);
+
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.DEPTH_TEST);
+
+  // ---- bloom ----
+  gl.useProgram(pBright.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, blurs[0][0].fb);
+  gl.viewport(0, 0, blurs[0][0].w, blurs[0][0].h);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, sceneFBO.tex);
+  gl.uniform1i(pBright.u.uTex, 0);
+  gl.uniform1f(pBright.u.uThresh, extFloat ? 0.85 : 0.55);
+  drawFullscreen();
+
+  gl.useProgram(pBlur.p);
+  gl.uniform1i(pBlur.u.uTex, 0);
+  for (let i = 0; i < 3; i++) {
+    let src = i === 0 ? blurs[0][0] : blurs[i - 1][1];
+    if (i > 0) {
+      // downsample previous blurred result into this level
+      gl.bindFramebuffer(gl.FRAMEBUFFER, blurs[i][0].fb);
+      gl.viewport(0, 0, blurs[i][0].w, blurs[i][0].h);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, src.tex);
+      gl.uniform2f(pBlur.u.uDir, 0, 0);
+      // use a simple copy via blur with zero offset
+      drawFullscreen();
+      src = blurs[i][0];
+    }
+    const dst = blurs[i][1];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fb);
+    gl.viewport(0, 0, dst.w, dst.h);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, src.tex);
+    gl.uniform2f(pBlur.u.uDir, 1.4 / dst.w, 0);
+    drawFullscreen();
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, blurs[i][0].fb);
+    gl.viewport(0, 0, blurs[i][0].w, blurs[i][0].h);
+    gl.bindTexture(gl.TEXTURE_2D, dst.tex);
+    gl.uniform2f(pBlur.u.uDir, 0, 1.4 / blurs[i][0].h);
+    drawFullscreen();
+  }
+
+  // ---- final composite ----
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.viewport(0, 0, W, H);
+  gl.useProgram(pComp.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sceneFBO.tex); gl.uniform1i(pComp.u.uScene, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, blurs[0][0].tex); gl.uniform1i(pComp.u.uBloom1, 1);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, blurs[1][0].tex); gl.uniform1i(pComp.u.uBloom2, 2);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, blurs[2][0].tex); gl.uniform1i(pComp.u.uBloom3, 3);
+  drawFullscreen();
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

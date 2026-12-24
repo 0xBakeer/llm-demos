@@ -1,0 +1,32 @@
+# The Illuminated Christmas Tree
+
+Build a breathtaking, richly detailed 3D illuminated Christmas tree for the browser. Write the complete working project using native WebGL 2, JavaScript, HTML, and CSS with **zero dependencies** — no packages, CDNs, external assets, or required local server. I want to open `index.html` directly offline and immediately watch the scene come alive.
+
+## Experience & camera
+
+- **No controls, no UI, no HUD, no buttons, no title text, no loading screen.** Keep the canvas pure and edge-to-edge.
+- Open immediately onto the live scene with an **unhurried, silky-smooth continuous 360-degree camera orbiting from outside** around the tree, gently rising and dipping just enough along the orbit to admire the snow-dusted base and wrapped gifts, the richly decorated boughs, and the glowing golden star at the crown.
+- Frame the tree deliberately so the entire tree — from the lit snow and presents underneath to the glowing star topper and a breath of starry winter sky above — stays beautifully balanced at both widescreen and portrait aspect ratios.
+
+## Visual craft & details
+
+Make this look like a warm, magical winter painting brought into three dimensions — rich, luminous, and finely crafted up close and from afar, never blocky, stiff, or washed out in gray:
+
+- **Lush, natural evergreen architecture:** Build a grand, full spruce/fir tree with dense, overlapping tiers of slightly drooping boughs sweeping outward from a wide grounded skirt up to a graceful pointed crown. Give the boughs rich feathery evergreen texture and deep layered forest-green and pine tones with subtle snow frosting resting naturally on the upper tips of outer branches, and glimpses of dark furrowed bark deep inside the trunk. Avoid flat cones or simple geometric primitives.
+- **Radiant, layered fairy lights (the heart of the scene):**
+  - Drape hundreds of tiny glowing fairy lights along natural swooping garland curves winding around and tucked both deep inside and along the outer tips of the branches — mostly warm candlelit gold and soft warm white, accented harmoniously with jewel-like ruby red, sapphire blue, and warm amber bulbs.
+  - Every bulb should feel alive with a soft glowing halo, gentle organic twinkle, and real warm light radiating outward onto the surrounding pine needles, snow tufts, and ornaments so the tree genuinely glows from within against the winter night.
+  - Crown the spire with a sculpted, radiant **golden star topper** casting soft warm golden light and delicate starlight shimmer across the uppermost boughs.
+- **Heirloom ornaments & festive richness:**
+  - Hang glossy blown-glass baubles in deep crimson, burnished gold, antique silver, midnight blue, and forest emerald across the branches, catching bright glints and soft reflections of the fairy lights.
+  - Weave delicate golden beaded garlands and graceful crimson/gold ribbon swags draped naturally from bough to bough.
+  - Tuck in fine details you notice as the camera circles: frost-dusted pinecones, small golden bells, striped candy canes, and delicate glistening glass icicles catching sparkles of warm light.
+- **Enchanting winter clearing & gifts beneath:**
+  - Ground the tree in a serene, crisp snow-covered winter night clearing. Sculpt soft undulating snow drifts around the base that catch warm pools of golden and multicolored light spilled down from the tree's branches, with tiny diamond-like snow sparkles glinting subtly as the camera moves.
+  - Tuck a rich assortment of **wrapped gift boxes** in varied sizes and festive wrapping papers (deep red, forest green, ivory, navy, gold) tied with crisp satin ribbons and sculpted bows under the lowest sweeping boughs, warmly lit from above.
+  - Surround the clearing with a deep, velvety midnight-indigo sky speckled with crisp distant stars, soft atmospheric winter glow near the horizon, and faint silhouettes of distant snowy pines or tiny far-off warm village lights so the illuminated tree shines dramatically as the luminous centerpiece.
+  - Let **delicate, softly falling snowflakes** drift quietly through the winter air in varied tiny sizes, catching warm golden light as they pass close to the tree — fine, soft, and natural, never chunky opaque dots or big white blobs.
+
+## Verification
+
+Before finishing, open `index.html` offline in a headless browser and inspect screenshots from multiple angles around the 360-degree orbit (front, side, back, and close-up on boughs/lights/presents). Judge the renders critically like an art director: confirm zero console errors, rich warm illumination against a deep winter night, lush realistic foliage silhouette, delicate glowing lights and reflections, fine soft snow, smooth continuous 360° camera motion, and complete zero-dependency `file://` compatibility.
