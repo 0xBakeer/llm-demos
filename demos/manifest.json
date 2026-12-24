@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 43,
+    "demo_count": 44,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 2307000,
+    "total_tokens_output": 2548708,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 74510.2,
+    "total_wall_time_s": 79201.6,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 640614,
-    "total_files": 311
+    "total_lines": 671899,
+    "total_files": 312
   },
   "facets": {
     "models": [
@@ -4064,6 +4064,91 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "the-last-dragon-hy4-1-flash",
+      "title": "The Last Dragon",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "Standalone offline Three.js r180 and WebGL2 cinematic dragon flight world with ~3,000 instanced iridescent 3D scales, spine-skinned muscular body and veined backlit wings, turbulent fire breath, 14 floating mountains, waterfalls, ruins, volcanic peaks, companion dragons, 180 boids birds, sky jellyfish, ray-marched volumetric clouds, SSAO, god rays, 5-level HDR bloom, bokeh DoF, and dynamic weather.",
+      "featured": false,
+      "created_at": "2026-12-24T20:00:50Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "Three.js",
+        "WebGL2",
+        "Dragon",
+        "Dragons",
+        "Volumetric Clouds",
+        "Skeletal Skinning",
+        "SSAO",
+        "HDR Bloom",
+        "Boids",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as the-last-dragon, with zero manual code edits.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 414,
+        "tool_calls": 446,
+        "wall_time_s": 4691.4,
+        "tokens_output": 241708,
+        "tokens_input_uncached": 1200352,
+        "tokens_cache_read": 88347904,
+        "tokens_prompt_total": 89548256,
+        "kv_cache_hit_pct": 98.7,
+        "peak_context_tokens": 340043,
+        "note": "Initial build pass with 8 internal Chrome visual refinement iterations followed by 1 resumed omp CLI pass to emit an unminified, URL-sanitized standalone file passing static repository rules and first-2-frame browser smoke checks, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 31285,
+        "total_bytes": 1337787,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Fully articulated procedural dragon with ~3,000 instanced iridescent 3D scales driven by a shared spine texture, sculpted horned skull with hinged jaw and amber eyes, hind talons, secondary tail motion, and 38-unit wings with branching GLSL veins and subsurface backlighting.",
+        "Multi-layer turbulent blackbody fire breath with ~420 embers, smoke, and dynamic point lights inside a world of 14 floating mountains, lakes, wind-deformed waterfalls, fluted ruins with glowing runes, ~1,500 wind-reactive trees, and lava-fissured volcanic peaks.",
+        "Living sky ecosystem with 4 companion dragons in formation, 180 boids birds scattering from the dragon, 8 pulsing bioluminescent sky jellyfish, and wingbeat-reactive pollen, ash, and leaves.",
+        "HDR post-processing chain featuring depth-based SSAO, 3D Perlin-Worley ray-marched volumetric clouds, radial god rays, 5-level bloom, bokeh DoF, ACES tone mapping, 5 camera modes, and 4 dynamic weather presets."
+      ],
+      "controls": {
+        "flight": "W/S dive & climb \u00b7 A/D bank \u00b7 Shift boost \u00b7 Drag to look \u00b7 Scroll zoom",
+        "fire": "Space breathes fire",
+        "cameras": "C cycles Cinematic, Chase, First-Person, Orbit, and Free cameras \u00b7 P toggles autopilot",
+        "weather": "T cycles Golden Hour, Thunderstorm, Moonlit Night, and Crimson Dusk \u00b7 H hides UI"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4105,7 +4190,8 @@
     ],
     [
       "the-last-dragon",
-      "the-last-dragon-gemini-helium"
+      "the-last-dragon-gemini-helium",
+      "the-last-dragon-hy4-1-flash"
     ],
     [
       "helios",
