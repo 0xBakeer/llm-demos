@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-44 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 671,899 lines of zero-dependency code.
+45 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 677,021 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Origami Metamorphosis](demos/origami-metamorphosis-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 24m 15s | 184.4k out | - | 2,104 LOC | [app](demos/origami-metamorphosis-hy4-1-flash/app/index.html), [meta](demos/origami-metamorphosis-hy4-1-flash/meta.json), [prompt](demos/origami-metamorphosis-hy4-1-flash/prompt.txt) |
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 2 | 45m 26s | 185.3k out | - | 35,384 LOC | [app](demos/inside-the-loop-hy4-1-flash/app/index.html), [meta](demos/inside-the-loop-hy4-1-flash/meta.json), [prompt](demos/inside-the-loop-hy4-1-flash/prompt.txt) |
 | [The Last Dragon](demos/the-last-dragon-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 2 | 1h 18m | 241.7k out | - | 31,285 LOC | [app](demos/the-last-dragon-hy4-1-flash/app/index.html), [meta](demos/the-last-dragon-hy4-1-flash/meta.json), [prompt](demos/the-last-dragon-hy4-1-flash/prompt.txt) |
+| [The Skyward Marches](demos/skyward-marches-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 7 | 2h 01m | 318.6k out | - | 5,122 LOC | [app](demos/skyward-marches-hy4-1-flash/app/index.html), [meta](demos/skyward-marches-hy4-1-flash/meta.json), [prompt](demos/skyward-marches-hy4-1-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 

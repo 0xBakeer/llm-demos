@@ -1,0 +1,99 @@
+{
+  "slug": "skyward-marches-hy4-1-flash",
+  "title": "The Skyward Marches",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "A vast zero-dependency WebGL2 floating voxel kingdom built across 7 passes in one continuous session: warm-ivory capital with cobalt spires, arched sky viaduct, split Cloudfall cascade, glowing underside hanging gardens, red-and-brass Cloudspire Citadel, copper-domed Verdant Port, rolling cumulus cloud sea, blue-hour turquoise aurora, aerial tour, articulated sky dragon ride, 9-gate gold-hoop courier run, and navigable illustrated Sky Chart.",
+  "featured": false,
+  "created_at": "2026-12-24T20:03:51Z",
+  "category": "Procedural 3D",
+  "tags": [
+    "WebGL2",
+    "Voxels",
+    "Floating Islands",
+    "Free Flight",
+    "Aerial Tour",
+    "Dragon Ride",
+    "Courier Run",
+    "Sky Chart",
+    "Aurora",
+    "Cloud Sea",
+    "Procedural Geometry",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "follow_ups_file": "follow-ups.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same initial prompt and six follow-up prompts as skyward-marches in one continuous session, with zero manual code edits. The shared verbatim prompts name the original Mistral 5 Flash / Mistral Vibe setup.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API",
+    "context_window": 983040,
+    "max_output_tokens": 65536
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 7,
+    "steps": 508,
+    "tool_calls": 510,
+    "wall_time_s": 7310.1,
+    "tokens_output": 318613,
+    "tokens_input_uncached": 2446289,
+    "tokens_cache_read": 142038528,
+    "tokens_prompt_total": 144484817,
+    "kv_cache_hit_pct": 98.3,
+    "peak_context_tokens": 466103,
+    "note": "Initial build plus six focused follow-up prompts (follow-ups.txt) executed in one continuous omp CLI session with internal headless Chrome verification on desktop and 375px mobile viewports and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 10,
+    "total_lines": 5122,
+    "total_bytes": 237371,
+    "files": [
+      "atlas.js",
+      "courier.js",
+      "dragon.js",
+      "index.html",
+      "main.js",
+      "palette.js",
+      "render.js",
+      "scene.js",
+      "voxel.js",
+      "world.js"
+    ]
+  },
+  "highlights": [
+    "Monumental warm-ivory capital with deep cobalt tiled spires, pennants, gatehouses, bustling town, autumn foliage by the viaduct approach, sweeping arched viaduct, Cloudfall split cascade, and glowing crystal underside hanging gardens.",
+    "Dozens of floating islands at multiple altitudes including the red-and-brass Cloudspire Citadel with rope bridge, copper-domed Verdant Port with docked airship, alpine peaks, orchards, windmills, ruined observatory, and hidden underworld cavern.",
+    "Art-directed looping aerial tour, free flight, optional articulated voxel sky dragon ride (G) with scalloped wings and boost wakes, and an optional 9-hoop gold-ring courier run (R) with voxel streamer celebration.",
+    "Navigable illustrated Sky Chart (M / L, keys 1\u20139) with live heading, compass, and terrain-safe cloud-veil travel, sculpted sun-edged cumulus sea, blue-hour turquoise aurora and shooting stars, and full desktop/mobile touch support."
+  ],
+  "controls": {
+    "tour": "Aerial tour starts immediately; T toggles Tour / Fly",
+    "flight": "WASD thrust/strafe, Arrow keys or drag steer, Space/E climb, C/Q dive, Shift boost, wheel throttle, touch pads on phones",
+    "dragon": "G or Ride mounts or dismounts the articulated voxel sky dragon",
+    "courier": "R or Run starts, replays, or exits the 9-hoop gold-ring courier run",
+    "atlas": "M or L opens the illustrated Sky Chart; 1\u20139 jump safely to landmarks",
+    "daylight": "D cycles daylight moods (including blue-hour aurora); H hides or restores all UI"
+  },
+  "audit": {
+    "browser": "Google Chrome (headless, WebGL2, Playwright)",
+    "viewport": "1280x720; 375x812",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
