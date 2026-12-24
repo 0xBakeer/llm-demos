@@ -1,0 +1,83 @@
+{
+  "slug": "ferrofluid-sculptor-hy4-1-flash",
+  "title": "Ferrofluid Sculptor",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "Real-time WebGL2 HDR SDF raymarched magnetic ferrofluid dish inside an obsidian induction chamber with thin-film iridescence, GGX studio reflections, pinnable North/South magnetic orbs, dipole flux ribbons, EM surge pulses, temporal AA, and four field topologies and liquid-metal materials.",
+  "featured": false,
+  "created_at": "2026-12-24T18:01:50Z",
+  "category": "Fluid & Field Simulation",
+  "tags": [
+    "WebGL2",
+    "Raymarching",
+    "SDF Raymarching",
+    "GLSL",
+    "Ferrofluid",
+    "Magnetics",
+    "HDR Bloom",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as ferrofluid-sculptor, with zero manual code edits.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API",
+    "context_window": 983040,
+    "max_output_tokens": 65536
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 89,
+    "tool_calls": 88,
+    "wall_time_s": 1552.4,
+    "tokens_output": 81834,
+    "tokens_input_uncached": 316864,
+    "tokens_cache_read": 6721536,
+    "tokens_prompt_total": 7038400,
+    "kv_cache_hit_pct": 95.5,
+    "peak_context_tokens": 108250,
+    "note": "Single prompt run via omp CLI with internal headless Chrome Metal WebGL2 verification across all 16 mode and material combinations and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 2226,
+    "total_bytes": 77383,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/main.js",
+      "js/physics.js",
+      "js/renderer.js",
+      "js/shaders.js",
+      "js/ui.js"
+    ]
+  },
+  "highlights": [
+    "HDR SDF raymarched ferrofluid with smooth metaball unions, hexagonal Rosensweig cone lattices, square-pyramid standing waves, zero-G spiked sphere, capillary ripples, and orbital pinch-off droplets.",
+    "Procedural studio softbox lighting with GGX specular, thin-film iridescence, Fresnel reflections, soft shadows, AO, temporal AA with neighborhood clamping, HDR bloom, and ACES tone mapping.",
+    "Interactive magnetic probe, pinnable North and South orbiting magnetic orbs with liquid bridges, depth-tested additive dipole flux ribbons, and EM surge shockwaves.",
+    "Four switchable field topologies and four liquid-metal shaders verified across all 16 combinations with zero console or WebGL errors."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}

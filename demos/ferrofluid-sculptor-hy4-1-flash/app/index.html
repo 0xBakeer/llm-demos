@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FERROFLUID SCULPTOR</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Interactive 3D ferrofluid sculpture"></canvas>
+
+<div id="brand" class="brand">
+  <div class="brand-rule"></div>
+  <div class="brand-name">FERROFLUID <span>SCULPTOR</span></div>
+  <div class="brand-sub">MAGNETIC HYDRODYNAMICS &middot; REAL-TIME STUDY</div>
+</div>
+
+<aside id="dock" class="dock" aria-label="Sculptor controls">
+  <header class="dock-head">
+    <div class="dock-title">
+      <span class="status-dot"></span>
+      <span>FIELD CONSOLE</span>
+    </div>
+    <div class="dock-head-actions">
+      <button id="btn-hide" class="icon-btn" title="Hide UI (H)" aria-label="Hide UI">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4 6.5-4 6.5 4 6.5 4-2.4 4-6.5 4-6.5-4-6.5-4z"/><circle cx="8" cy="8" r="1.9"/></svg>
+      </button>
+      <button id="btn-collapse" class="icon-btn" title="Collapse panel" aria-label="Collapse panel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="dock-body">
+    <section class="group">
+      <div class="label">HARMONIC FIELD MODE</div>
+      <div class="grid2" id="mode-grid" role="group" aria-label="Field mode">
+        <button class="chip active" data-mode="0"><span class="chip-idx">01</span>Rosensweig Crown</button>
+        <button class="chip" data-mode="1"><span class="chip-idx">02</span>Spiral Vortex</button>
+        <button class="chip" data-mode="2"><span class="chip-idx">03</span>Crystalline Lattice</button>
+        <button class="chip" data-mode="3"><span class="chip-idx">04</span>Zero-G Levitation</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <div class="label">LIQUID-METAL MATERIAL</div>
+      <div class="grid2" id="material-grid" role="group" aria-label="Material">
+        <button class="chip mat active" data-material="0"><i class="swatch swatch-obsidian"></i>Obsidian Mercury</button>
+        <button class="chip mat" data-material="1"><i class="swatch swatch-bismuth"></i>Iridescent Bismuth</button>
+        <button class="chip mat" data-material="2"><i class="swatch swatch-gold"></i>Molten Gold</button>
+        <button class="chip mat" data-material="3"><i class="swatch swatch-cobalt"></i>Plasma Cobalt</button>
+      </div>
+    </section>
+
+    <section class="group">
+      <div class="label">ELECTROMAGNETIC ACTIONS</div>
+      <button id="btn-surge" class="action primary">
+        <span class="action-icon">&#9889;</span> EM SURGE
+        <span class="action-key">SPACE</span>
+      </button>
+      <div class="row">
+        <button id="btn-spawn" class="action">Spawn Magnet Orb <span class="action-key">CLICK</span></button>
+        <div class="polarity" role="group" aria-label="Orb polarity">
+          <button id="pol-n" class="pol active" data-pol="1" title="North pole">N</button>
+          <button id="pol-s" class="pol" data-pol="-1" title="South pole">S</button>
+        </div>
+      </div>
+      <div class="row">
+        <button id="btn-clear" class="action">Clear Orbs</button>
+        <button id="btn-flux" class="action toggle">Flux Lines <span class="toggle-led"></span></button>
+      </div>
+    </section>
+
+    <section class="group sliders">
+      <div class="slider-row">
+        <label for="s-field">FIELD STRENGTH</label><output id="o-field">1.00</output>
+        <input id="s-field" type="range" min="0.15" max="1.75" step="0.01" value="1.00">
+      </div>
+      <div class="slider-row">
+        <label for="s-sharp">SPIKE SHARPNESS</label><output id="o-sharp">0.72</output>
+        <input id="s-sharp" type="range" min="0.05" max="1.00" step="0.01" value="0.72">
+      </div>
+      <div class="slider-row">
+        <label for="s-speed">HARMONIC PULSE</label><output id="o-speed">0.95</output>
+        <input id="s-speed" type="range" min="0.05" max="2.40" step="0.01" value="0.95">
+      </div>
+    </section>
+
+    <footer class="dock-foot">
+      <span>GLIDE / PIN ORBS</span><span class="sep">&middot;</span><span>DRAG OUTSIDE TO ORBIT</span><span class="sep">&middot;</span><span>SCROLL ZOOM</span>
+    </footer>
+  </div>
+</aside>
+
+<button id="show-ui" class="show-ui" title="Show UI (H)" aria-label="Show UI">
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+</button>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
