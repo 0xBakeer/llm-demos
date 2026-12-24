@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 34,
+    "demo_count": 35,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 840268,
+    "total_tokens_output": 1153802,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 52687.5,
+    "total_wall_time_s": 54890.0,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 504490,
-    "total_files": 251
+    "total_lines": 588198,
+    "total_files": 262
   },
   "facets": {
     "models": [
@@ -3308,6 +3308,95 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "pelagic-hy4-1-flash",
+      "title": "Pelagic",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "Three original Three.js r180 custom-ShaderMaterial bioluminescent sea creatures authored from scratch inside the unmodified Pelagic underwater exhibition harness: Ember Veil jellyfish, Glasswing giant manta ray, and Ribbon Drake sea dragon.",
+      "featured": false,
+      "created_at": "2026-12-24T17:45:26Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "Three.js",
+        "WebGL2",
+        "Custom Shaders",
+        "Bioluminescence",
+        "Procedural Animation",
+        "Zero Network"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) authored jelly.js, ray.js, and drake.js completely from scratch inside the unmodified Pelagic Three.js r180 exhibition harness using the exact same verbatim creature prompts as pelagic, with zero manual code edits.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 6,
+        "steps": 78,
+        "tool_calls": 89,
+        "wall_time_s": 2202.5,
+        "tokens_output": 313534,
+        "tokens_input_uncached": 568677,
+        "tokens_cache_read": 7295488,
+        "tokens_prompt_total": 7864165,
+        "kv_cache_hit_pct": 92.8,
+        "peak_context_tokens": 138365,
+        "note": "Three initial single-write creature passes (jelly.js, ray.js, drake.js) followed by three resumed omp CLI passes to switch bare 'three' imports to './three.js' for the static harness and verify rendering in headless Chrome, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 11,
+        "total_lines": 83708,
+        "total_bytes": 2148513,
+        "files": [
+          "THREE-LICENSE.txt",
+          "drake.js",
+          "drifters.js",
+          "index.html",
+          "jelly.js",
+          "main.js",
+          "ray.js",
+          "sea.js",
+          "three.core.js",
+          "three.js",
+          "wake.js"
+        ]
+      },
+      "highlights": [
+        "Ember Veil (jelly.js): translucent vermilion-to-rose glass bell with 16 traveling scallops, 44 luminous meridian ribs with veins, champagne-gold rim, 8 ruffled gonad lobes, 7 crinkled coral oral arms, and 112 sinuous filament tentacles driven in vertex shaders.",
+        "Glasswing (ray.js): 7.8-unit wingspan mobuliform manta with curled cephalic fins, eyes, ventral gill slits, curling tapered tail, celestial turquoise-to-sapphire procedural nebula and constellation patterns, and rolling GPU wingbeats.",
+        "Ribbon Drake (drake.js): spine DataTexture-deformed Eastern sea dragon and betta fish hybrid with sculpted horned head, whiskers, pearlescent armor plates, royal-violet/orchid silk sails, and nine-lobe leaf-tail rosette.",
+        "Zero modifications to the shared Three.js r180 underwater exhibition harness; verified across all three species with zero console or WebGL errors."
+      ],
+      "controls": {
+        "species": "Switch between Ember Veil, Glasswing, and Ribbon Drake using the bottom arrows or ArrowLeft / ArrowRight",
+        "orbit": "Drag to orbit around each creature; scroll to zoom; click Release plankton to feed"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -3338,7 +3427,8 @@
     ],
     [
       "pelagic",
-      "pelagic-gemini-helium"
+      "pelagic-gemini-helium",
+      "pelagic-hy4-1-flash"
     ],
     [
       "the-last-dragon",

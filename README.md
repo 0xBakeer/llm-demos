@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-34 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 504,490 lines of zero-dependency code.
+35 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 588,198 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-gemini-helium/README.md) | `Gemini 4 Helium` | `Cloud API` | Cloud API | 4 | - | - | - | 5,690 LOC | [app](demos/inside-the-loop-gemini-helium/app/index.html), [meta](demos/inside-the-loop-gemini-helium/meta.json), [prompt](demos/inside-the-loop-gemini-helium/prompt.txt) |
 | [The Illuminated Christmas Tree](demos/illuminated-christmas-tree/README.md) | `Updated HY4 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 1h 53m | 93.2k out | - | 1,772 LOC | [app](demos/illuminated-christmas-tree/app/index.html), [meta](demos/illuminated-christmas-tree/meta.json), [prompt](demos/illuminated-christmas-tree/prompt.txt) |
 | [The Reversible Machine](demos/reversible-machine-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 16m 02s | 56.5k out | - | 1,452 LOC | [app](demos/reversible-machine-hy4-1-flash/app/index.html), [meta](demos/reversible-machine-hy4-1-flash/meta.json), [prompt](demos/reversible-machine-hy4-1-flash/prompt.txt) |
+| [Pelagic](demos/pelagic-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 6 | 36m 42s | 313.5k out | - | 83,708 LOC | [app](demos/pelagic-hy4-1-flash/app/index.html), [meta](demos/pelagic-hy4-1-flash/meta.json), [prompt](demos/pelagic-hy4-1-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 
