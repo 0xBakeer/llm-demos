@@ -1,0 +1,6 @@
+{
+  "name": "event-horizon-relativistic-sandbox",
+  "private": true,
+  "type": "module",
+  "description": "Self-contained WebGL2 relativistic black hole sandbox. No external dependencies."
+}

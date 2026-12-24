@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-48 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 763,161 lines of zero-dependency code.
+49 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 765,262 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Reversible Machine](demos/reversible-machine-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 2 | 13m 06s | 265.2k out | - | 2,147 LOC | [app](demos/reversible-machine-mistral-5-nano/app/index.html), [meta](demos/reversible-machine-mistral-5-nano/meta.json), [prompt](demos/reversible-machine-mistral-5-nano/prompt.txt) |
 | [HELIOS](demos/helios-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 18m 30s | 220.5k out | - | 1,254 LOC | [app](demos/helios-mistral-5-nano/app/index.html), [meta](demos/helios-mistral-5-nano/meta.json), [prompt](demos/helios-mistral-5-nano/prompt.txt) |
 | [Pelagic](demos/pelagic-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 6 | 16m 50s | 282.3k out | - | 82,739 LOC | [app](demos/pelagic-mistral-5-nano/app/index.html), [meta](demos/pelagic-mistral-5-nano/meta.json), [prompt](demos/pelagic-mistral-5-nano/prompt.txt) |
+| [Event Horizon](demos/event-horizon-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 9m 39s | 85.4k out | - | 2,101 LOC | [app](demos/event-horizon-mistral-5-nano/app/index.html), [meta](demos/event-horizon-mistral-5-nano/meta.json), [prompt](demos/event-horizon-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 

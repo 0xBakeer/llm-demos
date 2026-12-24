@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 48,
+    "demo_count": 49,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 3635385,
+    "total_tokens_output": 3720813,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 89418.0,
+    "total_wall_time_s": 89997.2,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 763161,
-    "total_files": 335
+    "total_lines": 765262,
+    "total_files": 343
   },
   "facets": {
     "models": [
@@ -4482,6 +4482,87 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "event-horizon-mistral-5-nano",
+      "title": "Event Horizon",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Real-time WebGL2 raymarched spinning black hole with Schwarzschild null-geodesic gravitational lensing, Doppler-beamed Keplerian accretion disk, photon ring, helical polar jets, warped spacetime grid with gravitational-wave ripples, dual-level bloom, and an 8,192-particle tidal disruption sandbox.",
+      "featured": false,
+      "created_at": "2026-12-24T23:43:09Z",
+      "category": "Astrophysics",
+      "tags": [
+        "WebGL2",
+        "Raymarching",
+        "GLSL",
+        "Astrophysics",
+        "Black Hole",
+        "Gravitational Lensing",
+        "Tidal Disruption",
+        "HDR Bloom",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as event-horizon-sandbox, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 33,
+        "wall_time_s": 579.2,
+        "tokens_output": 85428,
+        "tokens_input_uncached": 179584,
+        "tokens_cache_read": 2575232,
+        "tokens_prompt_total": 2754816,
+        "kv_cache_hit_pct": 93.5,
+        "note": "Single prompt run via Mistral Vibe CLI with internal headless Chrome Metal WebGL2 verification across all presets, palettes, and toggles, and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 8,
+        "total_lines": 2101,
+        "total_bytes": 70046,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/main.js",
+          "js/physics.js",
+          "js/renderer.js",
+          "js/shaders.js",
+          "js/ui.js",
+          "package.json"
+        ]
+      },
+      "highlights": [
+        "Null-geodesic GLSL ES 3.00 raymarcher rendering upper/lower lensed disk images, Doppler-beamed turbulent accretion disk, gravitational redshift, photon ring, and procedural Milky Way starfield.",
+        "Post-Newtonian orbital physics with perihelion precession, Roche-limit spaghettification into up to 8,192 glowing debris particles, binary star mergers, and drag-to-slingshot trajectory preview.",
+        "Warped spacetime grid with gravitational-wave ripples, GPU-procedural helical polar jets, dual-level HDR bloom, ACES tone mapping, and smoked-glass collapsible control deck."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4489,7 +4570,8 @@
       "event-horizon-sandbox",
       "event-horizon-flash",
       "event-horizon-gemini-helium",
-      "event-horizon-hy4-1-flash"
+      "event-horizon-hy4-1-flash",
+      "event-horizon-mistral-5-nano"
     ],
     [
       "ferrofluid-sculptor",
