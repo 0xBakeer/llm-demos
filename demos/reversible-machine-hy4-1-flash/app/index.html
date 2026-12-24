@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Reversible Machine — Chronal Partition Apparatus</title>
+<style>
+:root{
+  --void:#07090c;
+  --chassis:#11161c;
+  --panel:#151b22;
+  --plate:#0b0f14;
+  --line:#2b3541;
+  --line-bright:#3e4c5b;
+  --brass:#c8a464;
+  --brass-dim:#7b633b;
+  --amber:#f0b35c;
+  --cyan:#6fd6e6;
+  --violet:#b9a3e8;
+  --green:#8de0b0;
+  --ink:#e9e3d6;
+  --ink-dim:#8b97a5;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --serif:ui-serif,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    radial-gradient(ellipse 90% 60% at 50% -10%,#1b242e 0%,transparent 65%),
+    radial-gradient(ellipse 70% 50% at 50% 110%,#161e26 0%,transparent 70%),
+    var(--void);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+  padding:clamp(10px,2.2vw,30px);
+  overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);
+  opacity:.5;
+}
+.instrument{
+  position:relative;z-index:1;
+  max-width:1460px;margin:0 auto;
+  background:linear-gradient(165deg,#181f27 0%,#10151b 45%,#0c1015 100%);
+  border:1px solid var(--line-bright);
+  border-radius:10px;
+  box-shadow:
+    0 30px 90px rgba(0,0,0,.75),
+    0 0 0 1px rgba(200,164,100,.12) inset,
+    0 1px 0 rgba(255,255,255,.07) inset;
+  padding:clamp(12px,2vw,24px);
+}
+.instrument::after{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(200,164,100,.10);
+  border-radius:6px;pointer-events:none;
+}
+/* MASTHEAD */
+.masthead{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:4px 6px 18px;margin-bottom:18px;
+  border-bottom:1px solid var(--line);
+  position:relative;
+}
+.masthead::after{
+  content:"";position:absolute;left:6px;right:6px;bottom:-2px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(200,164,100,.45),transparent);
+}
+.emblem{width:52px;height:52px;flex:none;filter:drop-shadow(0 0 8px rgba(200,164,100,.25))}
+.title-block{flex:1;min-width:240px}
+.title-block h1{
+  font-family:var(--serif);font-weight:400;
+  font-size:clamp(20px,2.4vw,32px);letter-spacing:.14em;
+  margin:0;text-transform:uppercase;color:#f3ead9;
+  text-shadow:0 1px 0 #000,0 0 22px rgba(240,179,92,.16);
+}
+.title-block .subtitle{
+  font-family:var(--mono);font-size:10px;letter-spacing:.24em;
+  color:var(--brass);text-transform:uppercase;margin-top:5px;
+}
+.status-rack{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.lamp-group{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.lamp-label{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+.lamp-value{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink)}
+.led{width:8px;height:8px;border-radius:50%;background:var(--brass-dim);box-shadow:0 0 0 2px #080b0f,0 0 8px rgba(240,179,92,.6);flex:none}
+.led.on{background:var(--amber);box-shadow:0 0 0 2px #080b0f,0 0 12px var(--amber)}
+.led.cyan{background:var(--cyan);box-shadow:0 0 0 2px #080b0f,0 0 12px var(--cyan)}
+.led.green{background:var(--green);box-shadow:0 0 0 2px #080b0f,0 0 12px var(--green)}
+.led.red{background:#ef786c;box-shadow:0 0 0 2px #080b0f,0 0 12px #ef786c}
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.9fr);gap:20px;align-items:start}
+.stage-col,.console{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* STAGE FRAME */
+.stage-frame{
+  position:relative;
+  border:1px solid var(--line-bright);
+  border-radius:8px;
+  background:linear-gradient(155deg,#1b232c,#0c1015);
+  padding:14px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.06) inset;
+}
+.screw{position:absolute;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#6e7884,#283038 65%,#12171d);
+  box-shadow:0 1px 2px #000,0 0 0 1px rgba(200,164,100,.25);}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:1px;background:#0c1014;transform:rotate(38deg)}
+.screw.tl{top:7px;left:7px}.screw.tr{top:7px;right:7px}
+.screw.bl{bottom:7px;left:7px}.screw.br{bottom:7px;right:7px}
+.stage-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-dim);padding:2px 10px 10px;
+}
+.stage-bar strong{color:var(--brass);font-weight:600}
+.stage-bar .phase-tag{color:var(--cyan)}
+.canvas-wrap{
+  position:relative;width:100%;aspect-ratio:1/1;max-width:720px;margin:0 auto;
+  border-radius:5px;overflow:hidden;
+  background:var(--plate);
+  box-shadow:0 0 0 1px rgba(200,164,100,.28),0 0 0 5px #0c1015,0 0 0 6px #2d3742,
+             0 0 40px rgba(0,0,0,.8) inset;
+}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.stage-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:11px;padding:8px 10px 2px;
+  border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.09em;color:var(--ink-dim);
+}
+.stage-foot #ruleCaption{color:var(--ink)}
+.stage-foot .hint{color:var(--brass)}
+/* RULE PLATE */
+.ruleplate{
+  border:1px solid var(--line);border-radius:7px;
+  background:linear-gradient(180deg,#151c24,#10151b);
+  padding:12px 14px 14px;
+}
+.plate-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;
+  margin-bottom:11px;
+}
+.plate-title{font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--brass);text-transform:uppercase}
+.plate-note{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-dim)}
+.rules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rule{
+  border:1px solid var(--line);border-radius:5px;background:#0d1218;
+  padding:8px 6px;text-align:center;transition:border-color .2s,background .2s;
+  position:relative;
+}
+.rule.active{border-color:rgba(240,179,92,.5);background:#161a1e}
+.mini{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:2px;
+  width:34px;height:34px;margin:0 auto 7px;padding:2px;
+  border:1px solid #394652;border-radius:3px;background:#080b0f;
+}
+.mini i{display:block;border-radius:2px;background:#1b232c}
+.mini i.f{background:linear-gradient(135deg,var(--amber),#b8813a);box-shadow:0 0 5px rgba(240,179,92,.35)}
+.rule .glyph{display:block;font-family:var(--mono);font-size:13px;color:var(--cyan);letter-spacing:.05em}
+.rule .desc{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-dim);margin-top:2px}
+.rule .count{
+  display:inline-block;margin-top:6px;padding:1px 7px;border-radius:9px;
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;
+  background:#1d2730;color:var(--ink);border:1px solid var(--line);
+}
+.rule.active .count{background:rgba(240,179,92,.14);border-color:rgba(240,179,92,.4);color:var(--amber)}
+/* PANELS */
+.panel{
+  border:1px solid var(--line);border-radius:7px;
+  background:linear-gradient(175deg,#161d25,#10151b);
+  padding:13px 15px 15px;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset;
+}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--brass);padding-bottom:9px;margin-bottom:12px;border-bottom:1px solid var(--line);
+}
+.panel-head .idx{color:#6f5d3d;font-size:9px}
+/* CHRONOMETER */
+.chrono{
+  display:flex;align-items:stretch;gap:12px;
+}
+.odometer{
+  flex:1;min-width:0;
+  background:linear-gradient(180deg,#070a0e,#0e1319);
+  border:1px solid #3b4854;border-radius:4px;
+  padding:10px 14px;
+  box-shadow:0 2px 10px rgba(0,0,0,.7) inset,0 0 0 1px rgba(200,164,100,.14);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.odometer #tickValue{
+  font-family:var(--mono);font-size:clamp(30px,4vw,48px);font-weight:600;
+  letter-spacing:.06em;color:var(--amber);
+  text-shadow:0 0 18px rgba(240,179,92,.35);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.odometer #tickValue.negative{color:var(--cyan);text-shadow:0 0 18px rgba(111,214,230,.35)}
+.odometer .unit{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--ink-dim);text-align:right;line-height:1.6;text-transform:uppercase}
+.chrono-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meta-cell{background:#0d1218;border:1px solid var(--line);border-radius:4px;padding:7px 9px}
+.meta-cell .k{display:block;font-family:var(--mono);font-size:8px;letter-spacing:.18em;color:var(--ink-dim);text-transform:uppercase}
+.meta-cell .v{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--ink);margin-top:3px}
+/* CONTROLS */
+.transport-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}
+button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink);background:linear-gradient(180deg,#25303b,#182028);
+  border:1px solid #3d4b58;border-radius:4px;
+  padding:10px 8px;cursor:pointer;
+  box-shadow:0 2px 0 #090d11,0 1px 0 rgba(255,255,255,.07) inset;
+  transition:background .15s,border-color .15s,color .15s,transform .08s;
+  white-space:nowrap;
+}
+button:hover:not(:disabled){background:linear-gradient(180deg,#2c3946,#1d2730);border-color:var(--brass-dim);color:#fff}
+button:active:not(:disabled){transform:translateY(1px);box-shadow:0 1px 0 #090d11,0 1px 0 rgba(255,255,255,.05) inset}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{
+  border-color:rgba(240,179,92,.55);
+  background:linear-gradient(180deg,#3d3223,#241d15);
+  color:var(--amber);
+}
+button.primary:hover:not(:disabled){background:linear-gradient(180deg,#4c3e2a,#2c2318);border-color:var(--amber)}
+button.primary.playing{
+  border-color:rgba(141,224,176,.6);background:linear-gradient(180deg,#21392e,#15241d);color:var(--green);
+  box-shadow:0 2px 0 #090d11,0 0 14px rgba(141,224,176,.18) inset;
+}
+button.active-toggle{
+  border-color:rgba(111,214,230,.6);background:linear-gradient(180deg,#1b3540,#12232b);color:var(--cyan);
+}
+button.warn{border-color:rgba(239,120,108,.5);color:#f2a49b}
+button.wide{width:100%}
+.control-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.speed-row{margin-top:14px;display:flex;align-items:center;gap:12px}
+.speed-row label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase;white-space:nowrap}
+.speed-row input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,#3a4a58,#6b583a);outline:none;cursor:pointer;
+}
+.speed-row input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:14px;height:18px;border-radius:3px;
+  background:linear-gradient(180deg,#e2c48c,#a88347);border:1px solid #f2dab0;
+  box-shadow:0 2px 5px #000;
+}
+.speed-row input[type=range]::-moz-range-thumb{
+  width:14px;height:18px;border-radius:3px;border:1px solid #f2dab0;
+  background:linear-gradient(180deg,#e2c48c,#a88347);box-shadow:0 2px 5px #000;
+}
+.speed-val{font-family:var(--mono);font-size:11px;color:var(--amber);min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+/* OPTICS */
+.track-line{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#0c1117;border:1px solid var(--line);border-radius:4px;
+  padding:8px 10px;margin-bottom:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+}
+.track-line .k{font-size:9px;letter-spacing:.16em;color:var(--ink-dim);text-transform:uppercase}
+.track-line .v{color:var(--amber)}
+.edit-note{
+  font-family:var(--mono);font-size:10px;line-height:1.55;letter-spacing:.04em;
+  color:var(--ink-dim);padding:8px 10px;border-radius:4px;
+  border:1px dashed var(--line-bright);background:#0c1117;margin-top:10px;
+}
+.edit-note strong{color:var(--cyan);font-weight:600}
+/* DIAGNOSTICS */
+.test-status{
+  font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-dim);margin-bottom:8px;min-height:15px;
+}
+.bar-track{height:7px;border-radius:4px;background:#090d12;border:1px solid var(--line);overflow:hidden;margin-bottom:10px}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--brass),var(--cyan));transition:width .1s linear}
+.test-result{font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--ink-dim);min-height:32px}
+.test-result.pass{color:var(--green)}
+.test-result.fail{color:#ef786c}
+/* READOUT */
+.readout-wrap{
+  font-family:var(--mono);font-size:12px;line-height:1.45;letter-spacing:.18em;
+  background:#080c11;border:1px solid #2a3540;border-radius:4px;
+  padding:10px 12px;overflow-x:auto;
+  box-shadow:0 2px 10px rgba(0,0,0,.65) inset;
+}
+.readout-wrap .row{white-space:pre;display:block}
+.readout-wrap .axis{color:#5d6c7a}
+.readout-wrap .tracked{color:var(--amber);text-shadow:0 0 8px rgba(240,179,92,.7);font-weight:700}
+.readout-foot{
+  display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-dim);margin-top:8px;
+}
+.readout-foot .match{color:var(--green)}
+/* FOOTER */
+.footer{
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:18px;padding-top:12px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#637282;
+}
+.footer kbd{
+  display:inline-block;padding:1px 5px;border:1px solid var(--line-bright);border-radius:3px;
+  background:#0d1218;color:var(--ink-dim);font-family:var(--mono);font-size:9px;margin-right:3px;
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  .console{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .console .panel:last-child{grid-column:1/-1}
+}
+@media(max-width:640px){
+  .console{grid-template-columns:1fr}
+  .console .panel:last-child{grid-column:auto}
+  .rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .masthead{gap:10px}
+  .status-rack{gap:10px}
+  .stage-frame{padding:10px}
+}
+</style>
+</head>
+<body>
+<main class="instrument">
+  <header class="masthead">
+    <svg class="emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" stroke="#c8a464" stroke-width="1.2" opacity=".75"/>
+      <circle cx="32" cy="32" r="23" stroke="#3e4c5b" stroke-width="1"/>
+      <circle cx="32" cy="32" r="15" stroke="#c8a464" stroke-width=".9" stroke-dasharray="3 3" opacity=".7"/>
+      <ellipse cx="32" cy="32" rx="11" ry="23" stroke="#6fd6e6" stroke-width=".8" opacity=".55"/>
+      <ellipse cx="32" cy="32" rx="23" ry="11" stroke="#f0b35c" stroke-width=".8" opacity=".55"/>
+      <path d="M32 3v7M32 54v7M3 32h7M54 32h7" stroke="#c8a464" stroke-width="1.2"/>
+      <circle cx="32" cy="32" r="3.5" fill="#f0b35c"/>
+      <circle cx="32" cy="32" r="1.3" fill="#0b0f14"/>
+      <path d="M44 20a18 18 0 0 1 2 10" stroke="#6fd6e6" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M46 27l1 4-4-1" stroke="#6fd6e6" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="title-block">
+      <h1>The Reversible Machine</h1>
+      <div class="subtitle">Chronal Partition Apparatus · Mk IV · 8×8 Toroidal Field</div>
+    </div>
+    <div class="status-rack">
+      <div class="lamp-group"><span class="lamp-label">Drive</span><span class="lamp-value"><i class="led" id="ledDrive"></i><span id="lampDrive">IDLE</span></span></div>
+      <div class="lamp-group"><span class="lamp-label">Vector</span><span class="lamp-value"><i class="led cyan" id="ledVector"></i><span id="lampVector">FORWARD</span></span></div>
+      <div class="lamp-group"><span class="lamp-label">Field</span><span class="lamp-value"><i class="led" id="ledField"></i><span id="lampField">NOMINAL</span></span></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="stage-col">
+      <section class="stage-frame" aria-label="Simulation field">
+        <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+        <div class="stage-bar">
+          <span>Field · <strong id="phaseName">PHASE A</strong> <span class="phase-tag" id="phaseOffset">ORIGIN (0,0)</span></span>
+          <span id="partitionLabel">PARTITIONS · 2×2</span>
+        </div>
+        <div class="canvas-wrap"><canvas id="stage"></canvas></div>
+        <div class="stage-foot">
+          <span id="ruleCaption">Awaiting impulse.</span>
+          <span class="hint" id="interactionHint">Click a tile to track</span>
+        </div>
+      </section>
+
+      <section class="ruleplate" aria-label="Occupancy rotation rules">
+        <div class="plate-head">
+          <span class="plate-title">I · The Law of Occupancy</span>
+          <span class="plate-note">Tiles in each 2×2 block · live block count for next partition</span>
+        </div>
+        <div class="rules" id="rules">
+          <div class="rule" data-k="0"><div class="mini"><i></i><i></i><i></i><i></i></div><span class="glyph">—</span><span class="desc">0 TILES</span><span class="count">0</span></div>
+          <div class="rule" data-k="1"><div class="mini"><i class="f"></i><i></i><i></i><i></i></div><span class="glyph">↻ 90°</span><span class="desc">1 TILE</span><span class="count">0</span></div>
+          <div class="rule" data-k="2"><div class="mini"><i class="f"></i><i class="f"></i><i></i><i></i></div><span class="glyph">↻ 180°</span><span class="desc">2 TILES</span><span class="count">0</span></div>
+          <div class="rule" data-k="3"><div class="mini"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div><span class="glyph">↺ 90°</span><span class="desc">3 TILES</span><span class="count">0</span></div>
+          <div class="rule" data-k="4"><div class="mini"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div><span class="glyph">—</span><span class="desc">4 TILES</span><span class="count">0</span></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="console">
+      <section class="panel">
+        <div class="panel-head"><span>II · Chronometer</span><span class="idx">DISCRETE TICKS</span></div>
+        <div class="chrono">
+          <div class="odometer">
+            <span id="tickValue">0</span>
+            <span class="unit">Ticks<br>from datum</span>
+          </div>
+        </div>
+        <div class="chrono-meta">
+          <div class="meta-cell"><span class="k">Next Partition</span><span class="v" id="metaPartition">A · (0,0)</span></div>
+          <div class="meta-cell"><span class="k">Field Signature</span><span class="v" id="metaChecksum">00000000</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>III · Transport</span><span class="idx">DRIVE CONTROL</span></div>
+        <div class="transport-grid">
+          <button id="btnBack" title="Single step backward (←)">◀ STEP</button>
+          <button id="btnPlay" class="primary" title="Play / Pause (Space)">▶ ENGAGE</button>
+          <button id="btnFwd" title="Single step forward (→)">STEP ▶</button>
+        </div>
+        <div class="control-row">
+          <button id="btnReverse" class="wide" title="Toggle travel direction (R)">◀ REVERSE TIME</button>
+          <button id="btnReset" class="wide" title="Restore initial 8×8 configuration">↺ GENESIS</button>
+        </div>
+        <div class="speed-row">
+          <label for="speed">Rate</label>
+          <input id="speed" type="range" min="0.25" max="8" step="0.25" value="1.5">
+          <span class="speed-val" id="speedVal">1.50 /s</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>IV · Optics &amp; Editor</span><span class="idx">OBSERVATION</span></div>
+        <div class="control-row" style="margin-top:0">
+          <button id="btnPartitions" class="wide" title="Show 2×2 partitions (P)">⌗ PARTITIONS</button>
+          <button id="btnEdit" class="wide" title="Rearrange tiles while paused (E)">✎ EDIT FIELD</button>
+        </div>
+        <div class="control-row">
+          <button id="btnClearTrack" class="wide" title="Clear tracked tile (Esc)">◎ CLEAR TRACK</button>
+          <button id="btnLegend" class="wide" title="Toggle partition color key">ⓘ COLOUR KEY</button>
+        </div>
+        <div class="track-line"><span class="k">Tracked</span><span class="v" id="trackReadout">NONE</span></div>
+        <div class="edit-note" id="editNote">
+          <strong>OBSERVE</strong> · Click any lettered tile to lock the tracker onto it. It remains highlighted through every rotation and toroidal crossing.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>V · Reversibility Audit</span><span class="idx">100K ± 100K</span></div>
+        <div class="test-status" id="testStatus">STANDBY · MATHEMATICAL INVERSE ENGINE</div>
+        <div class="bar-track"><div class="bar-fill" id="testBar"></div></div>
+        <button id="btnTest" class="wide primary">⟳ RUN SELF-TEST</button>
+        <div class="test-result" id="testResult">Verifies 100,000 forward ticks followed by 100,000 inverse ticks from the present field, with no stored states.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span>VI · Field Readout</span><span class="idx">VERIFICATION</span></div>
+        <div class="readout-wrap" id="gridReadout"></div>
+        <div class="readout-foot">
+          <span id="readoutTick">TICK 0 · PHASE A</span>
+          <span id="genesisMatch">GENESIS: MATCH</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <span><kbd>Space</kbd>Run / Pause &nbsp; <kbd>←</kbd><kbd>→</kbd>Step &nbsp; <kbd>R</kbd>Reverse &nbsp; <kbd>P</kbd>Partitions &nbsp; <kbd>E</kbd>Edit &nbsp; <kbd>T</kbd>Self-Test</span>
+    <span>Odd ticks: (0,0) lattice · Even ticks: (1,1) lattice · Toroidal wrap</span>
+  </footer>
+</main>
+
+<script>
+(() => {
+'use strict';
+
+/* ================================================================
+   1. SIMULATION ENGINE — pure, stateless-per-tick reversible rules
+   Constant memory: one 64-byte field + one integer tick counter.
+   ================================================================ */
+const N = 8;
+const LETTERS = 'ABCDEFGHIJKLMNO';
+const GENESIS = 'AB..C..D' + 'E...F...' + '..GH....' + '..IJ....' +
+                'K......L' + '........' + '....MN..' + '.......O';
+
+function gridFromString(s) {
+  const g = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    const ch = s[i];
+    g[i] = ch === '.' ? 0 : LETTERS.indexOf(ch) + 1;
+  }
+  return g;
+}
+
+// Quarter-turn clockwise rotation of local (u,v) inside a 2x2 block.
+function rot2(u, v, q) {
+  switch (q) {
+    case 1: return [1 - v, u];
+    case 2: return [1 - u, 1 - v];
+    case 3: return [v, 1 - u];
+    default: return [u, v];
+  }
+}
+
+class Machine {
+  constructor(source = GENESIS, tick = 0) {
+    this.grid = typeof source === 'string' ? gridFromString(source) : new Uint8Array(source);
+    this.tick = tick;
+  }
+
+  // Occupancy k is invariant under rotation, so the same block and k
+  // identify the exact inverse rotation without any stored history.
+  // offset: 0 for the (0,0) lattice, 1 for the (1,1) lattice.
+  // forward: +1 applies the law, -1 applies its mathematical inverse.
+  apply(offset, forward) {
+    const g = this.grid;
+    const motions = [];
+    for (let by = 0; by < 4; by++) {
+      for (let bx = 0; bx < 4; bx++) {
+        const ax = (offset + bx * 2) & 7;
+        const ay = (offset + by * 2) & 7;
+        const index = (u, v) => (((ay + v) & 7) << 3) | ((ax + u) & 7);
+        const i00 = index(0, 0), i10 = index(1, 0);
+        const i01 = index(0, 1), i11 = index(1, 1);
+        const a = g[i00], b = g[i10], c = g[i01], d = g[i11];
+        const k = (a ? 1 : 0) + (b ? 1 : 0) + (c ? 1 : 0) + (d ? 1 : 0);
+        // Forward quarter-turns CW: k=0→0, 1→1, 2→2, 3→3 (=90° CCW), 4→0
+        let q = k === 1 ? 1 : k === 2 ? 2 : k === 3 ? 3 : 0;
+        if (!forward) q = (4 - q) & 3;
+        if (q === 0) continue;
+
+        const vals = [a, b, c, d];
+        for (let i = 0; i < 4; i++) {
+          const u = i & 1, v = i >> 1;
+          const [u2, v2] = rot2(u, v, q);
+          g[index(u2, v2)] = vals[i];
+          if (vals[i]) {
+            motions.push({
+              tile: vals[i],
+              fromX: ax + u, fromY: ay + v,
+              toX: ax + u2, toY: ay + v2,
+              cx: ax + 0.5, cy: ay + 0.5,
+              angle: q === 3 ? -Math.PI / 2 : q * Math.PI / 2,
+              offset, k, forward
+            });
+          }
+        }
+      }
+    }
+    return motions;
+  }
+
+  // Forward from tick n to n+1 uses offset n&1 (tick 1 odd → (0,0), tick 2 even → (1,1)).
+  stepForward() {
+    const offset = this.tick & 1;
+    const motions = this.apply(offset, true);
+    this.tick++;
+    return { motions, offset, direction: 1 };
+  }
+
+  // Reverse from tick n to n-1 inverts the transition that ran from n-1 to n,
+  // whose offset was (n-1)&1.
+  stepBackward() {
+    const offset = (this.tick - 1) & 1;
+    const motions = this.apply(offset, false);
+    this.tick--;
+    return { motions, offset, direction: -1 };
+  }
+
+  // Forward-looking occupancy histogram of a partition (for the rule plate).
+  histogram(offset) {
+    const h = [0, 0, 0, 0, 0];
+    const g = this.grid;
+    for (let by = 0; by < 4; by++) {
+      for (let bx = 0; bx < 4; bx++) {
+        const ax = (offset + bx * 2) & 7;
+        const ay = (offset + by * 2) & 7;
+        const idx = (u, v) => (((ay + v) & 7) << 3) | ((ax + u) & 7);
+        h[(g[idx(0,0)] ? 1 : 0) + (g[idx(1,0)] ? 1 : 0) +
+          (g[idx(0,1)] ? 1 : 0) + (g[idx(1,1)] ? 1 : 0)]++;
+      }
+    }
+    return h;
+  }
+}
+
+function checksum(grid) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < 64; i++) {
+    h ^= grid[i];
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).toUpperCase().padStart(8, '0');
+}
+
+/* ================================================================
+   2. INSTRUMENT STATE
+   ================================================================ */
+const engine = new Machine();
+const genesisBytes = new Uint8Array(engine.grid);
+
+const TILE_COLORS = [
+  '#f0b35c','#6fd6e6','#db916e','#9bd6a2','#c2a4e8',
+  '#e8d17e','#81b5ea','#e590ab','#8ad8c6','#e5a96f',
+  '#abd07e','#baa9ec','#78cadc','#e8c68c','#d891a2'
+];
+
+const ui = {
+  playing: false,
+  direction: 1,          // +1 forward, -1 backward
+  speed: 1.5,            // ticks per second
+  showPartitions: false,
+  showLegend: false,
+  editMode: false,
+  tracked: 0,            // tile id (1..15) or 0
+  picked: null,          // {x,y} in edit mode
+  dragOrigin: null,
+  dragging: false,
+  hover: null,           // {x,y}
+  anim: null,            // {motions, offset, direction, elapsed, duration, skip:Uint8Array}
+  accumulator: 0,
+  edited: false,
+  testRunning: false,
+  testAbort: false
+};
+
+const $ = id => document.getElementById(id);
+const canvas = $('stage');
+const ctx = canvas.getContext('2d');
+let view = { size: 0, cell: 0, ox: 0, oy: 0, width: 0, height: 0 };
+
+/* ================================================================
+   3. ANIMATION & PLAYBACK SCHEDULER
+   ================================================================ */
+function stepInterval() { return 1 / ui.speed; }
+function animDuration(manual) {
+  const interval = stepInterval();
+  return manual ? Math.min(0.85, Math.max(0.22, interval * 0.8))
+                : Math.min(1.2, Math.max(0.055, interval * 0.8));
+}
+
+function takeStep(dir, manual) {
+  const result = dir > 0 ? engine.stepForward() : engine.stepBackward();
+  ui.direction = dir;
+  const dur = animDuration(manual);
+  const skip = new Uint8Array(64);
+  for (const m of result.motions) {
+    skip[((m.toY & 7) << 3) | (m.toX & 7)] = 1;
+  }
+  ui.anim = {
+    motions: result.motions,
+    offset: result.offset,
+    direction: dir,
+    elapsed: 0,
+    duration: dur,
+    skip
+  };
+  ui.accumulator = 0;
+  refreshUI();
+  return result;
+}
+
+function setPlaying(on) {
+  if (ui.testRunning) return;
+  ui.playing = on;
+  if (on) ui.accumulator = 0;
+  refreshUI();
+}
+
+function flipDirection() {
+  ui.direction = -ui.direction;
+  ui.accumulator = 0;
+  refreshUI();
+}
+
+function nextOffset() {
+  return ui.direction < 0 ? ((engine.tick - 1) & 1) : (engine.tick & 1);
+}
+function activeOffset() {
+  return ui.anim ? ui.anim.offset : nextOffset();
+}
+
+function ease(t) { return t * t * (3 - 2 * t); }
+function wrapDelta(d) { return ((d + 4) % 8 + 8) % 8 - 4; }
+
+// Compute continuous unwrapped position of a moving tile at progress p.
+function motionPosition(m, p) {
+  const a = m.angle * ease(p);
+  const dx0 = wrapDelta(m.fromX - m.cx);
+  const dy0 = wrapDelta(m.fromY - m.cy);
+  const cs = Math.cos(a), sn = Math.sin(a);
+  const rx = dx0 * cs - dy0 * sn;
+  const ry = dx0 * sn + dy0 * cs;
+  return { x: m.cx + rx, y: m.cy + ry, angle: a, dx0, dy0 };
+}
+
+/* ================================================================
+   4. CANVAS RENDERING
+   ================================================================ */
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(rect.width * dpr), th = Math.round(rect.height * dpr);
+  if (canvas.width !== tw || canvas.height !== th) {
+    canvas.width = tw;
+    canvas.height = th;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const pad = Math.max(24, Math.round(Math.min(rect.width, rect.height) * 0.068));
+  view.width = rect.width;
+  view.height = rect.height;
+  view.cell = (Math.min(rect.width, rect.height) - pad * 2) / N;
+  view.ox = (rect.width - view.cell * N) / 2;
+  view.oy = (rect.height - view.cell * N) / 2;
+  view.size = view.cell * N;
+}
+
+function px(x) { return view.ox + x * view.cell; }
+function py(y) { return view.oy + y * view.cell; }
+
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawPlate() {
+  const w = view.width, h = view.height;
+  ctx.clearRect(0, 0, w, h);
+  const bg = ctx.createRadialGradient(w * .5, h * .45, 10, w * .5, h * .5, Math.max(w, h) * .75);
+  bg.addColorStop(0, '#121922');
+  bg.addColorStop(.55, '#0c1118');
+  bg.addColorStop(1, '#070a0e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Faint machined concentric rings behind the field
+  ctx.save();
+  ctx.strokeStyle = 'rgba(200,164,100,.045)';
+  ctx.lineWidth = 1;
+  const cx = view.ox + view.size / 2, cy = view.oy + view.size / 2;
+  for (let r = view.size * .12; r < view.size * .8; r += view.size * .12) {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Field bed
+  ctx.fillStyle = '#090d12';
+  ctx.fillRect(view.ox - 2, view.oy - 2, view.size + 4, view.size + 4);
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      if ((x + y) & 1) {
+        ctx.fillStyle = 'rgba(255,255,255,.012)';
+        ctx.fillRect(px(x), py(y), view.cell, view.cell);
+      }
+      // Tiny etched socket cross
+      ctx.strokeStyle = 'rgba(140,165,188,.08)';
+      ctx.lineWidth = 1;
+      const mx = px(x + .5), my = py(y + .5), t = Math.max(2, view.cell * .045);
+      ctx.beginPath();
+      ctx.moveTo(mx - t, my); ctx.lineTo(mx + t, my);
+      ctx.moveTo(mx, my - t); ctx.lineTo(mx, my + t);
+      ctx.stroke();
+    }
+  }
+  // Grid lines
+  ctx.strokeStyle = 'rgba(120,145,170,.17)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const gx = Math.round(px(i)) + .5, gy = Math.round(py(i)) + .5;
+    ctx.moveTo(gx, py(0)); ctx.lineTo(gx, py(N));
+    ctx.moveTo(px(0), gy); ctx.lineTo(px(N), gy);
+  }
+  ctx.stroke();
+  // Brass outer frame
+  ctx.strokeStyle = 'rgba(200,164,100,.42)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(view.ox - .5, view.oy - .5, view.size + 1, view.size + 1);
+
+  // Coordinate rulers
+  ctx.font = `${Math.max(8, Math.round(view.cell * .23))}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+  ctx.fillStyle = 'rgba(200,164,100,.62)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < N; i++) {
+    ctx.fillText(String(i), px(i + .5), view.oy - Math.max(10, view.cell * .24));
+    ctx.fillText(String(i), view.ox - Math.max(10, view.cell * .24), py(i + .5));
+  }
+  // Corner calibration ticks
+  ctx.strokeStyle = 'rgba(200,164,100,.35)';
+  for (let i = 0; i <= N; i++) {
+    const gx = px(i), gy = py(i), s = 3;
+    ctx.beginPath();
+    ctx.moveTo(gx, view.oy - s - 3); ctx.lineTo(gx, view.oy - 3);
+    ctx.moveTo(view.ox - s - 3, gy); ctx.lineTo(view.ox - 3, gy);
+    ctx.stroke();
+  }
+}
+
+const OCC_COLOR = [
+  'rgba(120,140,160,.28)',
+  'rgba(240,179,92,.72)',
+  'rgba(111,214,230,.72)',
+  'rgba(185,163,232,.72)',
+  'rgba(141,224,176,.55)'
+];
+const OCC_FILL = [
+  'rgba(120,140,160,.025)',
+  'rgba(240,179,92,.085)',
+  'rgba(111,214,230,.085)',
+  'rgba(185,163,232,.095)',
+  'rgba(141,224,176,.04)'
+];
+
+function blockOccupancy(offset, ax, ay) {
+  const g = engine.grid;
+  const at = (u, v) => g[(((ay + v) & 7) << 3) | ((ax + u) & 7)];
+  return (at(0,0) ? 1 : 0) + (at(1,0) ? 1 : 0) + (at(0,1) ? 1 : 0) + (at(1,1) ? 1 : 0);
+}
+
+function eachPartitionBlock(offset, fn) {
+  for (let by = 0; by < 4; by++) {
+    for (let bx = 0; bx < 4; bx++) {
+      const ax = (offset + bx * 2) & 7;
+      const ay = (offset + by * 2) & 7;
+      const k = blockOccupancy(offset, ax, ay);
+      const s = view.cell * 2;
+      for (let wy = -1; wy <= 1; wy++) {
+        for (let wx = -1; wx <= 1; wx++) {
+          const x = px(ax + wx * N), y = py(ay + wy * N);
+          if (x > view.ox + view.size || x + s < view.ox ||
+              y > view.oy + view.size || y + s < view.oy) continue;
+          fn(x, y, s, k);
+        }
+      }
+    }
+  }
+}
+
+function drawPartitionBorders(offset) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(view.ox, view.oy, view.size, view.size); ctx.clip();
+  eachPartitionBlock(offset, (x, y, s, k) => {
+    ctx.fillStyle = OCC_FILL[k];
+    ctx.fillRect(x, y, s, s);
+    ctx.strokeStyle = OCC_COLOR[k];
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeRect(x + .5, y + .5, s - 1, s - 1);
+    ctx.setLineDash([]);
+    const b = Math.max(6, s * .13);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + b); ctx.lineTo(x, y); ctx.lineTo(x + b, y);
+    ctx.moveTo(x + s - b, y); ctx.lineTo(x + s, y); ctx.lineTo(x + s, y + b);
+    ctx.moveTo(x + s, y + s - b); ctx.lineTo(x + s, y + s); ctx.lineTo(x + s - b, y + s);
+    ctx.moveTo(x + b, y + s); ctx.lineTo(x, y + s); ctx.lineTo(x, y + s - b);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawPartitionBadges(offset, direction) {
+  const reversed = direction < 0;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(view.ox, view.oy, view.size, view.size); ctx.clip();
+  eachPartitionBlock(offset, (x, y, s, k) => {
+    const cx = x + s / 2;
+    let glyph = '—';
+    if (k === 1) glyph = reversed ? '↺90°' : '↻90°';
+    else if (k === 2) glyph = '↻180°';
+    else if (k === 3) glyph = reversed ? '↻90°' : '↺90°';
+    const label = `${k} · ${glyph}`;
+    ctx.font = `600 ${Math.max(7, Math.round(s * .115))}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+    const bw = ctx.measureText(label).width + 10;
+    const bh = Math.max(12, s * .15);
+    const cy = Math.min(view.oy + view.size - bh / 2 - 1,
+                        Math.max(view.oy + bh / 2 + 1, y));
+    roundRect(cx - bw / 2, cy - bh / 2, bw, bh, 3);
+    ctx.fillStyle = 'rgba(9,13,18,.94)';
+    ctx.fill();
+    ctx.strokeStyle = OCC_COLOR[k];
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = OCC_COLOR[k];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, cx, cy + .5);
+  });
+  ctx.restore();
+}
+
+function drawTile(cx, cy, id, moving, tracked) {
+  const s = view.cell * (moving ? .80 : .78);
+  const X = px(cx) - s / 2, Y = py(cy) - s / 2;
+  const color = TILE_COLORS[(id - 1) % TILE_COLORS.length];
+  const r = s * .15;
+
+  ctx.save();
+  if (tracked) {
+    ctx.shadowColor = '#f0b35c';
+    ctx.shadowBlur = s * .5;
+  } else if (moving) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = s * .35;
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,.75)';
+    ctx.shadowBlur = s * .2;
+    ctx.shadowOffsetY = s * .055;
+  }
+  const grad = ctx.createLinearGradient(X, Y, X + s, Y + s);
+  grad.addColorStop(0, moving ? '#364250' : '#2c3642');
+  grad.addColorStop(.45, moving ? '#232c36' : '#1d252e');
+  grad.addColorStop(1, '#121820');
+  roundRect(X, Y, s, s, r);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  // Luminous rim
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = moving || tracked ? .95 : .62;
+  ctx.lineWidth = moving || tracked ? 1.8 : 1.25;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  // Inner engraved bevel
+  const inset = s * .075;
+  roundRect(X + inset, Y + inset, s - inset * 2, s - inset * 2, r * .7);
+  ctx.strokeStyle = 'rgba(255,255,255,.07)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // Top specular edge
+  ctx.beginPath();
+  ctx.moveTo(X + r, Y + 1); ctx.lineTo(X + s - r, Y + 1);
+  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.stroke();
+
+  // Corner rivets
+  const rv = s * .055, off = s * .135;
+  ctx.fillStyle = 'rgba(200,164,100,.35)';
+  for (const [rx, ry] of [[X+off,Y+off],[X+s-off,Y+off],[X+off,Y+s-off],[X+s-off,Y+s-off]]) {
+    ctx.beginPath(); ctx.arc(rx, ry, rv, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Upright engraved letter (never rotates with the block)
+  ctx.font = `600 ${Math.round(s * .48)}px ${getComputedStyle(document.documentElement).getPropertyValue('--serif')}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(0,0,0,.7)';
+  ctx.fillText(LETTERS[id - 1], X + s / 2, Y + s / 2 + s * .035 + 1);
+  ctx.fillStyle = tracked ? '#fff4de' : '#f2e9d8';
+  ctx.fillText(LETTERS[id - 1], X + s / 2, Y + s / 2 + s * .035);
+
+  if (tracked) {
+    const pulse = .5 + .5 * Math.sin(performance.now() / 220);
+    ctx.strokeStyle = `rgba(240,179,92,${.45 + pulse * .5})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X + s / 2, Y + s / 2, s * .64 + pulse * 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,179,92,.8)';
+    ctx.lineWidth = 1.2;
+    const t = s * .12, d = s * .72;
+    ctx.beginPath();
+    ctx.moveTo(X + s/2 - d - t, Y + s/2); ctx.lineTo(X + s/2 - d, Y + s/2);
+    ctx.moveTo(X + s/2 + d, Y + s/2); ctx.lineTo(X + s/2 + d + t, Y + s/2);
+    ctx.moveTo(X + s/2, Y + s/2 - d - t); ctx.lineTo(X + s/2, Y + s/2 - d);
+    ctx.moveTo(X + s/2, Y + s/2 + d); ctx.lineTo(X + s/2, Y + s/2 + d + t);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMotionArcs(m, pos, p) {
+  const color = m.k === 3 ? '#b9a3e8' : m.k === 1 ? '#f0b35c' : '#6fd6e6';
+  const startAngle = Math.atan2(pos.dy0, pos.dx0);
+  const sweep = pos.angle;
+  const radius = Math.hypot(pos.dx0, pos.dy0) * view.cell;
+  for (let wy = -1; wy <= 1; wy++) {
+    for (let wx = -1; wx <= 1; wx++) {
+      const cx = px(m.cx + wx * N), cy = py(m.cy + wy * N);
+      if (cx < view.ox - view.size || cx > view.ox + view.size * 2 ||
+          cy < view.oy - view.size || cy > view.oy + view.size * 2) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(view.ox, view.oy, view.size, view.size);
+      ctx.clip();
+      // Faint full guidance arc
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAngle, startAngle + sweep, sweep < 0);
+      ctx.strokeStyle = 'rgba(111,214,230,.14)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Bright travelled trail
+      if (Math.abs(sweep * p) > .01) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, startAngle + sweep * ease(p), sweep < 0);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = .42;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // Center pivot marker
+      ctx.fillStyle = 'rgba(200,164,100,.5)';
+      ctx.beginPath(); ctx.arc(cx, cy, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+function drawSeamCrossings(m, pos) {
+  // Detect where the rotation arc pierces the toroidal boundary and light the aperture.
+  const color = m.k === 3 ? '#b9a3e8' : m.k === 1 ? '#f0b35c' : '#6fd6e6';
+  const steps = 16;
+  let prevX = m.cx + (pos.dx0 * Math.cos(0) - pos.dy0 * Math.sin(0));
+  let prevY = m.cy + (pos.dx0 * Math.sin(0) + pos.dy0 * Math.cos(0));
+  ctx.save();
+  for (let i = 1; i <= steps; i++) {
+    const a = pos.angle * (i / steps);
+    const x = m.cx + (pos.dx0 * Math.cos(a) - pos.dy0 * Math.sin(a));
+    const y = m.cy + (pos.dx0 * Math.sin(a) + pos.dy0 * Math.cos(a));
+    for (const edge of [0, N]) {
+      if ((prevX - edge) * (x - edge) < 0) {
+        const f = (edge - prevX) / (x - prevX);
+        const yy = prevY + (y - prevY) * f;
+        const gy = ((yy % N) + N) % N;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color; ctx.shadowBlur = 10;
+        ctx.fillRect(px(edge) - 3, py(gy) - view.cell * .22, 6, view.cell * .44);
+        ctx.shadowBlur = 0;
+      }
+      if ((prevY - edge) * (y - edge) < 0) {
+        const f = (edge - prevY) / (y - prevY);
+        const xx = prevX + (x - prevX) * f;
+        const gx = ((xx % N) + N) % N;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color; ctx.shadowBlur = 10;
+        ctx.fillRect(px(gx) - view.cell * .22, py(edge) - 3, view.cell * .44, 6);
+        ctx.shadowBlur = 0;
+      }
+    }
+    prevX = x; prevY = y;
+  }
+  ctx.restore();
+}
+
+function drawEditOverlay() {
+  if (!ui.editMode) return;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(view.ox, view.oy, view.size, view.size); ctx.clip();
+  if (ui.hover) {
+    ctx.strokeStyle = 'rgba(111,214,230,.7)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px(ui.hover.x) + 2, py(ui.hover.y) + 2, view.cell - 4, view.cell - 4);
+  }
+  if (ui.picked) {
+    const x = px(ui.picked.x), y = py(ui.picked.y);
+    ctx.strokeStyle = '#6fd6e6';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x + 1, y + 1, view.cell - 2, view.cell - 2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(111,214,230,.14)';
+    ctx.fillRect(x + 1, y + 1, view.cell - 2, view.cell - 2);
+  }
+  ctx.restore();
+}
+
+function render() {
+  resizeCanvas();
+  drawPlate();
+  const anim = ui.anim;
+  const p = anim ? Math.min(1, anim.elapsed / anim.duration) : 0;
+  const partitionOffset = activeOffset();
+  const partitionDir = anim ? anim.direction : ui.direction;
+  if (ui.showPartitions) drawPartitionBorders(partitionOffset);
+
+  const skip = anim ? anim.skip : null;
+  const positions = new Map(); // tile id -> continuous position for tracker
+  if (anim) {
+    for (const m of anim.motions) {
+      const pos = motionPosition(m, p);
+      positions.set(m.tile, pos);
+      drawMotionArcs(m, pos, p);
+    }
+  }
+
+  // Clip tiles to the field bed so seam crossings pass cleanly through the aperture
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(view.ox, view.oy, view.size, view.size);
+  ctx.clip();
+
+  // Static tiles from the authoritative engine state
+  const g = engine.grid;
+  const tileCell = new Map();
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = (y << 3) | x;
+      const id = g[i];
+      if (!id) continue;
+      tileCell.set(id, { x, y });
+      if (skip && skip[i]) continue;
+      drawTile(x + .5, y + .5, id, false, id === ui.tracked);
+    }
+  }
+
+  // Moving tiles: draw wrapped copies so they glide continuously across seams
+  if (anim) {
+    for (const m of anim.motions) {
+      const pos = positions.get(m.tile);
+      for (let wy = -1; wy <= 1; wy++) {
+        for (let wx = -1; wx <= 1; wx++) {
+          const x = pos.x + wx * N, y = pos.y + wy * N;
+          if (x < -1 || x > N + 1 || y < -1 || y > N + 1) continue;
+          drawTile(x, y, m.tile, true, m.tile === ui.tracked);
+        }
+      }
+    }
+  }
+  ctx.restore();
+
+  if (ui.showPartitions) drawPartitionBadges(partitionOffset, partitionDir);
+  if (anim) for (const m of anim.motions) drawSeamCrossings(m, positions.get(m.tile));
+
+  drawEditOverlay();
+
+  // Tracker readout position
+  if (ui.tracked) {
+    const pos = positions.get(ui.tracked);
+    const cell = tileCell.get(ui.tracked);
+    const loc = pos
+      ? `(${((pos.x % N) + N) % N | 0},${((pos.y % N) + N) % N | 0}) · IN TRANSIT`
+      : cell ? `(${cell.x},${cell.y})` : '—';
+    $('trackReadout').textContent = `${LETTERS[ui.tracked - 1]} · ${loc}`;
+  }
+}
+
+/* ================================================================
+   5. DOM UI REFRESH
+   ================================================================ */
+function refreshUI() {
+  const tick = engine.tick;
+  const tv = $('tickValue');
+  tv.textContent = tick.toLocaleString('en-US');
+  tv.classList.toggle('negative', tick < 0);
+
+  const off = nextOffset();
+  const shownOff = activeOffset();
+  const phase = off === 0 ? 'A' : 'B';
+  $('phaseName').textContent = `PHASE ${shownOff === 0 ? 'A' : 'B'}`;
+  $('phaseOffset').textContent = shownOff === 0 ? 'ORIGIN (0,0)' : 'SHIFTED (1,1)';
+  $('metaPartition').textContent = `${phase} · (${off},${off})`;
+  $('metaChecksum').textContent = checksum(engine.grid);
+  $('partitionLabel').textContent = ui.showPartitions
+    ? 'PARTITION OVERLAY · ACTIVE' : 'PARTITION OVERLAY · HIDDEN';
+
+  $('ledDrive').className = 'led' + (ui.playing ? ' on' : '');
+  $('lampDrive').textContent = ui.playing ? 'RUNNING' : (ui.anim ? 'SETTLING' : 'IDLE');
+  $('ledVector').className = 'led ' + (ui.direction < 0 ? 'on' : 'cyan');
+  $('lampVector').textContent = ui.direction < 0 ? 'REVERSE' : 'FORWARD';
+  $('ledField').className = 'led ' + (ui.testRunning ? 'green' : (ui.editMode ? 'red' : ''));
+  $('lampField').textContent = ui.testRunning ? 'AUDITING' : (ui.editMode ? 'EDITING' : 'NOMINAL');
+
+  const play = $('btnPlay');
+  play.textContent = ui.playing ? '❚❚ PAUSE' : '▶ ENGAGE';
+  play.classList.toggle('playing', ui.playing);
+  $('btnReverse').textContent = ui.direction < 0 ? '▶ FORWARD TIME' : '◀ REVERSE TIME';
+  $('btnPartitions').classList.toggle('active-toggle', ui.showPartitions);
+  $('btnEdit').classList.toggle('active-toggle', ui.editMode);
+  $('btnEdit').disabled = ui.testRunning;
+  $('btnLegend').classList.toggle('active-toggle', ui.showLegend);
+  $('btnBack').disabled = ui.testRunning;
+  $('btnFwd').disabled = ui.testRunning;
+  $('btnReset').disabled = ui.testRunning;
+  $('speedVal').textContent = ui.speed.toFixed(2) + ' /s';
+
+  // Live rule histogram for the partition that will be applied next
+  const hist = engine.histogram(off);
+  document.querySelectorAll('#rules .rule').forEach(el => {
+    const k = +el.dataset.k;
+    el.querySelector('.count').textContent = hist[k];
+    el.classList.toggle('active', hist[k] > 0);
+    el.querySelector('.glyph').textContent =
+      ui.direction < 0
+        ? (k === 1 ? '↺ 90°' : k === 2 ? '↻ 180°' : k === 3 ? '↻ 90°' : '—')
+        : (k === 1 ? '↻ 90°' : k === 2 ? '↻ 180°' : k === 3 ? '↺ 90°' : '—');
+  });
+
+  // Caption describing the next transition in plain language
+  const caption = ui.direction < 0
+    ? `Inverse lattice (${off},${off}) — undo rotations by occupancy: 1 ↺90°, 2 ↻180°, 3 ↻90°.`
+    : `Lattice (${off},${off}) — rotate each 2×2 block by occupancy: 1 ↻90°, 2 ↻180°, 3 ↺90°.`;
+  $('ruleCaption').textContent = caption;
+  $('interactionHint').textContent = ui.editMode
+    ? 'EDIT · click a tile to lift, then a cell to place or swap'
+    : 'Click a tile to track';
+
+  const note = $('editNote');
+  if (ui.editMode) {
+    note.innerHTML = '<strong>EDITING</strong> · Click a tile to lift it, then click any cell to place it (occupied cells swap). You may also drag tiles. Physics remains reversible from any configuration.';
+  } else if (ui.showPartitions) {
+    note.innerHTML = '<strong>PARTITIONS</strong> · Amber = 1 tile (↻90°) · Cyan = 2 tiles (↻180°) · Violet = 3 tiles (↺90°). Dashed blocks spanning edges wrap around the torus.';
+  } else if (ui.showLegend) {
+    note.innerHTML = '<strong>COLOUR KEY</strong> · Each tile has its own rim colour to help the eye follow it through rotations and toroidal crossings.';
+  } else {
+    note.innerHTML = '<strong>OBSERVE</strong> · Click any lettered tile to lock the tracker onto it. It remains highlighted through every rotation and toroidal crossing.';
+  }
+
+  renderReadout();
+}
+
+function renderReadout() {
+  const g = engine.grid;
+  const out = [];
+  out.push(`<span class="row"><span class="axis">  01234567</span></span>`);
+  for (let y = 0; y < N; y++) {
+    let row = `<span class="row"><span class="axis">${y} </span>`;
+    for (let x = 0; x < N; x++) {
+      const id = g[(y << 3) | x];
+      const ch = id ? LETTERS[id - 1] : '.';
+      row += id === ui.tracked ? `<span class="tracked">${ch}</span>` : ch;
+    }
+    out.push(row + '</span>');
+  }
+  $('gridReadout').innerHTML = out.join('');
+  const phase = nextOffset() === 0 ? 'A' : 'B';
+  $('readoutTick').textContent = `TICK ${tickText()} · PHASE ${phase}`;
+  let same = true;
+  for (let i = 0; i < 64; i++) if (g[i] !== genesisBytes[i]) { same = false; break; }
+  const match = $('genesisMatch');
+  match.textContent = same ? 'GENESIS: MATCH' : 'GENESIS: ALTERED';
+  match.className = same ? 'match' : '';
+}
+function tickText() { return engine.tick.toLocaleString('en-US'); }
+
+/* ================================================================
+   6. AUTOMATED REVERSIBILITY TEST
+   ================================================================ */
+function nextFrame() { return new Promise(r => requestAnimationFrame(r)); }
+
+async function runSelfTest() {
+  if (ui.testRunning) { ui.testAbort = true; return; }
+  ui.testRunning = true;
+  ui.testAbort = false;
+  const wasPlaying = ui.playing;
+  ui.playing = false;
+  ui.anim = null;
+  ui.accumulator = 0;
+  const btn = $('btnTest');
+  btn.textContent = '■ ABORT AUDIT';
+  btn.classList.remove('primary');
+  btn.classList.add('warn');
+  $('testResult').textContent = '';
+  $('testResult').className = 'test-result';
+
+  const probe = new Machine(engine.grid, engine.tick);
+  const original = new Uint8Array(probe.grid);
+  const startTick = probe.tick;
+  const beforeHash = checksum(original);
+  const TOTAL = 100000;
+  const CHUNK = 4000;
+  const t0 = performance.now();
+  let aborted = false;
+
+  try {
+    for (let i = 0; i < TOTAL; i += CHUNK) {
+      const end = Math.min(i + CHUNK, TOTAL);
+      for (let t = i; t < end; t++) probe.stepForward();
+      $('testStatus').textContent = `FORWARD SWEEP · ${end.toLocaleString('en-US')} / 100,000`;
+      $('testBar').style.width = (end / (TOTAL * 2) * 100).toFixed(1) + '%';
+      await nextFrame();
+      if (ui.testAbort) { aborted = true; break; }
+    }
+    if (!aborted) {
+      for (let i = 0; i < TOTAL; i += CHUNK) {
+        const end = Math.min(i + CHUNK, TOTAL);
+        for (let t = i; t < end; t++) probe.stepBackward();
+        $('testStatus').textContent = `INVERSE SWEEP · ${end.toLocaleString('en-US')} / 100,000`;
+        $('testBar').style.width = ((TOTAL + end) / (TOTAL * 2) * 100).toFixed(1) + '%';
+        await nextFrame();
+        if (ui.testAbort) { aborted = true; break; }
+      }
+    }
+    const ms = Math.round(performance.now() - t0);
+    let pass = false;
+    if (!aborted) {
+      pass = probe.tick === startTick && checksum(probe.grid) === beforeHash;
+      for (let i = 0; i < 64; i++) if (probe.grid[i] !== original[i]) { pass = false; break; }
+      $('testStatus').textContent = pass ? 'AUDIT COMPLETE · EXACT RECOVERY' : 'AUDIT FAILED · STATE DIVERGENCE';
+      $('testResult').className = 'test-result ' + (pass ? 'pass' : 'fail');
+      $('testResult').innerHTML = pass
+        ? `<strong>PASS</strong> · 100,000 forward + 100,000 inverse ticks in ${ms.toLocaleString('en-US')} ms.<br>Signature ${beforeHash} → ${checksum(probe.grid)} · Tick ${startTick} → ${probe.tick}`
+        : `<strong>FAIL</strong> · Signature ${beforeHash} → ${checksum(probe.grid)} · Tick ${startTick} → ${probe.tick}`;
+      $('testBar').style.width = pass ? '100%' : '100%';
+    } else {
+      $('testStatus').textContent = 'AUDIT ABORTED';
+      $('testResult').textContent = 'Self-test interrupted by operator.';
+      $('testBar').style.width = '0%';
+    }
+  } finally {
+    ui.testRunning = false;
+    ui.testAbort = false;
+    btn.textContent = '⟳ RUN SELF-TEST';
+    btn.classList.add('primary');
+    btn.classList.remove('warn');
+    if (wasPlaying) ui.playing = true;
+    refreshUI();
+  }
+}
+
+/* ================================================================
+   7. INTERACTION
+   ================================================================ */
+function cellAt(e) {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left - view.ox) / view.cell);
+  const y = Math.floor((e.clientY - r.top - view.oy) / view.cell);
+  if (x < 0 || x >= N || y < 0 || y >= N) return null;
+  return { x, y };
+}
+
+function swapCells(a, b) {
+  const ai = (a.y << 3) | a.x, bi = (b.y << 3) | b.x;
+  const t = engine.grid[ai];
+  engine.grid[ai] = engine.grid[bi];
+  engine.grid[bi] = t;
+  ui.edited = true;
+  ui.anim = null;
+  refreshUI();
+}
+
+function toggleEdit() {
+  if (ui.testRunning) return;
+  ui.editMode = !ui.editMode;
+  if (ui.editMode) { ui.playing = false; ui.anim = null; }
+  ui.picked = null; ui.dragOrigin = null; ui.dragging = false;
+  ui.accumulator = 0;
+  refreshUI();
+}
+
+canvas.addEventListener('pointerdown', e => {
+  if (ui.testRunning) return;
+  const cell = cellAt(e);
+  if (!cell) return;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  if (ui.editMode) {
+    ui.hover = cell;
+    if (ui.picked) {
+      if (ui.picked.x !== cell.x || ui.picked.y !== cell.y) swapCells(ui.picked, cell);
+      ui.picked = null; ui.dragOrigin = null; ui.dragging = false;
+    } else if (engine.grid[(cell.y << 3) | cell.x]) {
+      ui.picked = cell;
+      ui.dragOrigin = cell;
+      ui.dragging = false;
+    } else {
+      ui.picked = null;
+    }
+    refreshUI();
+  } else {
+    const id = engine.grid[(cell.y << 3) | cell.x];
+    ui.tracked = id && id !== ui.tracked ? id : 0;
+    refreshUI();
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  const cell = cellAt(e);
+  ui.hover = cell;
+  if (ui.editMode && ui.dragOrigin && cell &&
+      (cell.x !== ui.dragOrigin.x || cell.y !== ui.dragOrigin.y)) {
+    const r = canvas.getBoundingClientRect();
+    const dx = e.clientX - r.left - view.ox - (ui.dragOrigin.x + .5) * view.cell;
+    const dy = e.clientY - r.top - view.oy - (ui.dragOrigin.y + .5) * view.cell;
+    if (Math.hypot(dx, dy) > view.cell * .35) ui.dragging = true;
+  }
+  canvas.style.cursor = ui.editMode
+    ? (ui.dragging ? 'grabbing' : (cell && engine.grid[(cell.y << 3) | cell.x] ? 'grab' : 'crosshair'))
+    : (cell && engine.grid[(cell.y << 3) | cell.x] ? 'pointer' : 'crosshair');
+});
+
+canvas.addEventListener('pointerup', e => {
+  if (!ui.editMode || !ui.dragOrigin) return;
+  const cell = cellAt(e);
+  if (ui.dragging && cell && (cell.x !== ui.dragOrigin.x || cell.y !== ui.dragOrigin.y)) {
+    swapCells(ui.dragOrigin, cell);
+    ui.picked = null;
+  }
+  ui.dragOrigin = null; ui.dragging = false;
+  refreshUI();
+});
+
+canvas.addEventListener('pointerleave', () => { ui.hover = null; });
+
+$('btnPlay').addEventListener('click', () => setPlaying(!ui.playing));
+$('btnFwd').addEventListener('click', () => { setPlaying(false); takeStep(1, true); });
+$('btnBack').addEventListener('click', () => { setPlaying(false); takeStep(-1, true); });
+$('btnReverse').addEventListener('click', flipDirection);
+$('btnReset').addEventListener('click', () => {
+  engine.grid.set(genesisBytes);
+  engine.tick = 0;
+  ui.anim = null;
+  ui.playing = false;
+  ui.accumulator = 0;
+  ui.tracked = 0;
+  ui.picked = null;
+  ui.edited = false;
+  refreshUI();
+});
+$('speed').addEventListener('input', e => {
+  ui.speed = parseFloat(e.target.value);
+  $('speedVal').textContent = ui.speed.toFixed(2) + ' /s';
+  if (ui.anim) ui.anim.duration = animDuration(false);
+});
+$('btnPartitions').addEventListener('click', () => {
+  ui.showPartitions = !ui.showPartitions;
+  refreshUI();
+});
+$('btnLegend').addEventListener('click', () => {
+  ui.showLegend = !ui.showLegend;
+  refreshUI();
+});
+$('btnEdit').addEventListener('click', toggleEdit);
+$('btnClearTrack').addEventListener('click', () => { ui.tracked = 0; refreshUI(); });
+$('btnTest').addEventListener('click', runSelfTest);
+
+document.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  const k = e.key.toLowerCase();
+  if (e.code === 'Space') { e.preventDefault(); setPlaying(!ui.playing); }
+  else if (e.key === 'ArrowRight' || k === '.') { e.preventDefault(); setPlaying(false); takeStep(1, true); }
+  else if (e.key === 'ArrowLeft' || k === ',') { e.preventDefault(); setPlaying(false); takeStep(-1, true); }
+  else if (k === 'r') flipDirection();
+  else if (k === 'p') { ui.showPartitions = !ui.showPartitions; refreshUI(); }
+  else if (k === 'e') toggleEdit();
+  else if (k === 't') runSelfTest();
+  else if (e.key === 'Escape') { ui.tracked = 0; ui.picked = null; ui.dragOrigin = null; refreshUI(); }
+});
+
+new ResizeObserver(() => { resizeCanvas(); render(); }).observe(canvas.parentElement);
+
+/* ================================================================
+   8. MAIN LOOP
+   ================================================================ */
+let lastTime = performance.now();
+function frame(now) {
+  const dt = Math.min(.1, (now - lastTime) / 1000);
+  lastTime = now;
+
+  if (ui.anim) {
+    ui.anim.elapsed += dt;
+    if (ui.anim.elapsed >= ui.anim.duration) {
+      ui.anim = null;
+      refreshUI();
+    }
+  } else if (ui.playing && !ui.testRunning) {
+    ui.accumulator += dt;
+    const interval = stepInterval();
+    if (ui.accumulator >= interval) {
+      ui.accumulator -= interval;
+      takeStep(ui.direction, false);
+    }
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+refreshUI();
+resizeCanvas();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

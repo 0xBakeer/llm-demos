@@ -1,24 +1,25 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 33,
-    "model_count": 12,
+    "demo_count": 34,
+    "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 783721,
+    "total_tokens_output": 840268,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 51725.6,
+    "total_wall_time_s": 52687.5,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 503038,
-    "total_files": 250
+    "total_lines": 504490,
+    "total_files": 251
   },
   "facets": {
     "models": [
       "DeepSeek-V4.1-Flash-1214",
       "Gemini 4 Helium",
       "HY4 Flash",
+      "HY4.1 Flash",
       "Lyria 4",
       "Mistral 5 Flash",
       "Mistral 5 Flash (Preview)",
@@ -3232,6 +3233,81 @@
         "failed_requests": 0,
         "controls_count": 0
       }
+    },
+    {
+      "slug": "reversible-machine-hy4-1-flash",
+      "title": "The Reversible Machine",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "Standalone zero-dependency Canvas 2D toroidal reversible cellular automaton instrument with O(1) 64-byte state, smooth wrapped arc motion across torus boundaries, live 2\u00d72 Margolus partition overlay and rule histogram, tile tracking, paused drag-and-drop editor, and abortable 100,000-tick forward/backward self-test.",
+      "featured": false,
+      "created_at": "2026-12-24T17:35:51Z",
+      "category": "Simulation",
+      "tags": [
+        "Canvas 2D",
+        "Reversible Computing",
+        "Cellular Automata",
+        "Margolus Partition",
+        "Toroidal",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as reversible-machine-deepseek, with zero manual code edits.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 49,
+        "tool_calls": 48,
+        "wall_time_s": 961.9,
+        "tokens_output": 56547,
+        "tokens_input_uncached": 126910,
+        "tokens_cache_read": 2781952,
+        "tokens_prompt_total": 2908862,
+        "kv_cache_hit_pct": 95.6,
+        "peak_context_tokens": 80762,
+        "note": "Single prompt run via omp CLI with internal headless Chrome and Node verification and zero manual code edits."
+      },
+      "code": {
+        "files_count": 1,
+        "total_lines": 1452,
+        "total_bytes": 58760,
+        "external_dependencies": 0,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Pure O(1) reversible physics engine holding only a 64-byte Uint8Array grid and integer tick counter with inverse block rotations computed directly from occupancy.",
+        "Continuous circular arc motion around block centers with wrapped copies and boundary piercing glow so seam crossings stay fluid and letters stay upright.",
+        "Live 2\u00d72 partition overlay with occupancy/rotation badges, rule histogram, odometer tick counter, tile tracking across torus seams, and click-and-drag paused editor.",
+        "Built-in abortable 100,000 forward + 100,000 backward self-test verifying exact genesis recovery alongside a live monospace grid readout."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -3281,7 +3357,8 @@
       "reversible-machine-deepseek",
       "reversible-machine-flash",
       "reversible-machine-nano",
-      "reversible-machine-gemini-helium"
+      "reversible-machine-gemini-helium",
+      "reversible-machine-hy4-1-flash"
     ],
     [
       "skyward-marches",
