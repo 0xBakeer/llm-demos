@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-36 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 590,172 lines of zero-dependency code.
+37 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 591,285 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,6 +52,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Reversible Machine](demos/reversible-machine-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 16m 02s | 56.5k out | - | 1,452 LOC | [app](demos/reversible-machine-hy4-1-flash/app/index.html), [meta](demos/reversible-machine-hy4-1-flash/meta.json), [prompt](demos/reversible-machine-hy4-1-flash/prompt.txt) |
 | [Pelagic](demos/pelagic-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 6 | 36m 42s | 313.5k out | - | 83,708 LOC | [app](demos/pelagic-hy4-1-flash/app/index.html), [meta](demos/pelagic-hy4-1-flash/meta.json), [prompt](demos/pelagic-hy4-1-flash/prompt.txt) |
 | [Event Horizon](demos/event-horizon-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 19m 02s | 74.0k out | - | 1,974 LOC | [app](demos/event-horizon-hy4-1-flash/app/index.html), [meta](demos/event-horizon-hy4-1-flash/meta.json), [prompt](demos/event-horizon-hy4-1-flash/prompt.txt) |
+| [HELIOS](demos/helios-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 34m 16s | 102.0k out | - | 1,113 LOC | [app](demos/helios-hy4-1-flash/app/index.html), [meta](demos/helios-hy4-1-flash/meta.json), [prompt](demos/helios-hy4-1-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 

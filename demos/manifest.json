@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 36,
+    "demo_count": 37,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 1227752,
+    "total_tokens_output": 1329796,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 56031.8,
+    "total_wall_time_s": 58087.7,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 590172,
-    "total_files": 269
+    "total_lines": 591285,
+    "total_files": 270
   },
   "facets": {
     "models": [
@@ -3481,6 +3481,86 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "helios-hy4-1-flash",
+      "title": "HELIOS",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "A monumental twelve-blade machined brass and steel iris diaphragm set in midnight petrol-blue enamel. Twelve cyclically interlocking curved blades close over a boiling apricot sun until a hairline of fire, radial corona, and diamond flare bloom at totality.",
+      "featured": false,
+      "created_at": "2026-12-24T17:54:06Z",
+      "category": "Interactive Instrument",
+      "tags": [
+        "Canvas 2D",
+        "Procedural",
+        "Iris",
+        "Eclipse",
+        "Machined Metal",
+        "Interactive Instrument",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as helios, with zero manual code edits. The shared verbatim prompt names the original HY4 Flash EXL3 / OpenCode setup.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 108,
+        "tool_calls": 111,
+        "wall_time_s": 2055.9,
+        "tokens_output": 102044,
+        "tokens_input_uncached": 568993,
+        "tokens_cache_read": 10195456,
+        "tokens_prompt_total": 10764449,
+        "kv_cache_hit_pct": 94.7,
+        "peak_context_tokens": 138687,
+        "note": "Single prompt run via omp CLI including 13 internal headless Chrome visual refinement checks across desktop and mobile viewports, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 1113,
+        "total_bytes": 44156,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Twelve cyclically tiled curved iris blades with satin machining grain, polished chamfered leading edges, and narrow cast shadows with continuous overlap around all 12 seams.",
+        "Rotating champagne-brass dial with knurled grip, engraved scale, countersunk slotted screws, incised HELIOS lettering, and fixed ten-o'clock directional reflections.",
+        "Procedural boiling apricot sun with white-hot limb, restrained halo, racing hairline of fire, radial corona, and rim diamond flare at totality.",
+        "Direct 1:1 rim dragging across the angle seam with inertial coasting, totality detent, automatic cycle resumption, Hide UI (H), and full offline file:// and HTTP compatibility."
+      ],
+      "controls": {
+        "scrub": "Drag the brass rim clockwise or counterclockwise (mouse or touch) to scrub and reverse the eclipse",
+        "hide_ui": "H hides or restores the fading hint overlay"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal, Playwright)",
+        "viewport": "1280x720; 390x844",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -3521,7 +3601,8 @@
     ],
     [
       "helios",
-      "helios-gemini-helium"
+      "helios-gemini-helium",
+      "helios-hy4-1-flash"
     ],
     [
       "lantern-tide",
