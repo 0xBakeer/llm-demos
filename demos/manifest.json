@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 42,
+    "demo_count": 43,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 2121671,
+    "total_tokens_output": 2307000,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 71784.3,
+    "total_wall_time_s": 74510.2,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 605230,
-    "total_files": 310
+    "total_lines": 640614,
+    "total_files": 311
   },
   "facets": {
     "models": [
@@ -3984,6 +3984,86 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "inside-the-loop-hy4-1-flash",
+      "title": "Inside the Loop \u2014 How AI Thinks Twice",
+      "subtitle": "HY4.1 Flash \u00b7 High",
+      "summary": "Standalone offline Three.js r180 and WebGL2 3D clockwork educational adventure explaining looped language models (Inkling 2 Mini: 6 entrance, 12 middle layers reused 3\u00d7, 6 exit) across a 7-chapter guided journey with floating islands, clickable iris memory gates, 48-vs-24 factory comparison, straight-to-loop morph, X-ray mode, and 5 animated ambiguous-word miniature scenes.",
+      "featured": false,
+      "created_at": "2026-12-24T19:36:57Z",
+      "category": "Educational 3D",
+      "tags": [
+        "Three.js",
+        "WebGL2",
+        "Educational 3D",
+        "Looped Transformer",
+        "Clockwork",
+        "HDR Bloom",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as inside-the-loop, with zero manual code edits.",
+      "model": {
+        "name": "HY4.1 Flash",
+        "deployment": "cloud",
+        "provider": "Tencent Hunyuan",
+        "checkpoint": "hy4-flash-dev-1215",
+        "quantization": "Cloud API",
+        "context_window": 983040,
+        "max_output_tokens": 65536
+      },
+      "runtime": {
+        "harness": "omp CLI",
+        "reasoning_effort": "high"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 287,
+        "tool_calls": 310,
+        "wall_time_s": 2725.9,
+        "tokens_output": 185329,
+        "tokens_input_uncached": 707083,
+        "tokens_cache_read": 46609152,
+        "tokens_prompt_total": 47316235,
+        "kv_cache_hit_pct": 98.5,
+        "peak_context_tokens": 250226,
+        "note": "Initial build pass with 4 internal Chrome visual refinement iterations followed by 1 resumed omp CLI pass to satisfy static line-length and JSDoc URL sanitization rules on the bundled Three.js output, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 35384,
+        "total_bytes": 1595093,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Seven-chapter guided 3D clockwork journey (116s, auto-start) on floating islands with brass, copper, and ceramic workshops, synchronized gears, glass energy conduits, waterfalls, and custom GLSL bloom.",
+        "Physically reuses the exact same 12 middle stations across three passes (6 entrance + 12 middle \u00d7 3 + 6 exit = 48 visits across 24 distinct stations) with persistent light trails, mechanical courier, and clickable iris memory gates.",
+        "Side-by-side animated comparison of a 48-station straight factory versus the 24-station looped Inkling 2 Mini factory, plus an animated straight-to-loop railway morph.",
+        "Full Explore mode with 1\u20135 journeys, roller-coaster/first-person/cinematic/overhead/orbit cameras, previous-journey stream toggle, 5 animated ambiguous-word miniature pairs (bat, mouse, bank, crane, ring), X-ray mode, slow motion, single-station stepping, and For Curious Minds glossary."
+      ],
+      "controls": {
+        "playback": "Play/pause, replay, previous/next chapter, fullscreen, and hide UI from the top bar or keyboard",
+        "explore": "Open Explore to change loop count (1\u20135), morph straight vs loop, toggle previous-journey stream, switch 5 word examples, toggle X-ray mode, or step station-by-station"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4015,7 +4095,8 @@
     ],
     [
       "inside-the-loop",
-      "inside-the-loop-gemini-helium"
+      "inside-the-loop-gemini-helium",
+      "inside-the-loop-hy4-1-flash"
     ],
     [
       "pelagic",
