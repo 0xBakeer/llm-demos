@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORIGAMI METAMORPHOSIS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Origami Metamorphosis interactive 3D gallery"></canvas>
+
+<div id="vignette" aria-hidden="true"></div>
+
+<header id="titleblock">
+  <div class="eyebrow">A STUDY IN FOLDED LIGHT</div>
+  <h1>ORIGAMI<span>METAMORPHOSIS</span></h1>
+  <div class="subline" id="modeCaption">Miura-Ori Kinetic Canopy</div>
+</header>
+
+<button id="showUi" class="show-ui" type="button" title="Show controls" aria-label="Show controls">CONTROLS</button>
+
+<aside id="dock" class="dock" aria-label="Gallery controls">
+  <div class="dock-head">
+    <div>
+      <div class="dock-kicker">ATELIER</div>
+      <div class="dock-title">Fold &amp; Light</div>
+    </div>
+    <button id="hideUi" class="icon-btn" type="button" title="Hide UI" aria-label="Hide UI">HIDE</button>
+  </div>
+
+  <section class="group">
+    <div class="label">Architecture</div>
+    <div class="mode-grid" id="modeButtons">
+      <button class="mode-btn active" data-mode="0" type="button"><span class="num">01</span>Miura-Ori Canopy</button>
+      <button class="mode-btn" data-mode="1" type="button"><span class="num">02</span>Crane Flock</button>
+      <button class="mode-btn" data-mode="2" type="button"><span class="num">03</span>Waterbomb Bloom</button>
+      <button class="mode-btn" data-mode="3" type="button"><span class="num">04</span>Hyperbolic Saddle</button>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="label">Paper &amp; Light</div>
+    <div class="theme-grid" id="themeButtons">
+      <button class="theme-btn active" data-theme="0" type="button"><span class="swatch kintsugi"></span>Kintsugi</button>
+      <button class="theme-btn" data-theme="1" type="button"><span class="swatch washi"></span>Washi</button>
+      <button class="theme-btn" data-theme="2" type="button"><span class="swatch obsidian"></span>Obsidian</button>
+    </div>
+  </section>
+
+  <section class="group sliders">
+    <label class="slider-row">
+      <span class="slider-name">Fold Phase <em id="foldVal">42%</em></span>
+      <input id="foldSlider" type="range" min="0" max="100" value="42" step="0.1">
+    </label>
+    <label class="slider-row">
+      <span class="slider-name">Wind / Ripple <em id="windVal">65%</em></span>
+      <input id="windSlider" type="range" min="0" max="100" value="65" step="0.1">
+    </label>
+    <label class="slider-row">
+      <span class="slider-name">Tempo <em id="tempoVal">60%</em></span>
+      <input id="tempoSlider" type="range" min="0" max="100" value="60" step="0.1">
+    </label>
+  </section>
+
+  <section class="group">
+    <div class="label">Gesture</div>
+    <div class="action-grid">
+      <button id="pulseBtn" class="action-btn primary" type="button">Fold Wave Pulse</button>
+      <button id="flockBtn" class="action-btn" type="button">Release Flock</button>
+      <button id="breatheBtn" class="action-btn toggle on" type="button">Auto-Breathe</button>
+      <button id="blueprintBtn" class="action-btn toggle" type="button">Crease Blueprint</button>
+    </div>
+  </section>
+
+  <div class="dock-foot">
+    <span>Drag to orbit &middot; Glide to ripple &middot; Click to pulse</span>
+  </div>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

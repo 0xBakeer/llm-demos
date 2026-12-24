@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-41 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 603,126 lines of zero-dependency code.
+42 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 605,230 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -57,6 +57,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Domino Cathedral](demos/domino-cathedral-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 39m 59s | 152.6k out | - | 4,017 LOC | [app](demos/domino-cathedral-hy4-1-flash/app/index.html), [meta](demos/domino-cathedral-hy4-1-flash/meta.json), [prompt](demos/domino-cathedral-hy4-1-flash/prompt.txt) |
 | [The Lantern Tide](demos/lantern-tide-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 1h 21m | 156.2k out | - | 1,947 LOC | [app](demos/lantern-tide-hy4-1-flash/app/index.html), [meta](demos/lantern-tide-hy4-1-flash/meta.json), [prompt](demos/lantern-tide-hy4-1-flash/prompt.txt) |
 | [Strata Fracture](demos/strata-fracture-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 56m 27s | 216.9k out | - | 3,651 LOC | [app](demos/strata-fracture-hy4-1-flash/app/index.html), [meta](demos/strata-fracture-hy4-1-flash/meta.json), [prompt](demos/strata-fracture-hy4-1-flash/prompt.txt) |
+| [Origami Metamorphosis](demos/origami-metamorphosis-hy4-1-flash/README.md) | `HY4.1 Flash` | `Cloud API` | Cloud API | 1 | 24m 15s | 184.4k out | - | 2,104 LOC | [app](demos/origami-metamorphosis-hy4-1-flash/app/index.html), [meta](demos/origami-metamorphosis-hy4-1-flash/meta.json), [prompt](demos/origami-metamorphosis-hy4-1-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 
