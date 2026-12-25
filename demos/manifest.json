@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 66,
+    "demo_count": 67,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 8868338,
+    "total_tokens_output": 9245922,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 132860.1,
+    "total_wall_time_s": 137667.8,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 1038303,
-    "total_files": 458
+    "total_lines": 1097041,
+    "total_files": 459
   },
   "facets": {
     "models": [
@@ -5891,6 +5891,77 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "inside-the-loop-mistral-5-flash",
+      "title": "Inside the Loop \u2014 How AI Thinks Twice",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Standalone Three.js r160 + WebGL2 3D clockwork educational journey built from scratch explaining looped language models across 7 guided chapters (~2 minutes) \u2014 from an ambiguous bat question through 48 straight workshops, a rising circular railway reusing 12 middle workshops three times, a gated notebook courier, side-by-side visit counters, and 7 unlockable interactive Explore experiments.",
+      "featured": false,
+      "created_at": "2026-12-25T16:17:22Z",
+      "category": "Educational 3D",
+      "tags": [
+        "WebGL2",
+        "Three.js",
+        "Procedural",
+        "Shaders",
+        "Education",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as inside-the-loop, with a second pass to unminify the bundled Three.js r160 source and strip comment URLs, and zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 178,
+        "wall_time_s": 4807.7,
+        "tokens_output": 377584,
+        "tokens_input_uncached": 1362086,
+        "tokens_cache_read": 32537088,
+        "tokens_prompt_total": 33899174,
+        "kv_cache_hit_pct": 96.0,
+        "note": "Initial full build across 11 source sections with 43/43 Playwright functional checks plus one Vibe CLI pass switching to unminified Three.js r160 and stripping comment/warning URLs, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 58738,
+        "total_bytes": 1552532,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Seven-chapter 3D clockwork story on two floating islands following a glowing information sphere through 48 straight workshops and a circular railway reusing 12 middle workshops exactly three times (48 total visits).",
+        "Explore mode (E) unlocking 7 interactive experiments: loop count 1\u20135, cinematic/first-person/overhead follow cameras, live loop-to-straight railway morph, golden clue stream toggle, 5 ambiguity questions with 3D pairs, X-ray mode, and slow-motion stepping.",
+        "Self-contained Three.js r160 + custom GLSL bloom/ACES post-processing (~74K instanced triangles) with scientific guardrails and an unlockable 'For curious minds' technical glossary."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5933,7 +6004,8 @@
       "inside-the-loop",
       "inside-the-loop-gemini-helium",
       "inside-the-loop-hy4-1-flash",
-      "inside-the-loop-mistral-5-nano"
+      "inside-the-loop-mistral-5-nano",
+      "inside-the-loop-mistral-5-flash"
     ],
     [
       "pelagic",

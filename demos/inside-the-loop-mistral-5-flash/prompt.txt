@@ -1,0 +1,413 @@
+Create a stunning, interactive, animated 3D educational experience called:
+
+"Inside the Loop — How AI Thinks Twice"
+
+The purpose is to explain how looped language models such as Inkling 2 Mini work to ordinary people who have absolutely no background in mathematics, programming, computer science or artificial intelligence.
+
+Imagine explaining this to a curious 10-year-old, a grandparent or someone who has just started using AI.
+
+The experience should feel like an interactive science museum combined with a beautifully animated cinematic adventure.
+
+Make learning feel magical.
+
+CORE CREATIVE CONCEPT
+
+Build a living, miniature mechanical world inside an AI model.
+
+Imagine an enormous floating island containing a beautiful clockwork factory, suspended railway tracks, transparent glass tubes, rotating golden gears, glowing crystals, moving platforms and tiny mechanical creatures responsible for processing information.
+
+The entire world should be alive.
+
+Information travels through this world inside a beautiful, glowing, transparent sphere containing floating symbols, shapes and fragments of light.
+
+The viewer follows this sphere on its journey through the model.
+
+The most important feature is a spectacular circular railway that takes information back through the same processing machinery multiple times.
+
+The viewer must immediately understand the concept of a loop simply by watching the animation.
+
+EDUCATIONAL STORY
+
+Create an animated guided journey divided into seven chapters.
+
+CHAPTER 1 — A SIMPLE QUESTION
+
+Begin with an ordinary question appearing in the sky:
+
+"A bat is hanging upside down inside a cave.
+What kind of bat is it?"
+
+Show two beautiful miniature 3D possibilities:
+
+- A living bat with animated wings.
+- A wooden baseball bat.
+
+Explain in simple language:
+
+"Some words can mean different things. How does an AI work out what you mean?"
+
+The words transform into glowing pieces of information and enter the miniature world through a magnificent mechanical gateway.
+
+CHAPTER 2 — HOW A REGULAR AI WORKS
+
+Show a traditional AI model as a long, straight railway passing through a series of different processing stations.
+
+Each station contains unique animated machinery.
+
+As the information sphere passes through each station, its internal arrangement changes.
+
+Explain:
+
+"Imagine a long line of workshops. Each workshop does something to the information and passes it to the next one."
+
+The sphere travels forward until it reaches the final station, where an answer appears.
+
+Make the movement intuitive and visually satisfying.
+
+CHAPTER 3 — WHAT IF WE REUSED THE WORKSHOPS?
+
+The camera pulls back dramatically.
+
+A second floating island emerges from the clouds.
+
+Its architecture is different.
+
+Instead of an extremely long railway, the middle section contains a giant circular railway passing through the same workshops.
+
+Animate a mechanical railway switch changing direction.
+
+The information sphere reaches the end of the middle section, but instead of continuing toward the exit, it turns around and enters the circular track again.
+
+Explain:
+
+"What if the same workshops could work on the information more than once?"
+
+Pause briefly so the viewer can appreciate the difference.
+
+CHAPTER 4 — THE THREE LOOPS
+
+This is the centerpiece of the experience.
+
+Represent the actual Inkling 2 Mini architecture using three visually distinct regions:
+
+- 6 entrance stations.
+- 12 reusable middle stations.
+- 6 exit stations.
+
+The entrance stations are visited once.
+The middle stations are visited three times.
+The exit stations are visited once.
+
+The same physical middle stations must be visibly reused.
+
+Do not create three separate copies of the middle section.
+
+FIRST PASS
+
+The information sphere enters the circular railway.
+
+Its internal fragments move, reorganize and form new patterns.
+
+Use a beautiful blue energy effect.
+
+A floating indicator displays:
+
+"First journey"
+
+Explain:
+
+"The model begins working with the information."
+
+SECOND PASS
+
+The sphere returns to the beginning of the same circular railway.
+
+A smaller stream of golden energy carries useful information from the previous journey into the next one.
+
+The machinery reacts differently because it now has additional information available.
+
+Use purple and golden energy effects.
+
+Display:
+
+"Second journey"
+
+Explain:
+
+"The same machinery works again, using information from its previous journey."
+
+THIRD PASS
+
+The sphere travels through the same machinery one last time.
+
+Its internal patterns become more organized.
+
+The previous journeys remain visible as faint, beautiful trails of light.
+
+Display:
+
+"Third journey"
+
+Explain:
+
+"The model gets another opportunity to process what it already knows."
+
+The railway switch finally opens the exit route.
+
+The sphere moves toward the final processing stations.
+
+CHAPTER 5 — WHAT GETS PASSED BETWEEN LOOPS?
+
+Create an incredible visual analogy.
+
+Imagine a tiny mechanical courier carrying a glowing notebook from one journey to the next.
+
+The notebook contains useful patterns collected during the previous journey.
+
+At every station, a miniature mechanical gate decides how much of that information should enter.
+
+Some gates open widely.
+Some open slightly.
+Some remain closed.
+
+Explain:
+
+"The model can use clues from its previous journey. It has learned how much of that information to use."
+
+Allow the viewer to click on a gate and watch information flowing through it in slow motion.
+
+Explain that the notebook is a visual metaphor for internal information.
+
+The AI does not literally write notes or have human thoughts.
+
+CHAPTER 6 — WHY IS THIS CLEVER?
+
+Create a spectacular side-by-side comparison.
+
+LEFT SIDE — A LONGER FACTORY
+
+Show 48 different processing stations arranged along a long winding railway.
+
+RIGHT SIDE — A LOOPED FACTORY
+
+Show 24 distinct processing stations, with the 12 middle stations reused three times.
+
+Animate both systems simultaneously.
+
+Display simple visual counters:
+
+                            Longer model     Inkling 2 Mini
+Different stations              48                 24
+Total station visits            48                 48
+Middle section reused           No                 Yes
+
+Visually demonstrate the construction cost analogy.
+
+The longer factory requires more separate machinery.
+
+The looped factory reuses machinery it already has.
+
+Explain:
+
+"You can build more workshops, or you can use some of the same workshops again."
+
+Then explain the trade-off:
+
+"Reusing workshops can reduce how much machinery you need. But traveling through them again still takes time and work."
+
+Make absolutely clear that the comparison illustrates architectural reuse. It does not prove that the two models have identical intelligence, speed, memory usage or performance.
+
+CHAPTER 7 — THE ANSWER
+
+Return to the original question.
+
+The information sphere enters an extraordinary decoding machine.
+
+Mechanical rings rotate, crystals illuminate and fragments of light assemble into a visible answer.
+
+"A flying animal."
+
+The miniature living bat unfolds its wings, wakes up and flies through the environment.
+
+The wooden baseball bat gently disappears.
+
+The camera follows the animated bat through the entire factory before pulling back to reveal the complete architecture.
+
+End with a memorable sentence:
+
+"Sometimes, intelligence comes from using the same tools in a smarter way."
+
+INTERACTIVE EXPERIMENTS
+
+After the guided experience, unlock a free-exploration mode.
+
+Let users experiment with the following:
+
+1. CHANGE THE NUMBER OF LOOPS
+
+Provide controls for one, two, three, four and five journeys.
+
+Visually demonstrate how the amount of processing changes while the same machinery is reused.
+
+Clearly label three journeys as the standard Inkling 2 Mini configuration.
+
+Label other loop counts as illustrative experiments.
+
+Do not fabricate accuracy improvements.
+
+2. FOLLOW THE INFORMATION
+
+Allow the camera to follow an individual information sphere through the entire model, like a roller-coaster ride.
+
+Include first-person, cinematic and overhead camera modes.
+
+3. REMOVE THE LOOP
+
+Let the user press a button that physically transforms the circular railway into a straight railway.
+
+Animate the machinery rearranging itself.
+
+Make the architectural difference immediately obvious.
+
+4. PREVIOUS JOURNEY INFORMATION
+
+Allow users to toggle the golden information stream between journeys.
+
+Show how the flow changes when previous information is available or unavailable.
+
+Explain that this is a simplified visualization of the model's learned message-passing mechanism.
+
+5. TRY DIFFERENT QUESTIONS
+
+Include several simple examples involving ambiguous words and everyday situations.
+
+Examples:
+
+- A mouse eating cheese versus a computer mouse.
+- A bank beside a river versus a financial bank.
+- A crane flying through the sky versus a construction crane.
+- A person wearing a ring versus a ringing telephone.
+
+Create miniature animated 3D objects for each example.
+
+6. X-RAY MODE
+
+Make the factory transparent.
+
+Reveal the internal flow of information, glowing pathways, active stations and connections between journeys.
+
+7. SLOW MOTION
+
+Allow users to slow down the animation, pause it and advance one processing station at a time.
+
+VISUAL QUALITY
+
+The experience must be visually extraordinary.
+
+Create a sophisticated, handcrafted miniature world with:
+
+- Highly detailed mechanical architecture.
+- Beautiful brass, copper, glass and ceramic materials.
+- Physically based rendering.
+- Transparent tubes containing moving luminous energy.
+- Thousands of animated particles.
+- Mechanical gears rotating in synchronization.
+- Tiny original robotic workers and flying couriers.
+- Moving railway switches and elevators.
+- Floating islands, waterfalls and vegetation.
+- Volumetric clouds and atmospheric perspective.
+- Dynamic shadows and realistic reflections.
+- Cinematic lighting and subtle bloom.
+- Depth of field and smooth camera transitions.
+- Animated information trails that persist across loops.
+- A visually spectacular transformation between straight and looped architectures.
+
+The entire environment should feel alive even when the viewer is doing nothing.
+
+Avoid simplistic cubes connected by arrows, generic neural-network diagrams, flat infographics and boring presentation slides.
+
+Make this something people would want to share simply because of how beautiful and clever it looks.
+
+USER EXPERIENCE
+
+- Start the animated educational journey automatically.
+- Target a guided experience lasting approximately 90 to 120 seconds.
+- Use short, friendly captions with a maximum of two sentences at a time.
+- Give viewers enough time to read every caption.
+- Highlight the exact object being explained.
+- Synchronize camera movements with the explanation.
+- Include play, pause, replay, previous chapter and next chapter.
+- Include fullscreen and hide-interface modes.
+- Support mouse, keyboard and touch interactions.
+- Allow users to explore freely at any time.
+
+SCIENTIFIC ACCURACY
+
+Base the explanation on the actual Inkling 2 Mini architecture.
+
+The standard model contains 24 distinct decoder layers:
+
+- 6 initial layers used once.
+- 12 middle layers used three times.
+- 6 final layers used once.
+
+This produces 48 layer applications while reusing the middle layers.
+
+Information from previous passes is incorporated through learned message passing.
+
+Important distinctions:
+
+- Internal looping happens before predicting the next piece of output text.
+- The model does not generate three complete answers and select the best one.
+- The model does not permanently learn new knowledge during these loops.
+- The model is not literally rereading the user's question.
+- Additional loops do not guarantee better answers.
+- Reusing parameters does not make computation free.
+- The animated clues and changing information patterns are educational metaphors, not recordings of the model's actual internal reasoning.
+
+Do not assign scientifically unsupported, fixed reasoning roles to individual loops.
+
+Include an optional "For curious minds" section that gradually introduces technical terminology for users who want to learn more.
+
+The main experience must remain understandable without opening this section.
+
+TECHNICAL REQUIREMENTS
+
+- Use Three.js, WebGL2 and custom GLSL shaders.
+- Create a fully functional browser-based experience.
+- Generate the 3D environment, geometry and animations procedurally.
+- No external network dependencies at runtime.
+- No live AI inference required.
+- No API keys required.
+- Include a standalone HTML file.
+- Maintain readable, organized source code.
+- Optimize performance using instanced geometry, batching, level of detail and adaptive rendering.
+- Target smooth performance on an Apple Silicon Mac Studio.
+- No audio.
+
+IMPLEMENTATION AND QUALITY CONTROL
+
+1. Plan the educational narrative and visual architecture.
+2. Build the complete interactive 3D experience.
+3. Launch it in a real browser using Playwright.
+4. Capture screenshots from every chapter.
+5. Inspect the screenshots for graphical quality, readability and educational clarity.
+6. Verify that information actually travels through the same middle stations three times.
+7. Test every interactive control.
+8. Perform at least three substantial visual refinement passes.
+9. Fix all rendering errors, animation defects and confusing explanations.
+10. Verify the final experience works offline.
+
+FINAL SUCCESS CRITERION
+
+Imagine showing this experience to someone who has never heard of a neural network.
+
+After watching it, they should be able to explain the concept to another person using their own words:
+
+"Instead of building a much bigger AI with more and more different parts, they let it use some of the same parts several times, carrying useful information from one journey to the next."
+
+If the viewer understands that, the educational experience has succeeded.
+
+If they also say, "Wow, I want to watch that again," the creative experience has succeeded.
+
+Aim for both. 
