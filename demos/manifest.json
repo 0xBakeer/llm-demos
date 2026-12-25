@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 61,
+    "demo_count": 62,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 7057340,
+    "total_tokens_output": 7391047,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 112794.7,
+    "total_wall_time_s": 115030.5,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 991764,
-    "total_files": 425
+    "total_lines": 996232,
+    "total_files": 439
   },
   "facets": {
     "models": [
@@ -5504,6 +5504,91 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "domino-cathedral-mistral-5-flash",
+      "title": "Domino Cathedral",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Custom 3D WebGL2 rigid-body domino monument engine featuring pivot-edge toppling and 6DOF tumbling physics, 2048px PCF shadow mapping, golden floor light ripples and mandala decals, shattering crystal pillars, seesaw spring launchers, three switchable monuments, three material themes, custom path drawing, sphere launcher, reverse rebuild, and Web Audio porcelain clacks.",
+      "featured": false,
+      "created_at": "2026-12-25T09:50:25Z",
+      "category": "Rigid-Body Physics",
+      "tags": [
+        "WebGL2",
+        "Physics",
+        "Rigid Body",
+        "Rigid-Body Physics",
+        "PCF Shadows",
+        "Web Audio",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as domino-cathedral, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 65,
+        "wall_time_s": 2235.8,
+        "tokens_output": 333707,
+        "tokens_input_uncached": 176739,
+        "tokens_cache_read": 17997824,
+        "tokens_prompt_total": 18174563,
+        "kv_cache_hit_pct": 99.0,
+        "note": "Single prompt run via Mistral Vibe CLI with internal Node physics regression suite and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 14,
+        "total_lines": 4468,
+        "total_bytes": 149852,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/audio.js",
+          "js/camera.js",
+          "js/geometry.js",
+          "js/main.js",
+          "js/math.js",
+          "js/physics.js",
+          "js/renderer.js",
+          "js/scenes.js",
+          "js/shaders.js",
+          "js/themes.js",
+          "js/ui.js",
+          "package.json"
+        ]
+      },
+      "highlights": [
+        "Custom 3D rigid-body physics core supporting pivot-edge toppling chains, free 6DOF tumbling, pendulums, spring-loaded seesaw launchers, glass chutes, shattering crystal pillars, shockwaves, and exact reverse rebuild.",
+        "Three switchable monuments (Grand Spiral Cathedral, Twin Helical Bridges, Kinetic Cascade Tower) and three material themes rendered with instancing, 2048px PCF shadow maps, additive golden floor decals, and ACES tonemapping.",
+        "Interactive Orbit, Draw Path, and Launch Sphere tools, bullet-time slow motion, damped orbital and wave-tracking cinematic cameras, and fully synthesized Web Audio porcelain clacks."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5525,7 +5610,8 @@
       "domino-cathedral",
       "domino-cathedral-gemini-helium",
       "domino-cathedral-hy4-1-flash",
-      "domino-cathedral-mistral-5-nano"
+      "domino-cathedral-mistral-5-nano",
+      "domino-cathedral-mistral-5-flash"
     ],
     [
       "strata-fracture",

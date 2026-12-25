@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOMINO CATHEDRAL</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="title">
+  <div id="title-main">DOMINO CATHEDRAL</div>
+  <div id="title-sub">drag to orbit &middot; scroll to zoom &middot; space to trigger &middot; click a domino to tip it</div>
+</div>
+
+<div id="dock">
+  <div id="dock-header">
+    <span id="dock-title">CONTROLS</span>
+    <button id="dock-collapse" title="Collapse panel">&ndash;</button>
+  </div>
+  <div id="dock-body">
+    <div class="btn-grid">
+      <button id="btn-trigger" class="primary">Trigger Cascade</button>
+      <button id="btn-bullet">Bullet-Time</button>
+      <button id="btn-rebuild">Reverse Rebuild</button>
+      <button id="btn-shock">Shockwave</button>
+    </div>
+    <div class="label">Mouse Tool</div>
+    <div class="pill-row">
+      <button class="mode-pill active" data-mode="orbit">Orbit</button>
+      <button class="mode-pill" data-mode="draw">Draw Path</button>
+      <button class="mode-pill" data-mode="launch">Launch Sphere</button>
+    </div>
+    <div class="label">Preset</div>
+    <select id="preset-select"></select>
+    <div class="label">Material Theme</div>
+    <select id="theme-select"></select>
+    <div class="slider-row">
+      <label for="gravity">Gravity</label>
+      <input type="range" id="gravity" min="0.2" max="2.5" step="0.05" value="1">
+      <span id="gravity-val" class="val">1.00&times;</span>
+    </div>
+    <div class="slider-row">
+      <label for="spacing">Spacing / Chain Speed</label>
+      <input type="range" id="spacing" min="0.7" max="1.6" step="0.05" value="1">
+      <span id="spacing-val" class="val">1.00&times;</span>
+    </div>
+    <div class="btn-grid three">
+      <button id="btn-cinematic">Cinematic Camera</button>
+      <button id="btn-sound" class="active">Sound: On</button>
+      <button id="btn-hide">Hide UI</button>
+    </div>
+    <div id="dock-hint">keys: space trigger &middot; T bullet &middot; R rebuild &middot; X shock &middot; C cinematic &middot; H hide &middot; 1&ndash;3 presets</div>
+  </div>
+</div>
+
+<button id="show-ui" style="display:none">Show UI</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
