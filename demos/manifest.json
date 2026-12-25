@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 52,
+    "demo_count": 53,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 4399814,
+    "total_tokens_output": 4637776,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 93470.6,
+    "total_wall_time_s": 94878.9,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 774296,
-    "total_files": 378
+    "total_lines": 776695,
+    "total_files": 385
   },
   "facets": {
     "models": [
@@ -4811,6 +4811,82 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "origami-metamorphosis-mistral-5-nano",
+      "title": "Origami Metamorphosis",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Sunlit WebGL2 kinematic origami gallery built from scratch with closed-form Miura-Ori rigid-fold kinematics, 2048\u00b2 PCF shadows, two-sided paper fiber and brushed foil shading, four switchable architectures (Miura-Ori Canopy, Crane Flock, Waterbomb Bloom, Hyperbolic Saddle), crease blueprints, and three gallery lighting themes.",
+      "featured": false,
+      "created_at": "2026-12-25T01:08:22Z",
+      "category": "Kinematics & Geometry",
+      "tags": [
+        "WebGL2",
+        "Kinematics",
+        "Geometry",
+        "Origami",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as origami-metamorphosis, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 84,
+        "wall_time_s": 1408.3,
+        "tokens_output": 237962,
+        "tokens_input_uncached": 729659,
+        "tokens_cache_read": 17338112,
+        "tokens_prompt_total": 18067771,
+        "kv_cache_hit_pct": 96.0,
+        "note": "Single prompt run via Mistral Vibe CLI with internal Miura kinematics precision checks and headless Chrome verification, and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 7,
+        "total_lines": 2399,
+        "total_bytes": 82299,
+        "files": [
+          "index.html",
+          "js/app.js",
+          "js/math.js",
+          "js/origami.js",
+          "js/renderer.js",
+          "js/shaders.js",
+          "style.css"
+        ]
+      },
+      "highlights": [
+        "Four kinematic architectures: exact closed-form 308-facet Miura-Ori Canopy, 120-crane folding and 3D boid murmuration flock, Waterbomb Geodesic Bloom dome, and Hyperbolic Pleated Saddle.",
+        "Two-sided GLSL paper shading with procedural matte fiber on the front, brushed metallic foil on the reverse, 2048\u00b2 PCF shadow mapping, drifting dust motes, and volumetric sunbeams.",
+        "Mountain/valley Crease Blueprint overlay, 0\u2013100% fold phase scrubber, auto-breathe, pointer wind-gust ripples, radial fold wave pulses, and three curated gallery themes."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4842,7 +4918,8 @@
     [
       "origami-metamorphosis",
       "origami-metamorphosis-gemini-helium",
-      "origami-metamorphosis-hy4-1-flash"
+      "origami-metamorphosis-hy4-1-flash",
+      "origami-metamorphosis-mistral-5-nano"
     ],
     [
       "inside-the-loop",

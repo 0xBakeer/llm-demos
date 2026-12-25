@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Origami Metamorphosis</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="fatal"></div>
+
+<div id="dock" class="dock">
+  <button id="dockToggle" class="dock-toggle" title="Collapse panel">&#8249;</button>
+  <div class="dock-body">
+    <header class="dock-head">
+      <h1>Origami Metamorphosis</h1>
+      <p>a kinetic paper gallery</p>
+    </header>
+
+    <section class="dock-section">
+      <label class="dock-label">Architecture</label>
+      <div class="seg seg-modes" id="modes">
+        <button data-mode="miura" class="active">Miura Canopy</button>
+        <button data-mode="crane">Crane Flock</button>
+        <button data-mode="waterbomb">Waterbomb Bloom</button>
+        <button data-mode="saddle">Hyperbolic Saddle</button>
+      </div>
+    </section>
+
+    <section class="dock-section">
+      <label class="dock-label">Paper &amp; Light</label>
+      <div class="seg" id="themes">
+        <button data-theme="kintsugi" class="active">Kintsugi</button>
+        <button data-theme="washi">Washi</button>
+        <button data-theme="obsidian">Obsidian</button>
+      </div>
+    </section>
+
+    <section class="dock-section sliders">
+      <label class="slider">
+        <span>Fold Phase <output id="foldOut">62%</output></span>
+        <input type="range" id="fold" min="0" max="100" value="62">
+      </label>
+      <label class="slider">
+        <span>Wind / Ripple <output id="windOut">40%</output></span>
+        <input type="range" id="wind" min="0" max="100" value="40">
+      </label>
+      <label class="slider">
+        <span>Tempo <output id="tempoOut">50%</output></span>
+        <input type="range" id="tempo" min="0" max="100" value="50">
+      </label>
+    </section>
+
+    <section class="dock-section row">
+      <button id="pulse" class="action">Fold Wave Pulse</button>
+      <button id="release" class="action">Release Flock</button>
+    </section>
+
+    <section class="dock-section row toggles">
+      <button id="breathe" class="toggle active">Auto-Breathe</button>
+      <button id="blueprint" class="toggle">Crease Blueprint</button>
+      <button id="hideUI" class="toggle">Hide UI</button>
+    </section>
+  </div>
+</div>
+
+<button id="showUI" class="show-ui" hidden>Show UI</button>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
