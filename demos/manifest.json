@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 58,
+    "demo_count": 59,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 6154837,
+    "total_tokens_output": 6390326,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 106898.7,
+    "total_wall_time_s": 108796.3,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 902019,
-    "total_files": 406
+    "total_lines": 903699,
+    "total_files": 407
   },
   "facets": {
     "models": [
@@ -5268,6 +5268,77 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "helios-mistral-5-flash",
+      "title": "HELIOS",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Single-file zero-dependency Canvas 2D mechanical eclipse instrument built from scratch with midnight petrol enamel, engraved blue-black bezel with six slotted screws, rotating knurled champagne-brass rim, 12 provably-tiling lune iris blades, boiling solar core, racing rim fire, radial totality corona with a 10 o'clock diamond flare, and tactile inertial drag scrubbing.",
+      "featured": false,
+      "created_at": "2026-12-25T08:02:26Z",
+      "category": "Interactive Instrument",
+      "tags": [
+        "Canvas 2D",
+        "Procedural",
+        "Iris",
+        "Eclipse",
+        "Machined Metal",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated skeleton workspace using the exact same verbatim prompt as helios (which includes the original prompt's local provenance sentence), with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 105,
+        "wall_time_s": 1897.6,
+        "tokens_output": 235489,
+        "tokens_input_uncached": 2082294,
+        "tokens_cache_read": 19106304,
+        "tokens_prompt_total": 21188598,
+        "kv_cache_hit_pct": 90.2,
+        "note": "Single prompt run via Mistral Vibe CLI in an isolated repo skeleton with six internal Chrome visual refinement rounds and 13 automated interaction checks, and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 1680,
+        "total_bytes": 54334,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "Twelve curved lune iris blades that provably tile the aperture continuously (including last-over-first overlap) beneath a rotating knurled champagne-brass rim and fixed engraved blue-black bezel.",
+        "Single continuous master phase driving iris closure, boiling apricot sun, racing hairline fire, radial totality corona, and a ten-o'clock diamond flare within the opening eight seconds.",
+        "Bidirectional pointer and touch drag with weighted coasting, a gentle detent at totality, automatic idle resume after 5 seconds, H-key overlay hide, and full offline file:// compatibility."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5324,7 +5395,8 @@
       "helios",
       "helios-gemini-helium",
       "helios-hy4-1-flash",
-      "helios-mistral-5-nano"
+      "helios-mistral-5-nano",
+      "helios-mistral-5-flash"
     ],
     [
       "lantern-tide",

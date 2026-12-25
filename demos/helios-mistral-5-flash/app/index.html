@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<!--
+  HELIOS — a playable mechanical eclipse.
+  One instrument, one gesture, one transformation. Silent.
+  Zero dependencies. Original procedural artwork. Canvas 2D.
+  Works from file:// and over a static HTTP server.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="icon" href="data:,">
+<title>HELIOS</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #030b11;
+  }
+  #stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    outline: none;
+  }
+  #hint {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    color: rgba(230, 211, 176, 0.72);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  #hint.visible {
+    opacity: 1;
+  }
+  @media (max-width: 520px) {
+    #hint { font-size: 11px; letter-spacing: 0.18em; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="hint">Drag the rim to turn time</div>
+<script>
+'use strict';
+(function () {
+
+/* =========================================================================
+   HELIOS — mechanical eclipse instrument
+   All geometry in world units: instrument outer radius = 1.
+   Light arrives from ten o'clock (upper left).
+   ========================================================================= */
+
+var TAU = Math.PI * 2;
+var DEG = Math.PI / 180;
+
+/* ---- geometry constants (world units) ---- */
+var N = 12;                    // blade count
+var PITCH = TAU / N;
+var RP = 0.60;                 // pivot pin radius
+var RHO = 1.15;                // blade edge-circle radius (gentle curvature)
+var E0 = 0.82;                 // open: edge-circle center distance (aperture = RHO-E0 = 0.33)
+var E1 = 1.145;                // closed: aperture ~ 0.005 (pinprick)
+var D0 = 150 * DEG;            // open: angular offset of edge center from pivot angle
+var CHAMBER = 0.50;            // visible blade chamber radius (stator inner edge)
+var BLADE_CLIP = 0.506;        // blades tuck slightly under the stator
+var SUN_R = 0.27;              // sun disc radius
+var STATOR_OUT = 0.70;         // stator ring outer radius
+var RIM_IN = 0.70;             // brass rim inner radius
+var RIM_OUT = 0.875;           // brass rim outer radius
+var KNURL_IN = 0.843;          // knurled grip band inner radius
+var BEZEL_OUT = 1.0;           // fixed bezel outer radius
+var SECTOR_HALF = 84 * DEG;    // blade angular sector half-width
+var LIGHT = { x: -0.866, y: -0.5 };   // direction toward the light (ten o'clock)
+var DIAMOND_ANG = -150 * DEG;  // canvas angle of the diamond flare (ten o'clock)
+
+/* ---- timing (phase a in [0,1), one full rim turn per cycle) ---- */
+var CYCLE = 13.0;              // seconds per automatic cycle
+var A = {
+  close0: 0.08, close1: 0.40,  // closing ramp
+  open0: 0.64, open1: 0.92,    // reopening ramp
+  fire0: 0.42, fire1: 0.50,    // hairline of fire sweep
+  cor0: 0.47, cor1: 0.56, cor2: 0.66,  // corona rise / peak / fall
+  dia0: 0.50, dia1: 0.55, dia2: 0.63,  // diamond flare
+  sunOut0: 0.44, sunOut1: 0.50,        // pinprick fades
+  sunIn0: 0.60, sunIn1: 0.70          // sun returns on reopening
+};
+var IDLE_RESUME = 5.0;         // seconds of stillness before auto cycle resumes
+var DETENT_A = 0.55;           // phase the mechanism catches at (corona peak)
+
+/* ---- solved geometry (filled by solveGeometry) ---- */
+var GEO = { D1: 0, phiMax: 0 };
+
+function solveGeometry() {
+  // Blade 0 pivot at angle 0: P = (RP, 0). Edge center O rotates rigidly about P.
+  var o0x = E0 * Math.cos(D0), o0y = E0 * Math.sin(D0);
+  var v0x = o0x - RP, v0y = o0y;
+  var l0 = v0x * v0x + v0y * v0y;
+  var cosD1 = (E1 * E1 + RP * RP - l0) / (2 * E1 * RP);
+  cosD1 = Math.max(-1, Math.min(1, cosD1));
+  var D1 = Math.acos(cosD1);
+  var o1x = E1 * Math.cos(D1), o1y = E1 * Math.sin(D1);
+  var v1x = o1x - RP, v1y = o1y;
+  var cross = v0x * v1y - v0y * v1x;
+  var dot = v0x * v1x + v0y * v1y;
+  GEO.D1 = D1;
+  GEO.phiMax = Math.atan2(cross, dot);
+}
+solveGeometry();
+
+/* ---- small math helpers ---- */
+function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+function smoothstep(a, b, x) {
+  var t = clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function normPi(a) {
+  while (a > Math.PI) a -= TAU;
+  while (a < -Math.PI) a += TAU;
+  return a;
+}
+function hash1(k) {
+  var s = Math.sin(k * 12.9898 + 4.1414) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+/* ---- phase functions ---- */
+function phaseOf(u) {
+  var a = (u / TAU) % 1;
+  if (a < 0) a += 1;
+  return a;
+}
+function closureAt(a) {
+  if (a < A.close0) return 0;
+  if (a < A.close1) return smoothstep(A.close0, A.close1, a);
+  if (a < A.open0) return 1;
+  if (a < A.open1) return 1 - smoothstep(A.open0, A.open1, a);
+  return 0;
+}
+function coronaAt(a) {
+  return smoothstep(A.cor0, A.cor1, a) * (1 - smoothstep(A.cor1, A.cor2, a));
+}
+function fireSweepAt(a) {
+  return clamp((a - A.fire0) / (A.fire1 - A.fire0), 0, 1);
+}
+function diamondAt(a) {
+  return smoothstep(A.dia0, A.dia1, a) * (1 - smoothstep(A.dia1, A.dia2, a));
+}
+function sunAlphaAt(a) {
+  return 1 - smoothstep(A.sunOut0, A.sunOut1, a) * (1 - smoothstep(A.sunIn0, A.sunIn1, a));
+}
+
+/* ---- iris geometry ---- */
+// Edge-circle center of blade i at closure c (rigid rotation about its pivot).
+function diskCenter(i, c, out) {
+  var th = i * PITCH;
+  var px = RP * Math.cos(th), py = RP * Math.sin(th);
+  var o0x = E0 * Math.cos(th + D0), o0y = E0 * Math.sin(th + D0);
+  var vx = o0x - px, vy = o0y - py;
+  var phi = GEO.phiMax * c;
+  var cs = Math.cos(phi), sn = Math.sin(phi);
+  out.x = px + vx * cs - vy * sn;
+  out.y = py + vx * sn + vy * cs;
+  return out;
+}
+
+// Exit radius of disk (O, RHO) along the ray at angle phi from the origin.
+// The origin lies inside every disk, so there is exactly one positive root.
+function circleExit(ox, oy, phi) {
+  var ux = Math.cos(phi), uy = Math.sin(phi);
+  var b = ox * ux + oy * uy;
+  var cc = ox * ox + oy * oy - RHO * RHO;
+  var disc = b * b - cc;
+  if (disc <= 0) return -1;
+  return b + Math.sqrt(disc);
+}
+
+/* ---- canvas & layout ---- */
+var canvas = document.getElementById('stage');
+var ctx = canvas.getContext('2d');
+var hintEl = document.getElementById('hint');
+var W = 0, H = 0, cx = 0, cy = 0, R = 0, dpr = 1;
+
+/* ---- cached textures ---- */
+var enamelCanvas = null;
+var bezelSprite = null;
+var statorSprite = null;
+var rimSprite = null;       // HELIOS engraving + index mark (rim-local frame)
+var chamberTexture = null;  // concentric machining marks over the blade chamber
+var noiseTile = null;       // sun surface noise
+var screwSprite = null;
+var pinSprite = null;
+var latheMarks = [];        // precomputed rim lathe marks {r, a1, a2}
+var brushArcs = [];         // precomputed fine rim brushing {r, a, w}
+
+/* ---- state ---- */
+var state = {
+  u: 0.03 * TAU,       // unwrapped rim angle (radians); phase = u/TAU mod 1
+  v: 0,                // angular velocity while coasting
+  mode: 'auto',        // auto | drag | coast | hold
+  autoBlend: 1,
+  dragging: false,
+  pointerAngle: 0,
+  lastMoveT: 0,
+  lastInput: -1e9,
+  startT: 0,
+  hintDismissed: false,
+  hintOverride: null   // null = auto, true/false = manual (H key)
+};
+
+/* =========================================================================
+   Texture construction
+   ========================================================================= */
+
+function makeCanvas(w, h) {
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.ceil(w));
+  c.height = Math.max(1, Math.ceil(h));
+  return c;
+}
+
+// Tileable value-noise tile for the sun surface (gray around 128).
+function buildNoiseTile() {
+  var S = 256;
+  var c = makeCanvas(S, S);
+  var g = c.getContext('2d');
+  var img = g.createImageData(S, S);
+  var grids = [];
+  var octaves = [
+    { cells: 8, amp: 0.55 },
+    { cells: 16, amp: 0.30 },
+    { cells: 32, amp: 0.15 }
+  ];
+  for (var o = 0; o < octaves.length; o++) {
+    var cells = octaves[o].cells;
+    var grid = new Float32Array(cells * cells);
+    for (var i = 0; i < grid.length; i++) grid[i] = Math.random();
+    grids.push({ cells: cells, grid: grid, amp: octaves[o].amp });
+  }
+  function sampleLayer(L, x, y) {
+    var cells = L.cells;
+    var fx = x * cells, fy = y * cells;
+    var x0 = Math.floor(fx), y0 = Math.floor(fy);
+    var tx = fx - x0, ty = fy - y0;
+    tx = tx * tx * (3 - 2 * tx);
+    ty = ty * ty * (3 - 2 * ty);
+    var x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+    x0 = ((x0 % cells) + cells) % cells;
+    y0 = ((y0 % cells) + cells) % cells;
+    var g00 = L.grid[y0 * cells + x0];
+    var g10 = L.grid[y0 * cells + x1];
+    var g01 = L.grid[y1 * cells + x0];
+    var g11 = L.grid[y1 * cells + x1];
+    var a = g00 + (g10 - g00) * tx;
+    var b = g01 + (g11 - g01) * tx;
+    return a + (b - a) * ty;
+  }
+  for (var y = 0; y < S; y++) {
+    for (var x = 0; x < S; x++) {
+      var v = 0;
+      for (var l = 0; l < grids.length; l++) {
+        v += sampleLayer(grids[l], x / S, y / S) * grids[l].amp;
+      }
+      var gray = Math.round(128 + (v - 0.5) * 300);
+      var idx = (y * S + x) * 4;
+      img.data[idx] = gray;
+      img.data[idx + 1] = gray;
+      img.data[idx + 2] = gray;
+      img.data[idx + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  noiseTile = c;
+}
+
+// Slotted screw head sprite (device px), lit from upper left.
+function buildScrewSprite(size) {
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var h = size / 2;
+  var r = size * 0.46;
+  // head
+  var grad = g.createRadialGradient(h - r * 0.35, h - r * 0.4, r * 0.1, h, h, r);
+  grad.addColorStop(0, '#aeb9c9');
+  grad.addColorStop(0.45, '#5d6a7d');
+  grad.addColorStop(0.85, '#2a3342');
+  grad.addColorStop(1, '#151c28');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(h, h, r, 0, TAU);
+  g.fill();
+  // rim
+  g.strokeStyle = 'rgba(5,8,14,0.9)';
+  g.lineWidth = Math.max(1, size * 0.05);
+  g.beginPath();
+  g.arc(h, h, r * 0.96, 0, TAU);
+  g.stroke();
+  // slot (angle varies per placement; drawn at 0 here, rotated at draw time)
+  g.save();
+  g.translate(h, h);
+  g.rotate(-0.5);
+  g.fillStyle = 'rgba(4,6,10,0.95)';
+  g.fillRect(-r * 0.78, -size * 0.045, r * 1.56, size * 0.09);
+  g.fillStyle = 'rgba(190,200,215,0.35)';
+  g.fillRect(-r * 0.78, size * 0.045, r * 1.56, size * 0.022);
+  g.restore();
+  // top-left glint
+  g.strokeStyle = 'rgba(225,233,245,0.5)';
+  g.lineWidth = Math.max(1, size * 0.03);
+  g.beginPath();
+  g.arc(h, h, r * 0.8, Math.PI * 1.05, Math.PI * 1.45);
+  g.stroke();
+  return c;
+}
+
+// Pivot pin sprite: small polished steel pin.
+function buildPinSprite(size) {
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var h = size / 2;
+  var r = size * 0.42;
+  var grad = g.createRadialGradient(h - r * 0.4, h - r * 0.45, r * 0.05, h, h, r);
+  grad.addColorStop(0, '#eef2f8');
+  grad.addColorStop(0.35, '#9aa8bc');
+  grad.addColorStop(0.8, '#3a4658');
+  grad.addColorStop(1, '#141a26');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(h, h, r, 0, TAU);
+  g.fill();
+  g.fillStyle = 'rgba(8,6,4,0.9)';
+  g.beginPath();
+  g.arc(h, h, r * 0.22, 0, TAU);
+  g.fill();
+  g.strokeStyle = 'rgba(240,230,205,0.55)';
+  g.lineWidth = Math.max(1, size * 0.035);
+  g.beginPath();
+  g.arc(h, h, r * 0.72, Math.PI * 1.02, Math.PI * 1.5);
+  g.stroke();
+  return c;
+}
+
+/* ---- enamel background (static, rebuilt on resize) ---- */
+function buildEnamel() {
+  var c = makeCanvas(W * dpr, H * dpr);
+  var g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // base: midnight petrol blue
+  var base = g.createRadialGradient(W * 0.42, H * 0.38, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.75);
+  base.addColorStop(0, '#0e2836');
+  base.addColorStop(0.55, '#081a26');
+  base.addColorStop(1, '#030d15');
+  g.fillStyle = base;
+  g.fillRect(0, 0, W, H);
+  // broad soft sheen from ten o'clock
+  var sheen = g.createRadialGradient(W * 0.30, H * 0.24, 0, W * 0.30, H * 0.24, Math.max(W, H) * 0.7);
+  sheen.addColorStop(0, 'rgba(140,180,200,0.09)');
+  sheen.addColorStop(0.5, 'rgba(115,155,180,0.035)');
+  sheen.addColorStop(1, 'rgba(100,140,165,0)');
+  g.fillStyle = sheen;
+  g.fillRect(0, 0, W, H);
+  // fine enamel grain (anti-banding)
+  if (noiseTile) {
+    g.globalAlpha = 0.025;
+    g.globalCompositeOperation = 'overlay';
+    var pat = g.createPattern(noiseTile, 'repeat');
+    g.fillStyle = pat;
+    g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+  }
+  // vignette
+  var vig = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.35, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.30)');
+  g.fillStyle = vig;
+  g.fillRect(0, 0, W, H);
+  // instrument contact shadow on the enamel (light from upper left)
+  g.save();
+  g.translate(cx + R * 0.045, cy + R * 0.06);
+  g.scale(1, 0.985);
+  var sh = g.createRadialGradient(0, 0, R * 0.92, 0, 0, R * 1.22);
+  sh.addColorStop(0, 'rgba(0,0,0,0.55)');
+  sh.addColorStop(0.6, 'rgba(0,0,0,0.28)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sh;
+  g.beginPath();
+  g.arc(0, 0, R * 1.22, 0, TAU);
+  g.fill();
+  g.restore();
+  enamelCanvas = c;
+}
+
+/* ---- fixed bezel sprite (chapter ring, scale, screws) ---- */
+function buildBezelSprite() {
+  var half = 1.04; // world half-size covered by the sprite
+  var size = Math.ceil(2 * half * R * dpr);
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var sd = size / (2 * half); // device px per world unit
+  g.setTransform(sd, 0, 0, sd, size / 2, size / 2);
+  // now drawing in world units, origin at instrument center
+
+  function ringPath(r0, r1) {
+    g.beginPath();
+    g.arc(0, 0, r1, 0, TAU);
+    g.arc(0, 0, r0, 0, TAU, true);
+    g.closePath();
+  }
+  // world-space light gradient helper
+  function lightGrad(stops) {
+    var lg = g.createLinearGradient(LIGHT.x * 1.1, LIGHT.y * 1.1, -LIGHT.x * 1.1, -LIGHT.y * 1.1);
+    for (var i = 0; i < stops.length; i++) lg.addColorStop(stops[i][0], stops[i][1]);
+    return lg;
+  }
+
+  // base annulus 0.875 .. 1.0
+  ringPath(RIM_OUT, BEZEL_OUT);
+  g.fillStyle = lightGrad([
+    [0, '#31405a'],
+    [0.45, '#182338'],
+    [1, '#0a1220']
+  ]);
+  g.fill();
+
+  // concentric machining marks
+  g.save();
+  ringPath(RIM_OUT, BEZEL_OUT);
+  g.clip();
+  for (var r = RIM_OUT + 0.004; r < BEZEL_OUT; r += 0.0055) {
+    g.strokeStyle = 'rgba(140,160,190,' + (0.015 + Math.random() * 0.03).toFixed(3) + ')';
+    g.lineWidth = 0.0016;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.stroke();
+  }
+  g.restore();
+
+  // engraved chapter scale: ticks every 2 degrees, majors every 10
+  function engraveLine(x0, y0, x1, y1, w) {
+    g.strokeStyle = 'rgba(240,226,192,0.65)';
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(x0 + 0.0022, y0 + 0.0022);
+    g.lineTo(x1 + 0.0022, y1 + 0.0022);
+    g.stroke();
+    g.strokeStyle = 'rgba(3,6,12,0.95)';
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+  }
+  for (var d = 0; d < 360; d += 2) {
+    var ang = d * DEG - Math.PI / 2;
+    var major = (d % 10 === 0);
+    var r0 = major ? 0.928 : 0.938;
+    var r1 = 0.958;
+    var ca = Math.cos(ang), sa = Math.sin(ang);
+    engraveLine(ca * r0, sa * r0, ca * r1, sa * r1, major ? 0.0032 : 0.0018);
+  }
+  // numerals every 30 degrees
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  for (var d2 = 0; d2 < 360; d2 += 30) {
+    var a2 = d2 * DEG - Math.PI / 2;
+    g.save();
+    g.rotate(a2 + Math.PI / 2);
+    g.translate(0, -0.978);
+    g.font = '500 0.030px Georgia, serif';
+    g.fillStyle = 'rgba(240,226,192,0.6)';
+    g.fillText(String(d2), 0.0022, 0.0022);
+    g.fillStyle = 'rgba(4,7,13,0.95)';
+    g.fillText(String(d2), 0, 0);
+    g.restore();
+  }
+
+  // six slotted screws on the bezel
+  if (screwSprite) {
+    var ss = 0.052; // world size of screw sprite
+    for (var k = 0; k < 6; k++) {
+      var sa2 = k * 60 * DEG + 15 * DEG - Math.PI / 2;
+      var sx = Math.cos(sa2) * 0.903, sy = Math.sin(sa2) * 0.903;
+      g.save();
+      g.translate(sx, sy);
+      g.rotate(sa2 + Math.PI / 2 + k * 0.7);
+      g.drawImage(screwSprite, -ss / 2, -ss / 2, ss, ss);
+      g.restore();
+    }
+  }
+
+  // inner seam (against brass rim) and outer bevel
+  g.strokeStyle = 'rgba(2,4,8,0.9)';
+  g.lineWidth = 0.006;
+  g.beginPath();
+  g.arc(0, 0, RIM_OUT + 0.003, 0, TAU);
+  g.stroke();
+  // outer bevel catching the light
+  g.strokeStyle = lightGrad([
+    [0, 'rgba(226,238,252,0.85)'],
+    [0.4, 'rgba(120,140,165,0.35)'],
+    [1, 'rgba(6,10,18,0.9)']
+  ]);
+  g.lineWidth = 0.007;
+  g.beginPath();
+  g.arc(0, 0, BEZEL_OUT - 0.004, 0, TAU);
+  g.stroke();
+  g.strokeStyle = 'rgba(1,3,6,0.95)';
+  g.lineWidth = 0.004;
+  g.beginPath();
+  g.arc(0, 0, BEZEL_OUT - 0.0005, 0, TAU);
+  g.stroke();
+
+  bezelSprite = { canvas: c, half: half };
+}
+
+/* ---- stator ring sprite (pins, screws, bevels) ---- */
+function buildStatorSprite() {
+  var half = 0.74;
+  var size = Math.ceil(2 * half * R * dpr);
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var sd = size / (2 * half);
+  g.setTransform(sd, 0, 0, sd, size / 2, size / 2);
+
+  function ringPath(r0, r1) {
+    g.beginPath();
+    g.arc(0, 0, r1, 0, TAU);
+    g.arc(0, 0, r0, 0, TAU, true);
+    g.closePath();
+  }
+  function lightGrad(stops) {
+    var lg = g.createLinearGradient(LIGHT.x * 0.8, LIGHT.y * 0.8, -LIGHT.x * 0.8, -LIGHT.y * 0.8);
+    for (var i = 0; i < stops.length; i++) lg.addColorStop(stops[i][0], stops[i][1]);
+    return lg;
+  }
+
+  // base annulus CHAMBER .. STATOR_OUT
+  ringPath(CHAMBER, STATOR_OUT);
+  g.fillStyle = lightGrad([
+    [0, '#3a4c64'],
+    [0.5, '#1e2a3e'],
+    [1, '#0c1422']
+  ]);
+  g.fill();
+
+  // radial brushing
+  g.save();
+  ringPath(CHAMBER, STATOR_OUT);
+  g.clip();
+  for (var k = 0; k < 220; k++) {
+    var ang = Math.random() * TAU;
+    var r0 = CHAMBER + Math.random() * 0.02;
+    var r1 = STATOR_OUT - Math.random() * 0.02;
+    g.strokeStyle = 'rgba(150,170,200,' + (0.012 + Math.random() * 0.025).toFixed(3) + ')';
+    g.lineWidth = 0.0015;
+    g.beginPath();
+    g.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0);
+    g.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+    g.stroke();
+  }
+  // engraved hairline circles
+  [0.535, 0.668].forEach(function (rr) {
+    g.strokeStyle = 'rgba(235,220,185,0.28)';
+    g.lineWidth = 0.0022;
+    g.beginPath();
+    g.arc(0.0018, 0.0018, rr, 0, TAU);
+    g.stroke();
+    g.strokeStyle = 'rgba(3,6,11,0.9)';
+    g.beginPath();
+    g.arc(0, 0, rr, 0, TAU);
+    g.stroke();
+  });
+  g.restore();
+
+  // twelve pivot pins, each seated in a dark counterbore
+  if (pinSprite) {
+    var ps = 0.030;
+    for (var i = 0; i < N; i++) {
+      var a = i * PITCH - Math.PI / 2;
+      var px = Math.cos(a) * RP, py = Math.sin(a) * RP;
+      g.fillStyle = 'rgba(2,4,9,0.85)';
+      g.beginPath();
+      g.arc(px, py, ps * 0.62, 0, TAU);
+      g.fill();
+      g.save();
+      g.translate(px, py);
+      g.rotate(a + Math.PI / 2);
+      g.drawImage(pinSprite, -ps / 2, -ps / 2, ps, ps);
+      g.restore();
+    }
+  }
+  // six small screws between pins
+  if (screwSprite) {
+    var ss = 0.030;
+    for (var k2 = 0; k2 < 6; k2++) {
+      var a2 = k2 * 60 * DEG + 15 * DEG - Math.PI / 2;
+      g.save();
+      g.translate(Math.cos(a2) * 0.655, Math.sin(a2) * 0.655);
+      g.rotate(a2 * 1.7);
+      g.drawImage(screwSprite, -ss / 2, -ss / 2, ss, ss);
+      g.restore();
+    }
+  }
+
+  // inner bevel at CHAMBER: the rim of the closed iris — polished chamfer
+  g.strokeStyle = 'rgba(2,4,8,0.95)';
+  g.lineWidth = 0.005;
+  g.beginPath();
+  g.arc(0, 0, CHAMBER + 0.0035, 0, TAU);
+  g.stroke();
+  g.strokeStyle = lightGrad([
+    [0, 'rgba(240,246,255,1.0)'],
+    [0.42, 'rgba(150,170,198,0.55)'],
+    [1, 'rgba(8,12,20,0.95)']
+  ]);
+  g.lineWidth = 0.008;
+  g.beginPath();
+  g.arc(0, 0, CHAMBER + 0.0005, 0, TAU);
+  g.stroke();
+  // outer seam under the brass rim
+  g.strokeStyle = 'rgba(2,4,8,0.9)';
+  g.lineWidth = 0.005;
+  g.beginPath();
+  g.arc(0, 0, STATOR_OUT - 0.002, 0, TAU);
+  g.stroke();
+
+  statorSprite = { canvas: c, half: half };
+}
+
+/* ---- brass rim sprite: HELIOS engraving + index mark (rim-local) ---- */
+function buildRimSprite() {
+  var half = 0.90;
+  var size = Math.ceil(2 * half * R * dpr);
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var sd = size / (2 * half);
+  g.setTransform(sd, 0, 0, sd, size / 2, size / 2);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+
+  // HELIOS curved along r = 0.785, centered at the top (rim-local -90 deg)
+  var text = 'HELIOS';
+  var rText = 0.785;
+  var fontPx = 0.058;
+  g.font = '600 ' + fontPx + 'px Georgia, serif';
+  // measure to distribute letters along the arc
+  var widths = [];
+  var total = 0;
+  for (var i = 0; i < text.length; i++) {
+    var w = g.measureText(text[i]).width + fontPx * 0.42; // tracking
+    widths.push(w);
+    total += w;
+  }
+  var span = total / rText; // radians
+  var a = -Math.PI / 2 - span / 2;
+  function drawEngraved(ch, ang) {
+    g.save();
+    g.rotate(ang + Math.PI / 2);
+    g.translate(0, -rText);
+    // lit groove wall (offset away from the light)
+    g.fillStyle = 'rgba(248,232,190,0.95)';
+    g.fillText(ch, 0.0034, 0.0034);
+    // groove shadow
+    g.fillStyle = 'rgba(38,27,10,1.0)';
+    g.fillText(ch, 0, 0);
+    g.restore();
+  }
+  for (var j = 0; j < text.length; j++) {
+    var halfW = widths[j] / 2;
+    var angC = a + halfW / rText;
+    drawEngraved(text[j], angC);
+    a += widths[j] / rText;
+  }
+
+  // index mark at rim-local 0 rad (3 o'clock): engraved line + dot
+  g.save();
+  g.rotate(0 + Math.PI / 2);
+  g.translate(0, -0.815);
+  g.fillStyle = 'rgba(244,226,182,0.7)';
+  g.fillRect(-0.0016 + 0.002, -0.020 + 0.002, 0.0032, 0.040);
+  g.fillStyle = 'rgba(48,35,15,0.95)';
+  g.fillRect(-0.0016, -0.020, 0.0032, 0.040);
+  g.beginPath();
+  g.arc(0, 0.030, 0.006, 0, TAU);
+  g.fill();
+  g.restore();
+
+  rimSprite = { canvas: c, half: half };
+}
+
+/* ---- concentric machining marks over the blade chamber ---- */
+function buildChamberTexture() {
+  var half = BLADE_CLIP + 0.01;
+  var size = Math.ceil(2 * half * R * dpr);
+  var c = makeCanvas(size, size);
+  var g = c.getContext('2d');
+  var sd = size / (2 * half);
+  g.setTransform(sd, 0, 0, sd, size / 2, size / 2);
+  for (var r = 0.02; r < BLADE_CLIP; r += 0.0042) {
+    g.strokeStyle = 'rgba(160,180,210,' + (0.012 + Math.random() * 0.03).toFixed(3) + ')';
+    g.lineWidth = 0.0014 + Math.random() * 0.0012;
+    g.beginPath();
+    g.arc(0, 0, r, 0, TAU);
+    g.stroke();
+  }
+  chamberTexture = { canvas: c, half: half };
+}
+
+/* =========================================================================
+   Layout / resize
+   ========================================================================= */
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.ceil(W * dpr);
+  canvas.height = Math.ceil(H * dpr);
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  cx = W / 2;
+  cy = H / 2;
+  R = Math.min(W, H) * 0.455;
+  screwSprite = buildScrewSprite(Math.max(16, Math.round(0.052 * R * dpr)));
+  pinSprite = buildPinSprite(Math.max(12, Math.round(0.036 * R * dpr)));
+  if (!noiseTile) buildNoiseTile();
+  buildEnamel();
+  buildBezelSprite();
+  buildStatorSprite();
+  buildRimSprite();
+  buildChamberTexture();
+  // precompute rim lathe marks and brushing once (stable across frames)
+  latheMarks = [];
+  for (var lr = RIM_IN + 0.006; lr < KNURL_IN; lr += 0.0075) {
+    latheMarks.push({
+      r: lr,
+      a1: (0.05 + Math.random() * 0.06).toFixed(3),
+      a2: (0.03 + Math.random() * 0.05).toFixed(3)
+    });
+  }
+  brushArcs = [];
+  for (var br = RIM_IN + 0.002; br < RIM_OUT - 0.002; br += 0.0016) {
+    brushArcs.push({
+      r: br,
+      a: (0.03 + Math.random() * 0.09).toFixed(3),
+      w: Math.max(0.5, (0.0006 + Math.random() * 0.0009) * R)
+    });
+  }
+}
+
+/* =========================================================================
+   Rendering
+   ========================================================================= */
+
+// World -> screen helpers (screen space drawing, CSS px)
+function SX(wx) { return cx + wx * R; }
+function SY(wy) { return cy + wy * R; }
+
+// Build the aperture polygon (flat world coords) at closure c.
+var apBuf = new Float32Array(2 * 240);
+function aperturePolygon(c) {
+  var centers = [];
+  var tmp = { x: 0, y: 0 };
+  for (var i = 0; i < N; i++) {
+    diskCenter(i, c, tmp);
+    centers.push({ x: tmp.x, y: tmp.y });
+  }
+  var steps = 240;
+  for (var k = 0; k < steps; k++) {
+    var phi = (k / steps) * TAU;
+    var r = Infinity;
+    for (var j = 0; j < N; j++) {
+      var t = circleExit(centers[j].x, centers[j].y, phi);
+      if (t >= 0 && t < r) r = t;
+    }
+    if (!isFinite(r)) r = 0;
+    apBuf[2 * k] = Math.cos(phi) * r;
+    apBuf[2 * k + 1] = Math.sin(phi) * r;
+  }
+  return apBuf;
+}
+
+function traceAperturePath(poly) {
+  ctx.beginPath();
+  ctx.moveTo(SX(poly[0]), SY(poly[1]));
+  for (var k = 2; k < poly.length; k += 2) {
+    ctx.lineTo(SX(poly[k]), SY(poly[k + 1]));
+  }
+  ctx.closePath();
+}
+
+/* ---- sun, halo, aperture shadow ---- */
+function drawSun(c, a, t) {
+  var alpha = sunAlphaAt(a);
+  var poly = aperturePolygon(c);
+  ctx.save();
+  traceAperturePath(poly);
+  ctx.clip();
+
+  if (alpha > 0.003) {
+    // restrained halo inside the aperture
+    var halo = ctx.createRadialGradient(cx, cy, SUN_R * R * 0.85, cx, cy, SUN_R * R * 1.9);
+    halo.addColorStop(0, 'rgba(255,200,138,' + (0.42 * alpha).toFixed(3) + ')');
+    halo.addColorStop(0.45, 'rgba(255,170,100,' + (0.20 * alpha).toFixed(3) + ')');
+    halo.addColorStop(1, 'rgba(255,150,80,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - 2 * R, cy - 2 * R, 4 * R, 4 * R);
+
+    // sun body
+    var g = ctx.createRadialGradient(
+      cx - 0.07 * R, cy - 0.09 * R, SUN_R * R * 0.05,
+      cx, cy, SUN_R * R
+    );
+    g.addColorStop(0, '#fff9ee');
+    g.addColorStop(0.42, '#ffe6b8');
+    g.addColorStop(0.78, '#ffb96f');
+    g.addColorStop(1, '#ff9c50');
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, SUN_R * R, 0, TAU);
+    ctx.fill();
+
+    // boiling surface: two drifting noise layers
+    if (noiseTile) {
+      ctx.globalCompositeOperation = 'overlay';
+      var pat1 = ctx.createPattern(noiseTile, 'repeat');
+      var m1 = new DOMMatrix();
+      m1 = m1.translateSelf((t * 9) % 256, (t * 5.5) % 256);
+      m1 = m1.rotateSelf(t * 2.2);
+      m1 = m1.scaleSelf(0.85);
+      pat1.setTransform(m1);
+      ctx.globalAlpha = 0.50 * alpha;
+      ctx.fillStyle = pat1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, SUN_R * R, 0, TAU);
+      ctx.fill();
+
+      var pat2 = ctx.createPattern(noiseTile, 'repeat');
+      var m2 = new DOMMatrix();
+      m2 = m2.translateSelf(128 - (t * 6) % 256, 64 - (t * 8) % 256);
+      m2 = m2.rotateSelf(-t * 1.4);
+      m2 = m2.scaleSelf(1.6);
+      pat2.setTransform(m2);
+      ctx.globalAlpha = 0.34 * alpha;
+      ctx.fillStyle = pat2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, SUN_R * R, 0, TAU);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    // slow convection: dark cells and bright granules drifting on the surface
+    for (var b = 0; b < 5; b++) {
+      var ba = t * (0.04 + b * 0.013) + b * 2.1;
+      var br = SUN_R * (0.22 + 0.10 * Math.sin(t * 0.09 + b * 1.7));
+      var bx = cx + Math.cos(ba) * SUN_R * R * (0.30 + 0.10 * (b % 3));
+      var by = cy + Math.sin(ba * 1.13 + b) * SUN_R * R * (0.30 + 0.08 * (b % 2));
+      var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br * R);
+      var dark = b % 2 === 0;
+      ctx.globalCompositeOperation = dark ? 'multiply' : 'screen';
+      bg.addColorStop(0, dark ? 'rgba(214,140,80,0.55)' : 'rgba(255,236,200,0.50)');
+      bg.addColorStop(1, dark ? 'rgba(255,255,255,0)' : 'rgba(0,0,0,0)');
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      ctx.arc(bx, by, br * R, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // white-hot limb
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = 'rgba(255,251,238,0.95)';
+    ctx.lineWidth = Math.max(1.1, 0.005 * R);
+    ctx.beginPath();
+    ctx.arc(cx, cy, SUN_R * R * 0.988, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,224,170,0.35)';
+    ctx.lineWidth = Math.max(2, 0.014 * R);
+    ctx.beginPath();
+    ctx.arc(cx, cy, SUN_R * R * 0.975, 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // aperture inner shadow: the blades overhang the sun (scaled to the opening)
+  var apMax = 0;
+  for (var q = 0; q < poly.length; q += 2) {
+    var rq = Math.hypot(poly[q], poly[q + 1]);
+    if (rq > apMax) apMax = rq;
+  }
+  if (apMax > 0.02) {
+    var shScale = clamp(apMax / 0.12, 0.25, 1);
+    traceAperturePath(poly);
+    ctx.strokeStyle = 'rgba(1,3,7,' + (0.30 * shScale).toFixed(3) + ')';
+    ctx.lineWidth = 0.026 * R * shScale;
+    ctx.stroke();
+    traceAperturePath(poly);
+    ctx.strokeStyle = 'rgba(1,3,7,' + (0.5 * shScale).toFixed(3) + ')';
+    ctx.lineWidth = 0.012 * R * shScale;
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/* ---- the twelve blades ----
+   Each blade's visible face is the lune between its own edge circle and the
+   next blade's edge circle: outside disk i, inside disk i+1, within the
+   chamber. By the 12-fold symmetry these lunes tile the annulus exactly once
+   at every closure, so all seams are curved circle arcs, never straight clip
+   edges, and the overlap reads continuously all the way around, including
+   the last blade over the first. */
+var bladeCenters = [];
+for (var bi = 0; bi < N; bi++) bladeCenters.push({ x: 0, y: 0 });
+
+function buildOutsideDiskPath(ox, oy) {
+  var orad = RHO * R;
+  ctx.beginPath();
+  ctx.rect(cx - 1.3 * R, cy - 1.3 * R, 2.6 * R, 2.6 * R);
+  ctx.moveTo(ox + orad, oy);
+  ctx.arc(ox, oy, orad, 0, TAU);
+}
+
+function tracePolySubpath(poly) {
+  ctx.moveTo(SX(poly[0]), SY(poly[1]));
+  for (var k = 2; k < poly.length; k += 2) ctx.lineTo(SX(poly[k]), SY(poly[k + 1]));
+  ctx.closePath();
+}
+
+function drawBlades(c, t, sunA) {
+  var i, O;
+  for (i = 0; i < N; i++) diskCenter(i, c, bladeCenters[i]);
+
+  var poly = aperturePolygon(c);
+  var apR = 0;
+  for (i = 0; i < poly.length; i += 2) {
+    var rr = Math.hypot(poly[i], poly[i + 1]);
+    if (rr > apR) apR = rr;
+  }
+
+  // base coat over the annulus (never over the aperture) so antialiasing
+  // hairlines between lunes never show the sun through the seams
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, BLADE_CLIP * R, 0, TAU);
+  tracePolySubpath(poly);
+  ctx.clip('evenodd');
+  ctx.fillStyle = '#0a111c';
+  ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  ctx.restore();
+
+  // shared world-space light gradients
+  var faceGrad = ctx.createLinearGradient(
+    cx + LIGHT.x * R * 1.05, cy + LIGHT.y * R * 1.05,
+    cx - LIGHT.x * R * 1.05, cy - LIGHT.y * R * 1.05
+  );
+  faceGrad.addColorStop(0, '#3a4d66');
+  faceGrad.addColorStop(0.38, '#232f42');
+  faceGrad.addColorStop(0.75, '#131c2b');
+  faceGrad.addColorStop(1, '#0a111d');
+
+  var edgeFade = 0.35 + 0.65 * smoothstep(0.02, 0.10, apR);
+  var edgeGrad = ctx.createLinearGradient(
+    cx + LIGHT.x * R, cy + LIGHT.y * R,
+    cx - LIGHT.x * R, cy - LIGHT.y * R
+  );
+  edgeGrad.addColorStop(0, 'rgba(248,238,212,' + (1.0 * edgeFade).toFixed(3) + ')');
+  edgeGrad.addColorStop(0.4, 'rgba(170,186,208,' + (0.65 * edgeFade).toFixed(3) + ')');
+  edgeGrad.addColorStop(1, 'rgba(14,20,30,' + (0.9 * edgeFade).toFixed(3) + ')');
+
+  // pass 1: lune faces
+  for (i = 0; i < N; i++) {
+    O = bladeCenters[i];
+    var On = bladeCenters[(i + 1) % N];
+    var ox = SX(O.x), oy = SY(O.y);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, BLADE_CLIP * R, 0, TAU);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.arc(SX(On.x), SY(On.y), RHO * R, 0, TAU);
+    ctx.clip();
+    buildOutsideDiskPath(ox, oy);
+    ctx.fillStyle = faceGrad;
+    ctx.fill('evenodd');
+    // per-blade satin variation: faces turned toward the light read brighter
+    var dip = Math.atan2(-O.y, -O.x);
+    var facing = Math.cos(dip) * LIGHT.x + Math.sin(dip) * LIGHT.y;
+    if (facing > 0) {
+      ctx.fillStyle = 'rgba(160,185,220,' + (0.10 * facing).toFixed(3) + ')';
+    } else {
+      ctx.fillStyle = 'rgba(0,2,8,' + (0.16 * -facing).toFixed(3) + ')';
+    }
+    ctx.fill('evenodd');
+    // broad satin sheen falling off from the polished edge into the face
+    ctx.beginPath();
+    ctx.rect(cx - 1.3 * R, cy - 1.3 * R, 2.6 * R, 2.6 * R);
+    ctx.moveTo(ox + RHO * R, oy);
+    ctx.arc(ox, oy, RHO * R, 0, TAU);
+    ctx.clip('evenodd');
+    ctx.beginPath();
+    ctx.arc(ox, oy, RHO * R - 0.012 * R, 0, TAU);
+    ctx.strokeStyle = 'rgba(170,195,230,0.07)';
+    ctx.lineWidth = 0.030 * R;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ox, oy, RHO * R - 0.004 * R, 0, TAU);
+    ctx.strokeStyle = 'rgba(190,210,240,0.10)';
+    ctx.lineWidth = 0.010 * R;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // pass 2: seams. Circle i is a visible blade edge only where it bounds
+  // lune i (inside disk i+1) or lune i-1 (outside disk i-1); everywhere else
+  // it would cut through the interior of another blade's face.
+  function clipInsideDisk(ox, oy) {
+    ctx.beginPath();
+    ctx.arc(ox, oy, RHO * R, 0, TAU);
+    ctx.clip();
+  }
+  function clipOutsideDisk(ox, oy) {
+    ctx.beginPath();
+    ctx.rect(cx - 1.3 * R, cy - 1.3 * R, 2.6 * R, 2.6 * R);
+    ctx.moveTo(ox + RHO * R, oy);
+    ctx.arc(ox, oy, RHO * R, 0, TAU);
+    ctx.clip('evenodd');
+  }
+  for (i = 0; i < N; i++) {
+    O = bladeCenters[i];
+    var Oprev = bladeCenters[(i + N - 1) % N];
+    var Onext = bladeCenters[(i + 1) % N];
+    var ox2 = SX(O.x), oy2 = SY(O.y);
+    var orad = RHO * R;
+
+    // --- edge bounding lune i (aperture side + inner seam) ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, BLADE_CLIP * R, 0, TAU);
+    ctx.clip();
+    clipInsideDisk(SX(Onext.x), SY(Onext.y));
+    // shadow cast on the neighbor, offset away from the light
+    ctx.beginPath();
+    ctx.arc(ox2 + 0.005 * R, oy2 + 0.0065 * R, orad, 0, TAU);
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+    ctx.lineWidth = Math.max(2, 0.014 * R);
+    ctx.stroke();
+    // polished edge
+    ctx.beginPath();
+    ctx.arc(ox2, oy2, orad, 0, TAU);
+    ctx.strokeStyle = edgeGrad;
+    ctx.lineWidth = Math.max(1, 0.0034 * R);
+    ctx.stroke();
+    // warm sunlight kissing the edge where it bounds the opening
+    if (sunA > 0.01 && apR > 0.03) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, (apR + 0.05) * R, 0, TAU);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.arc(ox2, oy2, orad, 0, TAU);
+      ctx.strokeStyle = 'rgba(255,216,164,' + (0.5 * sunA).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1, 0.0048 * R);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // --- edge bounding lune i-1 (seam lying on the previous blade's face) ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, BLADE_CLIP * R, 0, TAU);
+    ctx.clip();
+    clipOutsideDisk(SX(Oprev.x), SY(Oprev.y));
+    ctx.beginPath();
+    ctx.arc(ox2 + 0.005 * R, oy2 + 0.0065 * R, orad, 0, TAU);
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+    ctx.lineWidth = Math.max(2, 0.014 * R);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ox2, oy2, orad, 0, TAU);
+    ctx.strokeStyle = edgeGrad;
+    ctx.lineWidth = Math.max(1, 0.0034 * R);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // concentric machining marks across the chamber (clipped off the aperture)
+  if (chamberTexture) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, BLADE_CLIP * R, 0, TAU);
+    tracePolySubpath(poly);
+    ctx.clip('evenodd');
+    ctx.globalAlpha = 0.5;
+    ctx.globalCompositeOperation = 'overlay';
+    var half = chamberTexture.half;
+    ctx.drawImage(chamberTexture.canvas, cx - half * R, cy - half * R, 2 * half * R, 2 * half * R);
+    ctx.restore();
+  }
+}
+
+/* ---- stator ---- */
+function drawStator() {
+  // soft contact shadow cast onto the blades just inside the stator edge
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, (CHAMBER + 0.012) * R, 0, TAU);
+  ctx.strokeStyle = 'rgba(0,0,0,0.38)';
+  ctx.lineWidth = 0.030 * R;
+  ctx.stroke();
+  ctx.restore();
+
+  if (statorSprite) {
+    var half = statorSprite.half;
+    ctx.drawImage(statorSprite.canvas, cx - half * R, cy - half * R, 2 * half * R, 2 * half * R);
+  }
+}
+
+/* ---- totality effects: fire race, corona, diamond ---- */
+function drawCorona(a, t) {
+  var cor = coronaAt(a);
+  var fire = fireSweepAt(a);
+  var dia = diamondAt(a);
+  var rRing = CHAMBER; // the rim of the closed iris
+
+  // hairline of fire racing around the outside of the closed iris
+  if (fire > 0.001 && fire < 0.999 && a < A.cor2) {
+    var sweep = smoothstep(0, 1, fire);
+    var fade = Math.sin(Math.PI * clamp(fire * 1.08, 0, 1));
+    fade = Math.pow(clamp(fade, 0, 1), 0.6);
+    var a0 = DIAMOND_ANG;
+    var a1 = DIAMOND_ANG + sweep * TAU;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // wide warm graze on the bevel
+    ctx.strokeStyle = 'rgba(255,190,120,' + (0.10 * fade).toFixed(3) + ')';
+    ctx.lineWidth = 0.020 * R;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rRing * R, a0, a1);
+    ctx.stroke();
+    // the hairline itself
+    ctx.strokeStyle = 'rgba(255,242,218,' + (0.95 * fade).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.4, 0.006 * R);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rRing * R, a0, a1);
+    ctx.stroke();
+    // glowing head at the sweep tip
+    var hx = cx + Math.cos(a1) * rRing * R;
+    var hy = cy + Math.sin(a1) * rRing * R;
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 0.05 * R);
+    hg.addColorStop(0, 'rgba(255,248,232,' + (0.9 * fade).toFixed(3) + ')');
+    hg.addColorStop(0.4, 'rgba(255,214,160,' + (0.35 * fade).toFixed(3) + ')');
+    hg.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 0.05 * R, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (cor > 0.002) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // soft luminous band hugging the traced circle
+    var bandG = ctx.createRadialGradient(cx, cy, (rRing - 0.015) * R, cx, cy, (rRing + 0.075) * R);
+    bandG.addColorStop(0, 'rgba(255,226,180,0)');
+    bandG.addColorStop(0.18, 'rgba(255,236,200,' + (0.16 * cor).toFixed(3) + ')');
+    bandG.addColorStop(0.45, 'rgba(255,224,175,' + (0.07 * cor).toFixed(3) + ')');
+    bandG.addColorStop(1, 'rgba(255,210,150,0)');
+    ctx.fillStyle = bandG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, (rRing + 0.075) * R, 0, TAU);
+    ctx.arc(cx, cy, (rRing - 0.015) * R, 0, TAU, true);
+    ctx.fill();
+    // the traced circle
+    ctx.strokeStyle = 'rgba(255,240,208,' + (0.65 * cor).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.2, 0.005 * R);
+    ctx.beginPath();
+    ctx.arc(cx, cy, rRing * R, 0, TAU);
+    ctx.stroke();
+
+    // delicate radial streamers, outward only, shimmering slowly
+    var rays = 64;
+    for (var k = 0; k < rays; k++) {
+      var ang = (k / rays) * TAU + 0.015 * Math.sin(t * 0.25 + k * 1.3);
+      var n1 = hash1(k * 7.13);
+      var n2 = hash1(k * 3.71 + 9.2);
+      var len = (0.07 + 0.24 * n1) * (0.75 + 0.25 * Math.sin(t * 0.4 + k * 2.1)) * cor;
+      var x0 = cx + Math.cos(ang) * rRing * R;
+      var y0 = cy + Math.sin(ang) * rRing * R;
+      var x1 = cx + Math.cos(ang) * (rRing + len) * R;
+      var y1 = cy + Math.sin(ang) * (rRing + len) * R;
+      var lg = ctx.createLinearGradient(x0, y0, x1, y1);
+      var al = (0.14 + 0.30 * n2) * cor;
+      lg.addColorStop(0, 'rgba(255,242,214,' + al.toFixed(3) + ')');
+      lg.addColorStop(1, 'rgba(255,220,170,0)');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = Math.max(0.8, (0.0018 + 0.0020 * n2) * R);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
+    }
+
+    // warm light grazing inward over the closed blades and outward on the stator
+    var inG = ctx.createRadialGradient(cx, cy, (rRing - 0.09) * R, cx, cy, rRing * R);
+    inG.addColorStop(0, 'rgba(255,200,140,0)');
+    inG.addColorStop(1, 'rgba(255,214,160,' + (0.16 * cor).toFixed(3) + ')');
+    ctx.fillStyle = inG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rRing * R, 0, TAU);
+    ctx.arc(cx, cy, (rRing - 0.09) * R, 0, TAU, true);
+    ctx.fill();
+
+    var outG = ctx.createRadialGradient(cx, cy, rRing * R, cx, cy, (rRing + 0.10) * R);
+    outG.addColorStop(0, 'rgba(255,214,160,' + (0.14 * cor).toFixed(3) + ')');
+    outG.addColorStop(1, 'rgba(255,200,140,0)');
+    ctx.fillStyle = outG;
+    ctx.beginPath();
+    ctx.arc(cx, cy, (rRing + 0.10) * R, 0, TAU);
+    ctx.arc(cx, cy, rRing * R, 0, TAU, true);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  // one brilliant diamond of light on the rim
+  if (dia > 0.002) {
+    var pulse = 1 + 0.05 * Math.sin(t * 2.3);
+    var dx = cx + Math.cos(DIAMOND_ANG) * rRing * R;
+    var dy = cy + Math.sin(DIAMOND_ANG) * rRing * R;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // halo
+    var hg2 = ctx.createRadialGradient(dx, dy, 0, dx, dy, 0.13 * R * pulse);
+    hg2.addColorStop(0, 'rgba(255,250,236,' + (0.75 * dia).toFixed(3) + ')');
+    hg2.addColorStop(0.25, 'rgba(255,230,190,' + (0.30 * dia).toFixed(3) + ')');
+    hg2.addColorStop(1, 'rgba(255,210,150,0)');
+    ctx.fillStyle = hg2;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 0.13 * R * pulse, 0, TAU);
+    ctx.fill();
+    // four spikes (radial + tangential)
+    var ux = Math.cos(DIAMOND_ANG), uy = Math.sin(DIAMOND_ANG);
+    var tx = -uy, ty = ux;
+    function spike(ax, ay, len, wid, alpha) {
+      ctx.fillStyle = 'rgba(255,252,242,' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(dx + ax * len, dy + ay * len);
+      ctx.lineTo(dx + tx * wid, dy + ty * wid);
+      ctx.lineTo(dx - ax * len * 0.16, dy - ay * len * 0.16);
+      ctx.lineTo(dx - tx * wid, dy - ty * wid);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(dx - ax * len, dy - ay * len);
+      ctx.lineTo(dx + tx * wid, dy + ty * wid);
+      ctx.lineTo(dx + ax * len * 0.16, dy + ay * len * 0.16);
+      ctx.lineTo(dx - tx * wid, dy - ty * wid);
+      ctx.closePath();
+      ctx.fill();
+    }
+    spike(ux, uy, 0.11 * R * pulse, 0.005 * R, 0.9 * dia);
+    spike(tx, ty, 0.06 * R * pulse, 0.0045 * R, 0.7 * dia);
+    // white core
+    ctx.fillStyle = 'rgba(255,255,250,' + (0.98 * dia).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(dx, dy, Math.max(1.6, 0.009 * R * pulse), 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---- the brass rim (rotating, draggable) ---- */
+function drawBrassRim(t) {
+  var u = state.u;
+
+  // contact shadow under the rim's inner edge, onto the stator
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx + 0.006 * R, cy + 0.008 * R, (RIM_IN + 0.004) * R, 0, TAU);
+  ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+  ctx.lineWidth = 0.022 * R;
+  ctx.stroke();
+  ctx.restore();
+
+  function rimAnnulus(r0, r1) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r1 * R, 0, TAU);
+    ctx.arc(cx, cy, r0 * R, 0, TAU, true);
+    ctx.closePath();
+  }
+
+  // base champagne brass with fixed world-space lighting
+  var base = ctx.createLinearGradient(
+    cx + LIGHT.x * R * 0.95, cy + LIGHT.y * R * 0.95,
+    cx - LIGHT.x * R * 0.95, cy - LIGHT.y * R * 0.95
+  );
+  base.addColorStop(0, '#dcc088');
+  base.addColorStop(0.30, '#b3934f');
+  base.addColorStop(0.62, '#8a6f3c');
+  base.addColorStop(1, '#54431f');
+  rimAnnulus(RIM_IN, RIM_OUT);
+  ctx.fillStyle = base;
+  ctx.fill();
+
+  // rotating brushed texture and lathe marks (drawn in the rim-local frame)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(u);
+  ctx.beginPath();
+  ctx.arc(0, 0, RIM_OUT * R, 0, TAU);
+  ctx.arc(0, 0, RIM_IN * R, 0, TAU, true);
+  ctx.closePath();
+  ctx.clip();
+  // fine circumferential brushing (precomputed arcs, stable across frames)
+  ctx.globalCompositeOperation = 'overlay';
+  for (var bi2 = 0; bi2 < brushArcs.length; bi2++) {
+    var ba = brushArcs[bi2];
+    ctx.strokeStyle = 'rgba(128,128,128,' + ba.a + ')';
+    ctx.lineWidth = ba.w;
+    ctx.beginPath();
+    ctx.arc(0, 0, ba.r * R, 0, TAU);
+    ctx.stroke();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  // concentric lathe marks on the rim face (precomputed to avoid flicker)
+  for (var li = 0; li < latheMarks.length; li++) {
+    var lm = latheMarks[li];
+    ctx.strokeStyle = 'rgba(60,44,18,' + lm.a1 + ')';
+    ctx.lineWidth = Math.max(0.6, 0.0016 * R);
+    ctx.beginPath();
+    ctx.arc(0, 0, lm.r * R, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,222,180,' + lm.a2 + ')';
+    ctx.beginPath();
+    ctx.arc(0.0015 * R, 0.0015 * R, lm.r * R, 0, TAU);
+    ctx.stroke();
+  }
+  // knurled grip band: dashed strokes read as radial teeth
+  ctx.strokeStyle = 'rgba(38,28,12,0.55)';
+  ctx.lineWidth = (RIM_OUT - KNURL_IN) * R;
+  ctx.setLineDash([Math.max(1.5, 0.006 * R), Math.max(1.5, 0.005 * R)]);
+  ctx.beginPath();
+  ctx.arc(0, 0, (KNURL_IN + RIM_OUT) / 2 * R, 0, TAU);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(236,214,168,0.30)';
+  ctx.lineWidth = (RIM_OUT - KNURL_IN) * R * 0.55;
+  ctx.setLineDash([Math.max(1.2, 0.004 * R), Math.max(2, 0.007 * R)]);
+  ctx.beginPath();
+  ctx.arc(0, 0, (KNURL_IN + RIM_OUT) / 2 * R, 0, TAU);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+
+  // fixed world-space shading over the rotating metal (sliding reflections)
+  var shade = ctx.createLinearGradient(
+    cx + LIGHT.x * R * 0.95, cy + LIGHT.y * R * 0.95,
+    cx - LIGHT.x * R * 0.95, cy - LIGHT.y * R * 0.95
+  );
+  shade.addColorStop(0, 'rgba(255,246,218,0.30)');
+  shade.addColorStop(0.35, 'rgba(255,240,205,0.07)');
+  shade.addColorStop(0.65, 'rgba(20,14,4,0.14)');
+  shade.addColorStop(1, 'rgba(8,5,1,0.46)');
+  rimAnnulus(RIM_IN, RIM_OUT);
+  ctx.fillStyle = shade;
+  ctx.fill();
+
+  // warm bounce light at the lower right (reflected from the enamel)
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  var bounce = ctx.createLinearGradient(
+    cx - LIGHT.x * R * 0.9, cy - LIGHT.y * R * 0.9,
+    cx + LIGHT.x * R * 0.2, cy + LIGHT.y * R * 0.2
+  );
+  bounce.addColorStop(0, 'rgba(255,190,120,0)');
+  bounce.addColorStop(1, 'rgba(255,185,115,0.10)');
+  rimAnnulus(RIM_IN, RIM_OUT);
+  ctx.fillStyle = bounce;
+  ctx.fill();
+  ctx.restore();
+
+  // specular sweep fixed in world space at ten o'clock
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.translate(cx + LIGHT.x * 0.79 * R, cy + LIGHT.y * 0.79 * R);
+  ctx.rotate(Math.atan2(LIGHT.y, LIGHT.x) + Math.PI / 2);
+  ctx.scale(1, 0.32);
+  var spec = ctx.createRadialGradient(0, 0, 0, 0, 0, 0.20 * R);
+  spec.addColorStop(0, 'rgba(255,248,226,0.16)');
+  spec.addColorStop(1, 'rgba(255,244,214,0)');
+  ctx.fillStyle = spec;
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.20 * R, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  // HELIOS engraving + index mark, rotating with the rim
+  if (rimSprite) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(u);
+    var half = rimSprite.half;
+    ctx.drawImage(rimSprite.canvas, -half * R, -half * R, 2 * half * R, 2 * half * R);
+    ctx.restore();
+  }
+
+  // bevels: inner and outer edges catch the same light
+  var bevelGrad = ctx.createLinearGradient(
+    cx + LIGHT.x * R * 0.9, cy + LIGHT.y * R * 0.9,
+    cx - LIGHT.x * R * 0.9, cy - LIGHT.y * R * 0.9
+  );
+  bevelGrad.addColorStop(0, 'rgba(255,246,222,0.95)');
+  bevelGrad.addColorStop(0.4, 'rgba(190,165,110,0.5)');
+  bevelGrad.addColorStop(1, 'rgba(30,22,8,0.95)');
+  // inner edge
+  ctx.beginPath();
+  ctx.arc(cx, cy, (RIM_IN + 0.0035) * R, 0, TAU);
+  ctx.strokeStyle = 'rgba(20,14,5,0.9)';
+  ctx.lineWidth = Math.max(1.2, 0.005 * R);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, (RIM_IN + 0.001) * R, 0, TAU);
+  ctx.strokeStyle = bevelGrad;
+  ctx.lineWidth = Math.max(1, 0.0038 * R);
+  ctx.stroke();
+  // knurl boundary line
+  ctx.beginPath();
+  ctx.arc(cx, cy, KNURL_IN * R, 0, TAU);
+  ctx.strokeStyle = 'rgba(30,22,8,0.55)';
+  ctx.lineWidth = Math.max(1, 0.003 * R);
+  ctx.stroke();
+  // outer edge
+  ctx.beginPath();
+  ctx.arc(cx, cy, (RIM_OUT - 0.001) * R, 0, TAU);
+  ctx.strokeStyle = bevelGrad;
+  ctx.lineWidth = Math.max(1, 0.0042 * R);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(cx, cy, (RIM_OUT + 0.0025) * R, 0, TAU);
+  ctx.strokeStyle = 'rgba(15,10,3,0.9)';
+  ctx.lineWidth = Math.max(1.2, 0.005 * R);
+  ctx.stroke();
+}
+
+/* ---- fixed bezel ---- */
+function drawBezel() {
+  if (bezelSprite) {
+    var half = bezelSprite.half;
+    ctx.drawImage(bezelSprite.canvas, cx - half * R, cy - half * R, 2 * half * R, 2 * half * R);
+  }
+  // fixed pointer at the top of the bezel, aimed at the rim index
+  ctx.save();
+  ctx.translate(cx, cy - 0.893 * R);
+  ctx.fillStyle = 'rgba(3,6,11,0.95)';
+  ctx.beginPath();
+  ctx.moveTo(0, 0.014 * R);
+  ctx.lineTo(-0.008 * R, -0.004 * R);
+  ctx.lineTo(0.008 * R, -0.004 * R);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(238,222,185,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(0.0022 * R, 0.014 * R + 0.0022 * R);
+  ctx.lineTo(-0.008 * R + 0.0022 * R, -0.004 * R + 0.0022 * R);
+  ctx.lineTo(0.008 * R + 0.0022 * R, -0.004 * R + 0.0022 * R);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/* ---- frame ---- */
+function render(t) {
+  var a = phaseOf(state.u);
+  var c = closureAt(a);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  if (enamelCanvas) {
+    ctx.drawImage(enamelCanvas, 0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#030b11';
+    ctx.fillRect(0, 0, W, H);
+  }
+  drawBezel();
+  drawSun(c, a, t);
+  drawBlades(c, t, sunAlphaAt(a));
+  drawStator();
+  drawCorona(a, t);
+  drawBrassRim(t);
+}
+
+/* =========================================================================
+   Update: automatic cycle, coasting, detent, idle resume
+   ========================================================================= */
+
+function nearestDetentU(u) {
+  var k = Math.round(u / TAU - DETENT_A);
+  return (DETENT_A + k) * TAU;
+}
+
+function update(dt, t) {
+  if (state.mode === 'auto') {
+    state.autoBlend = Math.min(1, state.autoBlend + dt / 1.5);
+    state.u += (TAU / CYCLE) * dt * state.autoBlend;
+  } else if (state.mode === 'coast') {
+    state.u += state.v * dt;
+    var a = phaseOf(state.u);
+    if (a > 0.36 && a < 0.70) {
+      // gentle catch at totality
+      var w = Math.sin(Math.PI * clamp((a - 0.36) / 0.34, 0, 1));
+      state.v *= Math.exp(-dt * (1.0 + 3.0 * w));
+      if (Math.abs(state.v) < 1.1) {
+        var target = nearestDetentU(state.u);
+        state.v += (target - state.u) * 4.0 * w * dt;
+      }
+    } else {
+      state.v *= Math.exp(-dt / 0.55);
+    }
+    if (Math.abs(state.v) < 0.02) {
+      state.v = 0;
+      state.mode = 'hold';
+      state.lastInput = t;
+    }
+  } else if (state.mode === 'hold') {
+    if (t - state.lastInput > IDLE_RESUME) {
+      state.mode = 'auto';
+      state.autoBlend = 0;
+    }
+  }
+}
+
+/* =========================================================================
+   Input
+   ========================================================================= */
+
+function eventPos(e) {
+  var rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function rimHit(p) {
+  var r = Math.hypot(p.x - cx, p.y - cy) / R;
+  return r > 0.66 && r < 1.05;
+}
+
+function dismissHint() {
+  if (!state.hintDismissed) {
+    state.hintDismissed = true;
+    updateHint();
+  }
+}
+
+function updateHint() {
+  var visible;
+  if (state.hintOverride !== null) {
+    visible = state.hintOverride;
+  } else {
+    visible = !state.hintDismissed;
+  }
+  if (visible) hintEl.classList.add('visible');
+  else hintEl.classList.remove('visible');
+}
+
+canvas.addEventListener('pointerdown', function (e) {
+  var p = eventPos(e);
+  if (!rimHit(p)) return;
+  state.mode = 'drag';
+  state.dragging = true;
+  state.v = 0;
+  state.pointerAngle = Math.atan2(p.y - cy, p.x - cx);
+  state.lastMoveT = e.timeStamp;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  canvas.style.cursor = 'grabbing';
+  dismissHint();
+  e.preventDefault();
+});
+
+canvas.addEventListener('pointermove', function (e) {
+  var p = eventPos(e);
+  if (state.dragging) {
+    var ang = Math.atan2(p.y - cy, p.x - cx);
+    var du = normPi(ang - state.pointerAngle);
+    state.pointerAngle = ang;
+    state.u += du;
+    var dtm = Math.max(0.001, (e.timeStamp - state.lastMoveT) / 1000);
+    state.lastMoveT = e.timeStamp;
+    var inst = clamp(du / dtm, -12, 12);
+    state.v = state.v * 0.6 + inst * 0.4;
+    e.preventDefault();
+  } else {
+    canvas.style.cursor = rimHit(p) ? 'grab' : 'default';
+  }
+});
+
+function endDrag(e) {
+  if (!state.dragging) return;
+  state.dragging = false;
+  canvas.style.cursor = 'grab';
+  state.lastInput = performance.now() / 1000;
+  if (Math.abs(state.v) < 0.05) {
+    state.v = 0;
+    state.mode = 'hold';
+  } else {
+    state.mode = 'coast';
+  }
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'h' || e.key === 'H') {
+    var currentlyVisible = hintEl.classList.contains('visible');
+    state.hintOverride = !currentlyVisible;
+    updateHint();
+  }
+});
+
+window.addEventListener('resize', resize);
+
+/* =========================================================================
+   Main loop
+   ========================================================================= */
+
+var lastT = 0;
+function frame(nowMs) {
+  var now = nowMs / 1000;
+  if (!lastT) lastT = now;
+  var dt = Math.min(0.05, Math.max(0, now - lastT));
+  lastT = now;
+  if (!state.startT) {
+    state.startT = now;
+    state.lastInput = now;
+    // show the hint once, then let it fade
+    setTimeout(function () { updateHint(); }, 700);
+    setTimeout(function () { dismissHint(); }, 9000);
+  }
+  update(dt, now);
+  render(now);
+  requestAnimationFrame(frame);
+}
+
+resize();
+updateHint();
+requestAnimationFrame(frame);
+
+// Debug hook for automated visual checks; harmless during normal use.
+window.__helios = {
+  setPhase: function (a) {
+    state.u = a * TAU;
+    state.mode = 'hold';
+    state.v = 0;
+    state.lastInput = performance.now() / 1000 + 1e9;
+  },
+  getPhase: function () { return phaseOf(state.u); },
+  getMode: function () { return state.mode; },
+  state: state
+};
+
+})();
+</script>
+</body>
+</html>
