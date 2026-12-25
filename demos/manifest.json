@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 55,
+    "demo_count": 56,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 5091362,
+    "total_tokens_output": 5354720,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 98925.0,
+    "total_wall_time_s": 101197.4,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 780304,
-    "total_files": 395
+    "total_lines": 836647,
+    "total_files": 396
   },
   "facets": {
     "models": [
@@ -5041,6 +5041,77 @@
         "failed_requests": 0,
         "controls_count": 0
       }
+    },
+    {
+      "slug": "the-last-dragon-mistral-5-nano",
+      "title": "The Last Dragon",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Standalone Three.js r160 + WebGL2 procedural dragon flight experience featuring a ~50-bone skinned iridescent dragon, fire breath, 6.4 km volcanic and alpine terrain, 12 floating islands with waterfalls, ancient ruins, 5,200 wind-swaying trees, companion dragons, bird flocks, giant airborne jellyfish, raymarched volumetric clouds, SSAO, DoF, bloom, four times of day, and three weather modes.",
+      "featured": false,
+      "created_at": "2026-12-25T02:58:01Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Three.js",
+        "Procedural",
+        "Shaders",
+        "Flight",
+        "Dragons"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as the-last-dragon, with a second pass to switch to unminified Three.js, strip URL comments, and remove the loading curtain, and zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 102,
+        "wall_time_s": 2272.4,
+        "tokens_output": 263358,
+        "tokens_input_uncached": 1926113,
+        "tokens_cache_read": 21280512,
+        "tokens_prompt_total": 23206625,
+        "kv_cache_hit_pct": 91.7,
+        "note": "Initial build plus one resumed Vibe CLI pass to unminify the bundled Three.js r160 source, remove Three.js comment/warning URLs, and eliminate the loading curtain, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 56343,
+        "total_bytes": 1439814,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "~50-bone procedural skinned dragon with iridescent bump-mapped scales, translucent veined wings, serpentine tail secondary motion, autonomous spline flight, manual WASD/Shift steering, and turbulent fire breath.",
+        "Living fantasy world with 6.4 km chunked volcanic/snowy terrain, 12 floating islands with plunging waterfalls, ancient ruins, 5,200 wingbeat-reactive trees, 5 companion dragons, 170 reactive birds, and 5 airborne jellyfish.",
+        "HDR WebGL2 pipeline with raymarched volumetric clouds, god rays, SSAO, depth of field, bloom, ACES tonemapping, four times of day, three weather modes with lightning, four cameras, and a hideable minimal HUD."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5089,7 +5160,8 @@
     [
       "the-last-dragon",
       "the-last-dragon-gemini-helium",
-      "the-last-dragon-hy4-1-flash"
+      "the-last-dragon-hy4-1-flash",
+      "the-last-dragon-mistral-5-nano"
     ],
     [
       "helios",
