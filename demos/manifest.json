@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 57,
+    "demo_count": 58,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 5615648,
+    "total_tokens_output": 6154837,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 102796.9,
+    "total_wall_time_s": 106898.7,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 897428,
-    "total_files": 397
+    "total_lines": 902019,
+    "total_files": 406
   },
   "facets": {
     "models": [
@@ -5183,6 +5183,92 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "skyward-marches-mistral-5-nano",
+      "title": "The Skyward Marches",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Zero-dependency WebGL2 procedural voxel sky-world built across 7 sequential prompts featuring a terraced ivory capital, alpine citadel, copper port, arched aqueduct, 36 sculpted drifting cloud banks, blue-hour turquoise aurora and shooting stars, guided aerial tour, articulated sky dragon riding, six-gate emissive courier run, illustrated Atlas sky chart with terrain-safe cloud transitions, and hidden under-world cavern.",
+      "featured": false,
+      "created_at": "2026-12-25T04:35:55Z",
+      "category": "Procedural 3D",
+      "tags": [
+        "WebGL2",
+        "Voxels",
+        "Floating Islands",
+        "Free Flight",
+        "Aerial Tour",
+        "Dragon Ride",
+        "Courier Run",
+        "Sky Chart",
+        "Aurora",
+        "Cloud Sea",
+        "Procedural Geometry",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "follow_ups_file": "follow-ups.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch across the exact same 7 sequential prompts (initial prompt plus 6 follow-up briefs) as skyward-marches in an isolated skeleton workspace, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 7,
+        "steps": 295,
+        "wall_time_s": 4101.8,
+        "tokens_output": 539189,
+        "tokens_input_uncached": 3434433,
+        "tokens_cache_read": 59499264,
+        "tokens_prompt_total": 62933697,
+        "kv_cache_hit_pct": 94.5,
+        "note": "Initial build plus six continuous resumed Vibe CLI passes executing the exact verbatim follow-up briefs (sky kingdom expansion, articulated dragon mount, wing/tail redesign and 6-gate courier run, illustrated Atlas sky chart with terrain-safe travel, and final sunlit/blue-hour art pass), with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 9,
+        "total_lines": 4591,
+        "total_bytes": 173104,
+        "files": [
+          "index.html",
+          "js/controls.js",
+          "js/main.js",
+          "js/models.js",
+          "js/render.js",
+          "js/util.js",
+          "js/voxel.js",
+          "js/world.js",
+          "style.css"
+        ]
+      },
+      "highlights": [
+        "Multi-kingdom procedural voxel archipelago with sunlit ivory capital, Alpine Citadel, Copper Port, ruined observatory, arched viaduct, 36 sculpted drifting cloud banks, distant horizon crags, and blue-hour turquoise aurora curtains with shooting stars.",
+        "Guided aerial tour plus free flight and an articulated emerald sky dragon mount with scalloped membrane wings, contrasting gold finger bones, curved spade tail, banking flight physics, and boost wakes.",
+        "Six-gate emissive-gold courier run with 48 celebratory streamers, plus a top-down illustrated Atlas sky chart (M) with compass rose, live heading marker, named destinations, terrain-clearance sampling with cloud transitions, and hidden Skyheart cavern discovery."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5261,7 +5347,8 @@
       "skyward-marches-muse-glimmer",
       "skyward-marches-mistral-nano",
       "skyward-marches-gemini-helium",
-      "skyward-marches-hy4-1-flash"
+      "skyward-marches-hy4-1-flash",
+      "skyward-marches-mistral-5-nano"
     ],
     [
       "illuminated-christmas-tree",

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Skyward Marches</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading">The Skyward Marches</div>
+<div id="ui">
+  <div id="hint">Drag to steer &middot; WASD fly &middot; Space / C climb &middot; Shift boost &middot; T tour &middot; 1-7 landmarks &middot; L daylight &middot; H hide UI</div>
+  <div id="toast"></div>
+  <div id="courier-hud"></div>
+  <button id="ride-btn">RIDE</button>
+  <button id="courier-btn">COURIER</button>
+  <div id="touch-buttons">
+    <button class="tbtn" data-key="Space">UP</button>
+    <button class="tbtn" data-key="KeyC">DN</button>
+    <button class="tbtn" data-key="ShiftLeft">BOOST</button>
+    <button class="tbtn" data-action="tour">TOUR</button>
+    <button class="tbtn" data-action="day">DAY</button>
+    <button class="tbtn" data-action="hide">HIDE</button>
+    <button class="tbtn" data-action="atlas">MAP</button>
+  </div>
+  <div id="atlas">
+    <div id="atlas-panel">
+      <div id="atlas-head">
+        <span id="atlas-title">Sky Chart</span>
+        <button id="atlas-close">CLOSE</button>
+      </div>
+      <canvas id="atlas-map" width="600" height="380"></canvas>
+      <div id="atlas-dest"></div>
+      <div id="atlas-note"></div>
+    </div>
+  </div>
+</div>
+<div id="cloud-fade"></div>
+<script src="js/util.js"></script>
+<script src="js/voxel.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

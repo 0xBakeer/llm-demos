@@ -1,0 +1,225 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0f1e;
+}
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#gl:active { cursor: grabbing; }
+#loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8e0d0;
+  font: 300 20px/1.4 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: #0a0f1e;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  color: rgba(245, 241, 232, 0.95);
+  font: 12px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  transition: opacity 1.6s;
+  max-width: 72vw;
+}
+#hint.fade { opacity: 0; }
+#toast {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f5efe2;
+  font: 500 14px/1.4 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em;
+  background: rgba(10, 15, 30, 0.45);
+  padding: 8px 18px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: opacity 0.5s;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; }
+#touch-buttons {
+  display: none;
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 160px;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+body.touch #touch-buttons { display: flex; }
+.tbtn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 15, 30, 0.55);
+  color: #ffffff;
+  font: 600 10px/1 sans-serif;
+  letter-spacing: 0.05em;
+  padding: 0;
+}
+.tbtn:active { background: rgba(255, 255, 255, 0.25); }
+body.ui-hidden #ui { display: none; }
+
+#ride-btn, #courier-btn {
+  position: absolute;
+  bottom: 74px;
+  pointer-events: auto;
+  color: #f5efe2;
+  font: 600 11px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.14em;
+  background: rgba(10, 15, 30, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 14px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+#ride-btn:active { background: rgba(255, 255, 255, 0.25); }
+
+#ride-btn { right: 14px; }
+#courier-btn { right: 14px; bottom: 112px; }
+#courier-hud {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #f5efe2;
+  font: 500 13px/1.4 Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em;
+  background: rgba(10, 15, 30, 0.45);
+  padding: 6px 16px;
+  border-radius: 16px;
+  opacity: 0;
+  transition: opacity 0.4s;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#courier-hud.show { opacity: 1; }
+
+/* ---- atlas sky chart ---- */
+#atlas {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: auto;
+  background: rgba(8, 12, 24, 0.55);
+}
+#atlas.show { display: flex; align-items: center; justify-content: center; }
+#atlas-panel {
+  width: min(600px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  background: rgba(12, 18, 34, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  color: #f5efe2;
+}
+#atlas-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+#atlas-title { font: 600 16px Georgia, "Times New Roman", serif; letter-spacing: 0.12em; }
+#atlas-close {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f5efe2;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font: 600 11px sans-serif;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+#atlas-map { width: 100%; height: auto; display: block; border-radius: 8px; background: rgba(20, 30, 50, 0.6); }
+#atlas-dest { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.atlas-dest-btn {
+  background: rgba(255, 255, 255, 0.10);
+  color: #f5efe2;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font: 500 12px Georgia, "Times New Roman", serif;
+  cursor: pointer;
+}
+.atlas-dest-btn:hover { background: rgba(255, 255, 255, 0.22); }
+.atlas-dest-btn:disabled { opacity: 0.45; cursor: default; }
+#atlas-note { margin-top: 8px; font: 12px Georgia, "Times New Roman", serif; color: rgba(245, 239, 226, 0.8); }
+
+#cloud-fade {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, #f4f6fb 0%, #dfe7f2 60%, #c9d6e8 100%);
+  z-index: 5;
+}
+
+/* ---- small screens: bigger touch targets, spacing, contrast ---- */
+@media (max-width: 480px) {
+  #touch-buttons { width: 250px; gap: 10px; right: 10px; bottom: 10px; }
+  .tbtn {
+    width: 56px;
+    height: 56px;
+    font-size: 12px;
+    background: rgba(10, 15, 30, 0.65);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+  #hint {
+    top: 96px;
+    bottom: auto;
+    left: 14px;
+    right: 14px;
+    max-width: none;
+    font-size: 12px;
+    color: #ffffff;
+    background: rgba(10, 15, 30, 0.55);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  #ride-btn { left: 14px; right: auto; }
+  #courier-btn { left: 14px; right: auto; }
+  #toast {
+    font-size: 13px;
+    background: rgba(10, 15, 30, 0.7);
+    white-space: normal;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #courier-hud { font-size: 13px; background: rgba(10, 15, 30, 0.7); top: 56px; }
+  #ride-btn, #courier-btn {
+    min-width: 76px;
+    min-height: 44px;
+    font-size: 12px;
+    background: rgba(10, 15, 30, 0.65);
+  }
+  #atlas-panel { width: 94vw; padding: 10px; }
+  .atlas-dest-btn { font-size: 13px; padding: 9px 12px; }
+  #atlas-note { font-size: 13px; }
+}

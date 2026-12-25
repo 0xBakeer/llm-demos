@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-57 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 897,428 lines of zero-dependency code.
+58 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 902,019 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Illuminated Christmas Tree](demos/illuminated-christmas-tree-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 37m 50s | 234.0k out | - | 1,704 LOC | [app](demos/illuminated-christmas-tree-mistral-5-nano/app/index.html), [meta](demos/illuminated-christmas-tree-mistral-5-nano/meta.json), [prompt](demos/illuminated-christmas-tree-mistral-5-nano/prompt.txt) |
 | [The Last Dragon](demos/the-last-dragon-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 2 | 37m 52s | 263.4k out | - | 56,343 LOC | [app](demos/the-last-dragon-mistral-5-nano/app/index.html), [meta](demos/the-last-dragon-mistral-5-nano/meta.json), [prompt](demos/the-last-dragon-mistral-5-nano/prompt.txt) |
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 2 | 26m 40s | 260.9k out | - | 60,781 LOC | [app](demos/inside-the-loop-mistral-5-nano/app/index.html), [meta](demos/inside-the-loop-mistral-5-nano/meta.json), [prompt](demos/inside-the-loop-mistral-5-nano/prompt.txt) |
+| [The Skyward Marches](demos/skyward-marches-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 7 | 1h 08m | 539.2k out | - | 4,591 LOC | [app](demos/skyward-marches-mistral-5-nano/app/index.html), [meta](demos/skyward-marches-mistral-5-nano/meta.json), [prompt](demos/skyward-marches-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 
