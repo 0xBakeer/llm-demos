@@ -12,7 +12,7 @@ A humpback made of paper lanterns swims above a stone bridge. Sweep through the 
 
 | Field | Value |
 | --- | --- |
-| Model | `Mistral 5 Flash` |
+| Model | `Mistral 5 Flash (Preview)` |
 | Deployment | `cloud` |
 | Provider | Mistral AI |
 | Checkpoint | `mistral-5-0-flash` |

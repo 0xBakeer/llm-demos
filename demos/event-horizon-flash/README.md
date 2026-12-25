@@ -8,7 +8,7 @@ Orbit a spinning black hole and launch a star toward the accretion disk. Switch 
 
 | Field | Value |
 | --- | --- |
-| Model | `Mistral 5 Flash` |
+| Model | `Mistral 5 Flash (Preview)` |
 | Deployment | `cloud` |
 | Provider | Mistral AI |
 | Checkpoint | `mistral-5-0-flash` |

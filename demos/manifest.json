@@ -2,7 +2,7 @@
   "schema_version": 1,
   "stats": {
     "demo_count": 58,
-    "model_count": 14,
+    "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
     "total_tokens_output": 6154837,
@@ -21,7 +21,6 @@
       "HY4 Flash",
       "HY4.1 Flash",
       "Lyria 4",
-      "Mistral 5 Flash",
       "Mistral 5 Flash (Preview)",
       "Mistral 5 Nano",
       "Mistral 5 Nano (NemoChonk-95B-A7B)",
@@ -1264,7 +1263,7 @@
         "github": "0xBakeer"
       },
       "model": {
-        "name": "Mistral 5 Flash",
+        "name": "Mistral 5 Flash (Preview)",
         "deployment": "cloud",
         "provider": "Mistral AI",
         "checkpoint": "mistral-5-0-flash"
@@ -1451,7 +1450,7 @@
         "github": "0xBakeer"
       },
       "model": {
-        "name": "Mistral 5 Flash",
+        "name": "Mistral 5 Flash (Preview)",
         "deployment": "cloud",
         "provider": "Mistral AI",
         "checkpoint": "mistral-5-0-flash"
@@ -1576,7 +1575,7 @@
         "github": "0xBakeer"
       },
       "model": {
-        "name": "Mistral 5 Flash",
+        "name": "Mistral 5 Flash (Preview)",
         "deployment": "cloud",
         "provider": "Mistral AI",
         "checkpoint": "mistral-5-0-flash"

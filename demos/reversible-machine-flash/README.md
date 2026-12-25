@@ -8,7 +8,7 @@ Turn time forward and backward on a toroidal clockwork grid. Inspect the rotatin
 
 | Field | Value |
 | --- | --- |
-| Model | `Mistral 5 Flash` |
+| Model | `Mistral 5 Flash (Preview)` |
 | Deployment | `cloud` |
 | Provider | Mistral AI |
 | Checkpoint | `mistral-5-0-flash` |

@@ -21,7 +21,7 @@
     "github": "0xBakeer"
   },
   "model": {
-    "name": "Mistral 5 Flash",
+    "name": "Mistral 5 Flash (Preview)",
     "deployment": "cloud",
     "provider": "Mistral AI",
     "checkpoint": "mistral-5-0-flash"
