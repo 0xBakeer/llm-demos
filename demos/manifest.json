@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 50,
+    "demo_count": 51,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 3831500,
+    "total_tokens_output": 4146557,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 90763.4,
+    "total_wall_time_s": 92042.8,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 766589,
-    "total_files": 349
+    "total_lines": 771445,
+    "total_files": 369
   },
   "facets": {
     "models": [
@@ -4641,6 +4641,97 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "domino-cathedral-mistral-5-nano",
+      "title": "Domino Cathedral",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Custom 3D WebGL2 rigid-body domino monument simulator featuring quaternion box/sphere physics, 2048\u00b2 PCF shadows, 4\u00d7 MSAA, ping-pong golden mandala floor lightmap, HDR bloom, Web Audio porcelain clacks, custom path drawing, sphere launcher, reverse rebuild, and three switchable monuments.",
+      "featured": false,
+      "created_at": "2026-12-25T00:18:49Z",
+      "category": "Rigid-Body Physics",
+      "tags": [
+        "WebGL2",
+        "Physics",
+        "Rigid Body",
+        "Rigid-Body Physics",
+        "PCF Shadows",
+        "Web Audio",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as domino-cathedral, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 81,
+        "wall_time_s": 1279.4,
+        "tokens_output": 315057,
+        "tokens_input_uncached": 184298,
+        "tokens_cache_read": 18242048,
+        "tokens_prompt_total": 18426346,
+        "kv_cache_hit_pct": 99.0,
+        "note": "Single prompt run via Mistral Vibe CLI with internal Node physics and shader verification and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 20,
+        "total_lines": 4856,
+        "total_bytes": 175458,
+        "files": [
+          "css/style.css",
+          "index.html",
+          "js/audio.js",
+          "js/camera.js",
+          "js/geometry.js",
+          "js/glutil.js",
+          "js/input.js",
+          "js/main.js",
+          "js/math.js",
+          "js/particles.js",
+          "js/physics.js",
+          "js/renderer.js",
+          "js/scenes.js",
+          "js/shaders/common.js",
+          "js/shaders/floor.js",
+          "js/shaders/instanced.js",
+          "js/shaders/post.js",
+          "js/themes.js",
+          "js/ui.js",
+          "package.json"
+        ]
+      },
+      "highlights": [
+        "Custom 3D quaternion rigid-body physics engine with corner/face/sphere contacts, sequential impulses, sleeping, pendulums, seesaw hinge levers, breakable glass pillars, shockwaves, and reverse rebuild.",
+        "Three monuments (Grand Spiral Cathedral, Twin Helical Bridges, Kinetic Cascade Tower) and three procedural material themes rendered with 2048\u00b2 PCF shadows, 4\u00d7 MSAA, ping-pong golden floor ripples, and bloom.",
+        "Interactive Orbit, Draw Path, and Launch Sphere tools, bullet-time slow motion, damped orbit and wave-tracking cinematic cameras, and procedural Web Audio clacks."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4660,7 +4751,8 @@
     [
       "domino-cathedral",
       "domino-cathedral-gemini-helium",
-      "domino-cathedral-hy4-1-flash"
+      "domino-cathedral-hy4-1-flash",
+      "domino-cathedral-mistral-5-nano"
     ],
     [
       "strata-fracture",

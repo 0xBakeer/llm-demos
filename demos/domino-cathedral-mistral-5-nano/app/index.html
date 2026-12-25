@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DOMINO CATHEDRAL</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <header id="title">
+    <h1>DOMINO CATHEDRAL</h1>
+    <p>a sunlit hall of toppling porcelain</p>
+  </header>
+
+  <button id="show-ui" type="button" title="Show UI (H)">Show UI</button>
+
+  <aside id="dock" aria-label="Controls">
+    <div class="dock-head">
+      <span class="dock-title">Controls</span>
+      <button id="btn-collapse" type="button" title="Collapse dock">Collapse</button>
+    </div>
+    <div class="dock-body">
+      <section>
+        <label class="section-label">Monument</label>
+        <div class="pills" id="presets">
+          <button type="button" data-preset="0" class="pill active">Grand Spiral Cathedral</button>
+          <button type="button" data-preset="1" class="pill">Twin Helical Bridges</button>
+          <button type="button" data-preset="2" class="pill">Kinetic Cascade Tower</button>
+        </div>
+      </section>
+
+      <section>
+        <label class="section-label">Palette</label>
+        <div class="pills" id="themes">
+          <button type="button" data-theme="0" class="pill active">Sunlit Marble &amp; Gold</button>
+          <button type="button" data-theme="1" class="pill">Obsidian &amp; Neon Amber</button>
+          <button type="button" data-theme="2" class="pill">Porcelain &amp; Cobalt</button>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="btn-trigger" type="button" class="action primary">Trigger Cascade</button>
+        <button id="btn-bullet" type="button" class="action">Bullet-Time</button>
+        <button id="btn-rebuild" type="button" class="action">Reverse Rebuild</button>
+        <button id="btn-shock" type="button" class="action">Shockwave</button>
+        <button id="btn-cine" type="button" class="action">Cinematic Camera</button>
+      </section>
+
+      <section>
+        <label class="section-label">Mouse Tool</label>
+        <div class="pills" id="modes">
+          <button type="button" data-mode="orbit" class="pill active">Orbit</button>
+          <button type="button" data-mode="draw" class="pill">Draw Path</button>
+          <button type="button" data-mode="launch" class="pill">Launch Sphere</button>
+        </div>
+      </section>
+
+      <section class="sliders">
+        <label class="slider-row">
+          <span>Gravity</span>
+          <input id="grav" type="range" min="6" max="36" step="0.5" value="26" />
+          <output id="grav-val">26</output>
+        </label>
+        <label class="slider-row">
+          <span>Spacing / Chain Speed</span>
+          <input id="spacing" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+          <output id="spacing-val">1.00</output>
+        </label>
+      </section>
+
+      <footer class="dock-foot">
+        <button id="btn-sound" type="button" class="mini">Sound: On</button>
+        <button id="btn-hide" type="button" class="mini">Hide UI</button>
+      </footer>
+    </div>
+  </aside>
+
+  <div id="error" hidden></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

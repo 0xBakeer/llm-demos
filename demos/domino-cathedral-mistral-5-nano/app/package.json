@@ -1,0 +1,10 @@
+{
+  "name": "domino-cathedral",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DOMINO CATHEDRAL - self-contained WebGL2 real-time domino physics diorama",
+  "scripts": {
+    "start": "python3 -m http.server 8080"
+  }
+}
