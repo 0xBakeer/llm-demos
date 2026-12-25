@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-65 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,012,018 lines of zero-dependency code.
+66 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,038,303 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,6 +81,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Strata Fracture](demos/strata-fracture-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 1h 17m | 418.7k out | - | 7,287 LOC | [app](demos/strata-fracture-mistral-5-flash/app/index.html), [meta](demos/strata-fracture-mistral-5-flash/meta.json), [prompt](demos/strata-fracture-mistral-5-flash/prompt.txt) |
 | [Origami Metamorphosis](demos/origami-metamorphosis-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 53m 17s | 319.3k out | - | 4,462 LOC | [app](demos/origami-metamorphosis-mistral-5-flash/app/index.html), [meta](demos/origami-metamorphosis-mistral-5-flash/meta.json), [prompt](demos/origami-metamorphosis-mistral-5-flash/prompt.txt) |
 | [The Illuminated Christmas Tree](demos/illuminated-christmas-tree-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 34m | 365.6k out | - | 4,037 LOC | [app](demos/illuminated-christmas-tree-mistral-5-flash/app/index.html), [meta](demos/illuminated-christmas-tree-mistral-5-flash/meta.json), [prompt](demos/illuminated-christmas-tree-mistral-5-flash/prompt.txt) |
+| [The Last Dragon](demos/the-last-dragon-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 11m | 373.7k out | - | 26,285 LOC | [app](demos/the-last-dragon-mistral-5-flash/app/index.html), [meta](demos/the-last-dragon-mistral-5-flash/meta.json), [prompt](demos/the-last-dragon-mistral-5-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 

@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 65,
+    "demo_count": 66,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 8494628,
+    "total_tokens_output": 8868338,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 128564.0,
+    "total_wall_time_s": 132860.1,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 1012018,
-    "total_files": 457
+    "total_lines": 1038303,
+    "total_files": 458
   },
   "facets": {
     "models": [
@@ -5820,6 +5820,77 @@
         "failed_requests": 0,
         "controls_count": 0
       }
+    },
+    {
+      "slug": "the-last-dragon-mistral-5-flash",
+      "title": "The Last Dragon",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Standalone Three.js + WebGL2 procedural dragon flight experience built from scratch with a 51-bone skinned shingled-scale dragon, translucent veined wings, fire breath with dynamic lighting, 14 floating islands with waterfalls, ancient rune ruins, ~4,000 wingbeat-bending trees, raymarched 64\u00b3 Perlin-Worley volumetric clouds, 5 companion dragons, 165 reactive birds, 9 giant glowing jellyfish, HDR bloom, depth-aware DOF, god rays, and dynamic weather.",
+      "featured": false,
+      "created_at": "2026-12-25T14:55:07Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Three.js",
+        "Procedural",
+        "Shaders",
+        "Flight",
+        "Dragons"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as the-last-dragon, with a second pass to unminify Three.js, strip comment URLs, and remove the loading curtain, and zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 2,
+        "steps": 258,
+        "wall_time_s": 4296.1,
+        "tokens_output": 373710,
+        "tokens_input_uncached": 2768242,
+        "tokens_cache_read": 41029632,
+        "tokens_prompt_total": 43797874,
+        "kv_cache_hit_pct": 93.7,
+        "note": "Initial full build across 11 source modules plus one Vibe CLI pass to unminify the bundled Three.js output, strip Three.js warning/comment URLs, remove the opaque loading curtain, and accelerate initial shader startup, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 1,
+        "total_lines": 26285,
+        "total_bytes": 1211165,
+        "files": [
+          "index.html"
+        ]
+      },
+      "highlights": [
+        "51-bone procedural skinned dragon with shingled iridescent scale shader, translucent backlit veined wings, horned sculpted head with glowing slit eyes, serpentine tail motion, autonomous flight, manual WASD/Shift steering, and fire breath.",
+        "14 floating islands with plunging waterfalls, rune-lit ruins, ~4,000 wingbeat-reactive trees, lava-cracked volcanoes, reflective lake, 5 formation dragons, 165 reactive birds, and 9 glowing airborne jellyfish.",
+        "Custom HDR WebGL2 post-processing pipeline with raymarched 64\u00b3 Perlin-Worley volumetric clouds, god rays, bloom mip-chain, depth-aware DOF, ACES filmic grading, FXAA, four times of day, storm lightning, and five camera modes."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5875,7 +5946,8 @@
       "the-last-dragon",
       "the-last-dragon-gemini-helium",
       "the-last-dragon-hy4-1-flash",
-      "the-last-dragon-mistral-5-nano"
+      "the-last-dragon-mistral-5-nano",
+      "the-last-dragon-mistral-5-flash"
     ],
     [
       "helios",
