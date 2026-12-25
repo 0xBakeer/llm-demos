@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 54,
+    "demo_count": 55,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 4857329,
+    "total_tokens_output": 5091362,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 96654.9,
+    "total_wall_time_s": 98925.0,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 778600,
-    "total_files": 391
+    "total_lines": 780304,
+    "total_files": 395
   },
   "facets": {
     "models": [
@@ -4963,6 +4963,84 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "illuminated-christmas-tree-mistral-5-nano",
+      "title": "The Illuminated Christmas Tree",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Zero-dependency WebGL2 winter night centerpiece built from scratch with 240 drooping spruce boughs (~110k individual 3D needle triangles), ~860 twinkling fairy lights baked into a spatial irradiance grid plus 8 dynamic specular lights, blown-glass baubles, ribbon swags, pinecones, bells, candy canes, icicles, 13 wrapped gifts, drifting warm-tinted snow, HDR 4x MSAA bloom with ACES tonemapping, and a continuous 360\u00b0 orbit with zero UI.",
+      "featured": false,
+      "created_at": "2026-12-25T02:17:35Z",
+      "category": "Procedural 3D",
+      "tags": [
+        "WebGL2",
+        "Volumetric Lighting",
+        "HDR Bloom",
+        "Instancing",
+        "Winter",
+        "Christmas Tree",
+        "360 Orbit",
+        "Procedural Geometry",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as illuminated-christmas-tree, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 87,
+        "wall_time_s": 2270.1,
+        "tokens_output": 234033,
+        "tokens_input_uncached": 2060434,
+        "tokens_cache_read": 16482048,
+        "tokens_prompt_total": 18542482,
+        "kv_cache_hit_pct": 88.9,
+        "note": "Single prompt run via Mistral Vibe CLI with internal multi-angle headless Chrome visual self-verification and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 4,
+        "total_lines": 1704,
+        "total_bytes": 70541,
+        "files": [
+          "index.html",
+          "js/render.js",
+          "js/scene.js",
+          "js/util.js"
+        ]
+      },
+      "highlights": [
+        "240 drooping spruce boughs populated with ~110k individual 3D needle triangles with frost tips, procedural furrowed trunk bark, golden star topper, baubles, bead garlands, ribbon swags, pinecones, bells, candy canes, and glass icicles.",
+        "~860 twinkling fairy lights draped along swooping garlands with a startup spatial-grid per-vertex light bake plus 8 dynamic lights, HDR 4x MSAA rendering, additive glow halos, bloom, and ACES tonemapping.",
+        "Snow-drifted winter clearing with 13 procedurally textured wrapped gifts and bows, starry midnight-indigo sky, distant pines, far-off village lights, 1,200 warm-tinted falling snowflakes, and a pure zero-UI continuous 360\u00b0 orbit."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0,
+        "controls_count": 0
+      }
     }
   ],
   "comparisons": [
@@ -5040,6 +5118,10 @@
       "skyward-marches-mistral-nano",
       "skyward-marches-gemini-helium",
       "skyward-marches-hy4-1-flash"
+    ],
+    [
+      "illuminated-christmas-tree",
+      "illuminated-christmas-tree-mistral-5-nano"
     ]
   ]
 }

@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-54 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 778,600 lines of zero-dependency code.
+55 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 780,304 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,6 +70,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Strata Fracture](demos/strata-fracture-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 23m 48s | 253.3k out | - | 2,851 LOC | [app](demos/strata-fracture-mistral-5-nano/app/index.html), [meta](demos/strata-fracture-mistral-5-nano/meta.json), [prompt](demos/strata-fracture-mistral-5-nano/prompt.txt) |
 | [Origami Metamorphosis](demos/origami-metamorphosis-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 23m 28s | 238.0k out | - | 2,399 LOC | [app](demos/origami-metamorphosis-mistral-5-nano/app/index.html), [meta](demos/origami-metamorphosis-mistral-5-nano/meta.json), [prompt](demos/origami-metamorphosis-mistral-5-nano/prompt.txt) |
 | [The Lantern Tide](demos/lantern-tide-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 29m 36s | 219.6k out | - | 1,905 LOC | [app](demos/lantern-tide-mistral-5-nano/app/index.html), [meta](demos/lantern-tide-mistral-5-nano/meta.json), [prompt](demos/lantern-tide-mistral-5-nano/prompt.txt) |
+| [The Illuminated Christmas Tree](demos/illuminated-christmas-tree-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 37m 50s | 234.0k out | - | 1,704 LOC | [app](demos/illuminated-christmas-tree-mistral-5-nano/app/index.html), [meta](demos/illuminated-christmas-tree-mistral-5-nano/meta.json), [prompt](demos/illuminated-christmas-tree-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 
