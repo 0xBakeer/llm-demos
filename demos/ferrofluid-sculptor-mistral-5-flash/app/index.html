@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030507">
+  <meta name="description" content="FERROFLUID SCULPTOR — an interactive WebGL2 magnetic fluid study.">
+  <title>FERROFLUID SCULPTOR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23050a0e' stroke='%2367dcff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffb45f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive ferrofluid sculpture"></canvas>
+
+  <header class="brand" id="brand" aria-label="Ferrofluid Sculptor">
+    <div class="brand-rule" aria-hidden="true"></div>
+    <div class="brand-copy">
+      <h1>FERROFLUID <span>SCULPTOR</span></h1>
+      <p>MAGNETIC MATTER STUDY <i></i> 01</p>
+    </div>
+  </header>
+
+  <div class="hint" id="hint">
+    <span>DRAG OUTSIDE THE DISH TO ORBIT</span>
+    <span>SCROLL TO ZOOM</span>
+    <span>CLICK THE POOL TO PIN A MAGNET</span>
+  </div>
+
+  <aside class="dock" id="dock" aria-label="Field console">
+    <button class="dock-head" id="dock-toggle" type="button" aria-expanded="true" aria-controls="dock-body">
+      <span class="dock-title">FIELD CONSOLE</span>
+      <span class="dock-status"><i></i> LIVE</span>
+      <span class="dock-chevron" aria-hidden="true"></span>
+    </button>
+
+    <div class="dock-body" id="dock-body">
+      <section class="control-group">
+        <div class="group-label">
+          <span>HARMONIC FIELD</span>
+          <span class="group-readout" id="mode-readout">CROWN</span>
+        </div>
+        <div class="mode-grid" id="mode-grid"></div>
+      </section>
+
+      <section class="control-group">
+        <div class="group-label">
+          <span>LIQUID METAL</span>
+          <span class="group-readout" id="material-readout">OBSIDIAN</span>
+        </div>
+        <div class="material-grid" id="material-grid"></div>
+      </section>
+
+      <section class="control-group slider-group">
+        <label class="slider-row" for="field-strength">
+          <span class="slider-name">FIELD STRENGTH</span>
+          <input id="field-strength" type="range" min="0" max="1.5" step="0.01" value="0.85" aria-label="Field strength">
+        </label>
+        <label class="slider-row" for="sharpness">
+          <span class="slider-name">SPIKE SHARPNESS / VISCOSITY</span>
+          <input id="sharpness" type="range" min="0" max="1" step="0.01" value="0.72" aria-label="Spike sharpness and viscosity">
+        </label>
+        <label class="slider-row" for="pulse-speed">
+          <span class="slider-name">HARMONIC PULSE SPEED</span>
+          <input id="pulse-speed" type="range" min="0.2" max="2.5" step="0.01" value="1" aria-label="Harmonic pulse speed">
+        </label>
+      </section>
+
+      <section class="control-group action-group">
+        <button class="action primary" id="surge" type="button">EM SURGE</button>
+        <button class="action" id="spawn-orb" type="button">SPAWN MAGNET ORB</button>
+        <button class="action" id="clear-orbs" type="button">CLEAR ORBS</button>
+        <button class="action" id="toggle-flux" type="button" aria-pressed="false">TOGGLE FLUX LINES</button>
+        <button class="action ghost" id="hide-ui" type="button">HIDE UI</button>
+      </section>
+    </div>
+  </aside>
+
+  <button class="restore-ui" id="restore-ui" type="button" hidden>SHOW UI</button>
+
+  <div class="error-panel" id="error-panel" hidden role="alert">
+    <div class="error-kicker">RENDERER OFFLINE</div>
+    <h2>THE FIELD COULD NOT BE CALIBRATED</h2>
+    <p class="error-message" id="error-message">WebGL2 is required to view this sculpture.</p>
+    <p class="error-hint">Try a current desktop browser with hardware acceleration enabled.</p>
+  </div>
+
+  <noscript>
+    <div class="error-panel">
+      <div class="error-kicker">JAVASCRIPT OFFLINE</div>
+      <h2>THE FIELD REQUIRES JAVASCRIPT</h2>
+      <p class="error-message">Enable JavaScript to enter the sculpture studio.</p>
+    </div>
+  </noscript>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "ferrofluid-sculptor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A self-contained WebGL2 magnetic fluid sculpture.",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  }
+}

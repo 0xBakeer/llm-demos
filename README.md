@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-60 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 987,644 lines of zero-dependency code.
+61 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 991,764 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Skyward Marches](demos/skyward-marches-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 7 | 1h 08m | 539.2k out | - | 4,591 LOC | [app](demos/skyward-marches-mistral-5-nano/app/index.html), [meta](demos/skyward-marches-mistral-5-nano/meta.json), [prompt](demos/skyward-marches-mistral-5-nano/prompt.txt) |
 | [HELIOS](demos/helios-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 31m 38s | 235.5k out | - | 1,680 LOC | [app](demos/helios-mistral-5-flash/app/index.html), [meta](demos/helios-mistral-5-flash/meta.json), [prompt](demos/helios-mistral-5-flash/prompt.txt) |
 | [Pelagic](demos/pelagic-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 6 | 29m 55s | 341.5k out | - | 83,945 LOC | [app](demos/pelagic-mistral-5-flash/app/index.html), [meta](demos/pelagic-mistral-5-flash/meta.json), [prompt](demos/pelagic-mistral-5-flash/prompt.txt) |
+| [Ferrofluid Sculptor](demos/ferrofluid-sculptor-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 36m 44s | 325.5k out | - | 4,120 LOC | [app](demos/ferrofluid-sculptor-mistral-5-flash/app/index.html), [meta](demos/ferrofluid-sculptor-mistral-5-flash/meta.json), [prompt](demos/ferrofluid-sculptor-mistral-5-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 

@@ -1,0 +1,78 @@
+{
+  "slug": "ferrofluid-sculptor-mistral-5-flash",
+  "title": "Ferrofluid Sculptor",
+  "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+  "summary": "Real-time WebGL2 magnetic ferrofluid studio built from scratch with a 1024\u00d71024 GPU capillary-wave PDE heightfield driving a 224\u00d7640 radial displaced mesh, MSAA + PBR studio softbox lighting, thin-film iridescence, bloom + FXAA, four magnetic field modes, four liquid-metal materials, orbiting N/S magnet orbs with liquid bridges, dipole flux lines, and EM surge pulses.",
+  "featured": false,
+  "created_at": "2026-12-25T09:12:01Z",
+  "category": "Fluid & Field Simulation",
+  "tags": [
+    "WebGL2",
+    "GLSL",
+    "Ferrofluid",
+    "Magnetics",
+    "Capillary PDE",
+    "HDR Bloom",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as ferrofluid-sculptor, with zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Flash (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 98,
+    "wall_time_s": 2203.5,
+    "tokens_output": 325487,
+    "tokens_input_uncached": 1310798,
+    "tokens_cache_read": 25467904,
+    "tokens_prompt_total": 26778702,
+    "kv_cache_hit_pct": 95.1,
+    "note": "Single prompt run via Mistral Vibe CLI with internal Metal WebGL2 verification at 1920x1080 across all four field modes, materials, and interactions, and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 4120,
+    "total_bytes": 112920,
+    "files": [
+      "index.html",
+      "package.json",
+      "src/app.js",
+      "src/renderer.js",
+      "src/scene.js",
+      "src/shaders.js",
+      "styles.css"
+    ]
+  },
+  "highlights": [
+    "1024\u00d71024 GPU capillary-wave PDE heightfield driving a 224\u00d7640 radial displaced ferrofluid mesh with analytic Rosensweig spike synthesis, smooth menisci, and a levitating 16-spike Zero-G blob.",
+    "PBR studio softbox reflections with Fresnel rim, thin-film iridescence, ambient occlusion, MSAA, HDR bloom, FXAA, vignette, and dithering across four curated metallic finishes.",
+    "Interactive magnetic attractor probe with flux rings, click-spawned N/S magnet orbs forming liquid bridges, orbiting chrome droplets, dipole flux-line overlay, EM surge, and hideable dock."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
