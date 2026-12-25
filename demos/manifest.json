@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 59,
+    "demo_count": 60,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 6390326,
+    "total_tokens_output": 6731853,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 108796.3,
+    "total_wall_time_s": 110591.2,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 903699,
-    "total_files": 407
+    "total_lines": 987644,
+    "total_files": 418
   },
   "facets": {
     "models": [
@@ -5339,6 +5339,92 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "pelagic-mistral-5-flash",
+      "title": "Pelagic",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Three original Three.js r180 custom-ShaderMaterial bioluminescent sea creatures authored from scratch inside the unmodified Pelagic underwater exhibition harness: Ember Veil jellyfish, Glasswing giant manta ray, and Ribbon Drake sea dragon.",
+      "featured": false,
+      "created_at": "2026-12-25T08:34:00Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "Three.js",
+        "WebGL2",
+        "Custom Shaders",
+        "Bioluminescence",
+        "Procedural Animation",
+        "Zero Network"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) authored jelly.js, ray.js, and drake.js completely from scratch inside the unmodified Pelagic Three.js r180 exhibition harness using the exact same verbatim creature prompts as pelagic, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 6,
+        "steps": 15,
+        "wall_time_s": 1794.9,
+        "tokens_output": 341527,
+        "tokens_input_uncached": 740778,
+        "tokens_cache_read": 775168,
+        "tokens_prompt_total": 1515946,
+        "kv_cache_hit_pct": 51.1,
+        "note": "Three initial creature passes (jelly.js, ray.js, drake.js) followed by three resumed Mistral Vibe CLI passes switching bare 'three' imports to './three.js' for the static harness, with zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 11,
+        "total_lines": 83945,
+        "total_bytes": 2148499,
+        "files": [
+          "THREE-LICENSE.txt",
+          "drake.js",
+          "drifters.js",
+          "index.html",
+          "jelly.js",
+          "main.js",
+          "ray.js",
+          "sea.js",
+          "three.core.js",
+          "three.js",
+          "wake.js"
+        ]
+      },
+      "highlights": [
+        "Ember Veil (jelly.js): procedural custom-ShaderMaterial translucent crystal-ribbed glass jellyfish bell, luminous vermilion/rose oral arms, and sinuous trailing filaments animated in vertex shaders.",
+        "Glasswing (ray.js): procedural celestial giant manta ray with swept wings, cephalic fins, bioluminescent markings, and GPU-driven rolling wingbeats.",
+        "Ribbon Drake (drake.js): procedural Eastern sea dragon and betta hybrid with flowing silk sails, antlers, whiskers, and sinuous spine motion.",
+        "Zero modifications to the shared Three.js r180 underwater exhibition harness; verified across all three species with zero console or WebGL errors."
+      ],
+      "controls": {
+        "species": "Switch between Ember Veil, Glasswing, and Ribbon Drake using the bottom arrows or ArrowLeft / ArrowRight",
+        "orbit": "Drag to orbit around each creature; scroll to zoom; click Release plankton to feed"
+      },
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5383,7 +5469,8 @@
       "pelagic",
       "pelagic-gemini-helium",
       "pelagic-hy4-1-flash",
-      "pelagic-mistral-5-nano"
+      "pelagic-mistral-5-nano",
+      "pelagic-mistral-5-flash"
     ],
     [
       "the-last-dragon",
