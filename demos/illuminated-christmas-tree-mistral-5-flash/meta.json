@@ -1,0 +1,77 @@
+{
+  "slug": "illuminated-christmas-tree-mistral-5-flash",
+  "title": "The Illuminated Christmas Tree",
+  "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+  "summary": "Zero-dependency WebGL2 winter night centerpiece built from scratch with ~364k instanced needle sprigs over a shadowed inner mass, 1,853 twinkling fairy lights, 645 baubles and beads, ribbon swags, pinecones, bells, candy canes, icicles, 21 wrapped gifts, falling snow, distant pines, HDR bloom with ACES tonemapping, and a pure zero-UI continuous 360\u00b0 orbit.",
+  "featured": false,
+  "created_at": "2026-12-25T13:39:56Z",
+  "category": "Procedural 3D",
+  "tags": [
+    "WebGL2",
+    "Volumetric Lighting",
+    "HDR Bloom",
+    "Instancing",
+    "Winter",
+    "Christmas Tree",
+    "360 Orbit",
+    "Procedural Geometry",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as illuminated-christmas-tree, with a resumed pass to complete portrait framing and offline file:// verification, and zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Flash (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 2,
+    "steps": 187,
+    "wall_time_s": 5671.5,
+    "tokens_output": 365607,
+    "tokens_input_uncached": 3545615,
+    "tokens_cache_read": 29298176,
+    "tokens_prompt_total": 32843791,
+    "kv_cache_hit_pct": 89.2,
+    "note": "Initial 90-minute build pass with multi-angle headless Chrome visual refinement plus one short resumed pass completing portrait framing and offline file:// verification, with zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 3,
+    "total_lines": 4037,
+    "total_bytes": 143577,
+    "files": [
+      "index.html",
+      "scene.js",
+      "style.css"
+    ]
+  },
+  "highlights": [
+    "~364k instanced 3D needle foliage elements layered over a shadowed inner mass, crowned with a glowing golden star topper and surrounded by distant snowy pines.",
+    "1,853 twinkling fairy lights, 645 ornaments and beaded garlands, satin ribbon swags, frosted pinecones, golden bells, striped candy canes, glass icicles, and 21 wrapped gifts with bows.",
+    "Native WebGL2 HDR pipeline with bloom, ACES tonemapping, falling snow, portrait-aware responsive framing, continuous ~105-second 360\u00b0 orbit, zero UI, and direct offline file:// support."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 0
+  }
+}
