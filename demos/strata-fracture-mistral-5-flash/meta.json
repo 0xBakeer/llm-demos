@@ -1,0 +1,77 @@
+{
+  "slug": "strata-fracture-mistral-5-flash",
+  "title": "Strata Fracture",
+  "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+  "summary": "Real-time WebGL2 structural engineering and seismic collapse sandbox built from scratch with 20 explicit-precision GLSL ES 3.00 shaders, three switchable canyon monuments (Suspension Bridge, semicircular-arch Roman Stone Aqueduct, rock-anchored Cantilever Cliff Tower), live axial stress and Stress X-Ray heatmap, plasma laser cutter, wrecking pendulum, meteor strike, wind gale, seismic rupture, bullet-time, and rebuild.",
+  "featured": false,
+  "created_at": "2026-12-25T11:09:14Z",
+  "category": "Structural Physics",
+  "tags": [
+    "WebGL2",
+    "Physics",
+    "Destruction",
+    "Structural Engineering",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as strata-fracture, with zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Flash (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-flash",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 357,
+    "wall_time_s": 4665.2,
+    "tokens_output": 418675,
+    "tokens_input_uncached": 2274336,
+    "tokens_cache_read": 69827072,
+    "tokens_prompt_total": 72101408,
+    "kv_cache_hit_pct": 96.8,
+    "note": "Single prompt run via Mistral Vibe CLI with extensive internal headless Chrome visual and physics refinement across all three monuments and destruction tools, and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 8,
+    "total_lines": 7287,
+    "total_bytes": 232714,
+    "files": [
+      "index.html",
+      "js/effects.js",
+      "js/main.js",
+      "js/physics.js",
+      "js/renderer.js",
+      "js/structures.js",
+      "js/world.js",
+      "styles.css"
+    ]
+  },
+  "highlights": [
+    "Three switchable canyon monuments: Suspension Bridge with glowing deck edges and terracotta pylons, semicircular-arch Roman Stone Aqueduct with travertine masonry, and Cantilever Cliff Tower anchored by cables into twin procedural rock crags.",
+    "20 hand-written GLSL ES 3.00 shaders (5 shadow-mapped) powering golden-hour canyon lighting, river reflections, sparks, debris, live axial stress glow, and Stress X-Ray visualization.",
+    "Interactive plasma laser cutter (with vaporizing cut halo), swinging wrecking pendulum, targeted meteor strike, seismic rupture, wind gale, bullet-time slow motion, and clean structural rebuild."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}

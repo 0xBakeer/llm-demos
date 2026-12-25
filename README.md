@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-62 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 996,232 lines of zero-dependency code.
+63 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,003,519 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -78,6 +78,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Pelagic](demos/pelagic-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 6 | 29m 55s | 341.5k out | - | 83,945 LOC | [app](demos/pelagic-mistral-5-flash/app/index.html), [meta](demos/pelagic-mistral-5-flash/meta.json), [prompt](demos/pelagic-mistral-5-flash/prompt.txt) |
 | [Ferrofluid Sculptor](demos/ferrofluid-sculptor-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 36m 44s | 325.5k out | - | 4,120 LOC | [app](demos/ferrofluid-sculptor-mistral-5-flash/app/index.html), [meta](demos/ferrofluid-sculptor-mistral-5-flash/meta.json), [prompt](demos/ferrofluid-sculptor-mistral-5-flash/prompt.txt) |
 | [Domino Cathedral](demos/domino-cathedral-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 37m 16s | 333.7k out | - | 4,468 LOC | [app](demos/domino-cathedral-mistral-5-flash/app/index.html), [meta](demos/domino-cathedral-mistral-5-flash/meta.json), [prompt](demos/domino-cathedral-mistral-5-flash/prompt.txt) |
+| [Strata Fracture](demos/strata-fracture-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 1 | 1h 17m | 418.7k out | - | 7,287 LOC | [app](demos/strata-fracture-mistral-5-flash/app/index.html), [meta](demos/strata-fracture-mistral-5-flash/meta.json), [prompt](demos/strata-fracture-mistral-5-flash/prompt.txt) |
 
 <!-- CATALOG:END -->
 
