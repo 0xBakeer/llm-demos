@@ -1,0 +1,108 @@
+/* style.css — quiet, minimal interface for The Lantern Tide. */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #060a18;
+}
+#gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #f3e7c9;
+}
+#title {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  left: max(20px, env(safe-area-inset-left));
+  font-size: 11px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  transition: opacity 1.6s ease;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+}
+#hint {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  white-space: nowrap;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+  animation: hint-in 1.4s ease 0.8s forwards;
+}
+@keyframes hint-in {
+  to { opacity: 0.55; }
+}
+#hint.faded {
+  opacity: 0 !important;
+  animation: none;
+}
+#title.faded {
+  opacity: 0;
+}
+#ui-toggle {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  pointer-events: auto;
+  background: none;
+  border: none;
+  color: #f3e7c9;
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  opacity: 0.35;
+  cursor: pointer;
+  padding: 8px;
+  transition: opacity 1.2s ease;
+}
+#ui-toggle:hover { opacity: 0.7; }
+#ui-dot {
+  position: absolute;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f3e7c9;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+body.ui-hidden #title,
+body.ui-hidden #hint,
+body.ui-hidden #ui-toggle {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+body.ui-hidden #ui-dot {
+  opacity: 0.12;
+  pointer-events: auto;
+  cursor: pointer;
+}
+#fallback {
+  display: none;
+  position: fixed;
+  inset: 0;
+  color: #f3e7c9;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}

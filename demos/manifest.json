@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 53,
+    "demo_count": 54,
     "model_count": 14,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 4637776,
+    "total_tokens_output": 4857329,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 94878.9,
+    "total_wall_time_s": 96654.9,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 776695,
-    "total_files": 385
+    "total_lines": 778600,
+    "total_files": 391
   },
   "facets": {
     "models": [
@@ -4887,6 +4887,82 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "lantern-tide-mistral-5-nano",
+      "title": "The Lantern Tide",
+      "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+      "summary": "Blue-hour flooded canal WebGL2 scene built from scratch with ~9,000 instanced glowing paper-lantern sprites forming a breaching humpback whale above reflective water, layered tiled roofs, a stone arch, a skiff for scale, interactive sweep-to-part swirling currents, tap-to-launch canal lights, and an exhale fountain.",
+      "featured": false,
+      "created_at": "2026-12-25T01:38:48Z",
+      "category": "Procedural Animation",
+      "tags": [
+        "WebGL2",
+        "Particles",
+        "Whale",
+        "Water",
+        "Shaders",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this completely from scratch in an isolated skeleton workspace using the exact same verbatim prompt as lantern-tide (which includes the original prompt's local provenance sentence), with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Nano (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-nano",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 150,
+        "wall_time_s": 1776.0,
+        "tokens_output": 219553,
+        "tokens_input_uncached": 1256771,
+        "tokens_cache_read": 29641216,
+        "tokens_prompt_total": 30897987,
+        "kv_cache_hit_pct": 95.9,
+        "note": "Single prompt run via Mistral Vibe CLI in an isolated repo skeleton with five internal headless Chrome visual refinement passes and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 6,
+        "total_lines": 1905,
+        "total_bytes": 66786,
+        "files": [
+          "index.html",
+          "js/main.js",
+          "js/util.js",
+          "js/whale.js",
+          "js/world.js",
+          "style.css"
+        ]
+      },
+      "highlights": [
+        "~9,000 instanced glowing paper-lantern sprites forming a breaching 3D humpback whale with spine-wave fluke beats, sweeping pectoral fins, anatomical density/color detailing, and a periodic exhale fountain.",
+        "Procedural blue-hour canal environment with layered dark tiled roofs, stone arch, lit windows, skiff with a silhouetted figure for scale, and broken amber reflection ribbons across animated ripples.",
+        "Tactile press-and-sweep parting current with head-to-tail healing ripples, tap-on-canal rising light streams, cursor-aware zoom, UI hide toggle, and an idle gaze surprise."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -4947,7 +5023,8 @@
       "lantern-tide",
       "lantern-tide-flash",
       "lantern-tide-gemini-helium",
-      "lantern-tide-hy4-1-flash"
+      "lantern-tide-hy4-1-flash",
+      "lantern-tide-mistral-5-nano"
     ],
     [
       "reversible-machine-deepseek",

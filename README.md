@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-53 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 776,695 lines of zero-dependency code.
+54 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 778,600 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -69,6 +69,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Domino Cathedral](demos/domino-cathedral-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 21m 19s | 315.1k out | - | 4,856 LOC | [app](demos/domino-cathedral-mistral-5-nano/app/index.html), [meta](demos/domino-cathedral-mistral-5-nano/meta.json), [prompt](demos/domino-cathedral-mistral-5-nano/prompt.txt) |
 | [Strata Fracture](demos/strata-fracture-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 23m 48s | 253.3k out | - | 2,851 LOC | [app](demos/strata-fracture-mistral-5-nano/app/index.html), [meta](demos/strata-fracture-mistral-5-nano/meta.json), [prompt](demos/strata-fracture-mistral-5-nano/prompt.txt) |
 | [Origami Metamorphosis](demos/origami-metamorphosis-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 23m 28s | 238.0k out | - | 2,399 LOC | [app](demos/origami-metamorphosis-mistral-5-nano/app/index.html), [meta](demos/origami-metamorphosis-mistral-5-nano/meta.json), [prompt](demos/origami-metamorphosis-mistral-5-nano/prompt.txt) |
+| [The Lantern Tide](demos/lantern-tide-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 29m 36s | 219.6k out | - | 1,905 LOC | [app](demos/lantern-tide-mistral-5-nano/app/index.html), [meta](demos/lantern-tide-mistral-5-nano/meta.json), [prompt](demos/lantern-tide-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 
