@@ -1,0 +1,78 @@
+{
+  "slug": "strata-fracture-mistral-5-nano",
+  "title": "Strata Fracture",
+  "subtitle": "Mistral 5 Nano (Preview) \u00b7 Max",
+  "summary": "Real-time WebGL2 structural engineering and seismic collapse sandbox set in a golden-hour stratified canyon with an animated turquoise river, PBD truss stress-strain solver, Stress X-Ray view, laser cutter, wrecking pendulum, meteor strike, wind gale, and seismic rupture across three monuments.",
+  "featured": false,
+  "created_at": "2026-12-25T00:43:40Z",
+  "category": "Structural Physics",
+  "tags": [
+    "WebGL2",
+    "Physics",
+    "PBD",
+    "Destruction",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer"
+  },
+  "comparison_note": "Mistral 5 Nano (Preview) (mistral-5-0-nano, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as strata-fracture, with zero manual code edits.",
+  "model": {
+    "name": "Mistral 5 Nano (Preview)",
+    "deployment": "cloud",
+    "provider": "Mistral AI",
+    "checkpoint": "mistral-5-0-nano",
+    "quantization": "Cloud API",
+    "context_window": 1048576
+  },
+  "runtime": {
+    "harness": "Mistral Vibe CLI",
+    "reasoning_effort": "max"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "steps": 76,
+    "wall_time_s": 1427.8,
+    "tokens_output": 253257,
+    "tokens_input_uncached": 341328,
+    "tokens_cache_read": 16938240,
+    "tokens_prompt_total": 17279568,
+    "kv_cache_hit_pct": 98.0,
+    "note": "Single prompt run via Mistral Vibe CLI with internal syntax and headless Chrome verification and zero manual code edits."
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 9,
+    "total_lines": 2851,
+    "total_bytes": 106595,
+    "files": [
+      "css/style.css",
+      "index.html",
+      "js/main.js",
+      "js/math.js",
+      "js/physics.js",
+      "js/renderer.js",
+      "js/shaders.js",
+      "js/structures.js",
+      "package.json"
+    ]
+  },
+  "highlights": [
+    "Three switchable monuments (Suspension Bridge, Roman Stone Aqueduct, Cantilever Cliff Tower) built from hundreds of simulated truss members seated into a terraced shadow-mapped canyon.",
+    "Real-time PBD stress-yield-fracture solver with live axial stress glow, signed tension/compression Stress X-Ray heatmap, cascading debris, dust plumes, river splashes, waterfalls, and tumbling vehicles.",
+    "Direct destruction tools (drag-to-slice laser cutter with plasma trail, wrecking pendulum, targeted meteor strike, seismic cliff-plate rupture, torsional wind gale), 0.18x bullet-time, and rising-assembly rebuild."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}

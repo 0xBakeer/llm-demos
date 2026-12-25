@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STRATA FRACTURE</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="structLabel">Canyon Suspension Bridge</div>
+<div id="brand">STRATA <span>FRACTURE</span></div>
+
+<div id="dock">
+  <div id="dockHead">
+    <span class="brand2">STRATA <span>FRACTURE</span></span>
+    <button id="collapseBtn" title="Collapse panel">–</button>
+  </div>
+  <div id="dockBody">
+    <div class="group">
+      <label>STRUCTURE</label>
+      <div class="pills" id="structurePills">
+        <button class="pill active" data-struct="bridge">Suspension Bridge</button>
+        <button class="pill" data-struct="aqueduct">Stone Aqueduct</button>
+        <button class="pill" data-struct="tower">Cliff Tower</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>TOOLS</label>
+      <div class="pills" id="toolPills">
+        <button class="pill active" data-tool="orbit">Orbit</button>
+        <button class="pill" data-tool="laser">Laser Cutter</button>
+        <button class="pill" data-tool="pendulum">Wrecking Pendulum</button>
+        <button class="pill" data-tool="meteor">Meteor Impact</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>DISASTER</label>
+      <div class="pills">
+        <button id="btnQuake" class="pill danger">Seismic Rupture</button>
+        <button id="btnWind" class="pill danger">Wind Gale</button>
+        <button id="btnBullet" class="pill">Bullet-Time</button>
+        <button id="btnRebuild" class="pill">Rebuild</button>
+      </div>
+    </div>
+    <div class="group">
+      <label>VIEW</label>
+      <div class="pills">
+        <button id="btnXray" class="pill">Stress X-Ray</button>
+        <button id="btnHide" class="pill">Hide UI</button>
+      </div>
+    </div>
+    <div class="group sliders">
+      <label>Quake Intensity
+        <input type="range" id="quakeSlider" min="0" max="1" step="0.01" value="0.5">
+      </label>
+      <label>Material Strength
+        <input type="range" id="strengthSlider" min="0.4" max="2" step="0.01" value="1">
+      </label>
+    </div>
+  </div>
+</div>
+<button id="showUiBtn">SHOW UI</button>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

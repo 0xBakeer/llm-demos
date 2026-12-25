@@ -1,0 +1,6 @@
+{
+  "name": "strata-fracture",
+  "private": true,
+  "type": "module",
+  "description": "STRATA FRACTURE - self-contained WebGL2 structural engineering & seismic collapse visualization"
+}

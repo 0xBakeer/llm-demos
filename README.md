@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-51 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 771,445 lines of zero-dependency code.
+52 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 774,296 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,6 +67,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Event Horizon](demos/event-horizon-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 9m 39s | 85.4k out | - | 2,101 LOC | [app](demos/event-horizon-mistral-5-nano/app/index.html), [meta](demos/event-horizon-mistral-5-nano/meta.json), [prompt](demos/event-horizon-mistral-5-nano/prompt.txt) |
 | [Ferrofluid Sculptor](demos/ferrofluid-sculptor-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 12m 46s | 110.7k out | - | 1,327 LOC | [app](demos/ferrofluid-sculptor-mistral-5-nano/app/index.html), [meta](demos/ferrofluid-sculptor-mistral-5-nano/meta.json), [prompt](demos/ferrofluid-sculptor-mistral-5-nano/prompt.txt) |
 | [Domino Cathedral](demos/domino-cathedral-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 21m 19s | 315.1k out | - | 4,856 LOC | [app](demos/domino-cathedral-mistral-5-nano/app/index.html), [meta](demos/domino-cathedral-mistral-5-nano/meta.json), [prompt](demos/domino-cathedral-mistral-5-nano/prompt.txt) |
+| [Strata Fracture](demos/strata-fracture-mistral-5-nano/README.md) | `Mistral 5 Nano (Preview)` | `Cloud API` | Cloud API | 1 | 23m 48s | 253.3k out | - | 2,851 LOC | [app](demos/strata-fracture-mistral-5-nano/app/index.html), [meta](demos/strata-fracture-mistral-5-nano/meta.json), [prompt](demos/strata-fracture-mistral-5-nano/prompt.txt) |
 
 <!-- CATALOG:END -->
 
