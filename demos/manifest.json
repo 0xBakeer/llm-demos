@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "stats": {
-    "demo_count": 63,
+    "demo_count": 64,
     "model_count": 13,
     "hardware_count": 3,
     "total_tokens_generated": 3156784,
-    "total_tokens_output": 7809722,
+    "total_tokens_output": 8129021,
     "total_tokens_reasoning": 1563624,
-    "total_wall_time_s": 119695.7,
+    "total_wall_time_s": 122892.5,
     "total_active_turn_time_s": 35936.5,
     "weighted_avg_pure_tok_s": 70.0,
     "weighted_avg_all_turns_tok_s": 62.7,
-    "total_lines": 1003519,
-    "total_files": 447
+    "total_lines": 1007981,
+    "total_files": 454
   },
   "facets": {
     "models": [
@@ -5667,6 +5667,82 @@
         "page_errors": 0,
         "failed_requests": 0
       }
+    },
+    {
+      "slug": "origami-metamorphosis-mistral-5-flash",
+      "title": "Origami Metamorphosis",
+      "subtitle": "Mistral 5 Flash (Preview) \u00b7 Max",
+      "summary": "Sunlit WebGL2 Japanese gallery built from scratch with closed-form rigid-fold Miura-Ori canopy kinematics, 132 hinged washi cranes with 3D boid murmuration, Waterbomb geodesic bloom with a gold stamen and scalloped rim, concentric pleated hyperbolic saddle, two-sided fiber/foil paper shaders, PCF shadows, ribbon crease blueprints, and three gallery themes.",
+      "featured": false,
+      "created_at": "2026-12-25T12:03:42Z",
+      "category": "Kinematics & Geometry",
+      "tags": [
+        "WebGL2",
+        "Kinematics",
+        "Geometry",
+        "Origami",
+        "Zero Dependencies"
+      ],
+      "entry": "app/index.html",
+      "preview": "preview.webp",
+      "prompt_file": "prompt.txt",
+      "author": {
+        "github": "0xBakeer"
+      },
+      "comparison_note": "Mistral 5 Flash (Preview) (mistral-5-0-flash, max thinking via Mistral Vibe CLI) built this from scratch in an isolated directory using the exact same verbatim prompt as origami-metamorphosis, with zero manual code edits.",
+      "model": {
+        "name": "Mistral 5 Flash (Preview)",
+        "deployment": "cloud",
+        "provider": "Mistral AI",
+        "checkpoint": "mistral-5-0-flash",
+        "quantization": "Cloud API",
+        "context_window": 1048576
+      },
+      "runtime": {
+        "harness": "Mistral Vibe CLI",
+        "reasoning_effort": "max"
+      },
+      "hardware": {
+        "name": "Cloud API"
+      },
+      "generation": {
+        "passes_count": 1,
+        "steps": 142,
+        "wall_time_s": 3196.8,
+        "tokens_output": 319299,
+        "tokens_input_uncached": 2462076,
+        "tokens_cache_read": 36216320,
+        "tokens_prompt_total": 38678396,
+        "kv_cache_hit_pct": 93.6,
+        "note": "Single prompt run via Mistral Vibe CLI with internal Metal WebGL2 verification across all four architectures, three themes, and interactive controls, and zero manual code edits."
+      },
+      "code": {
+        "external_dependencies": 0,
+        "files_count": 7,
+        "total_lines": 4462,
+        "total_bytes": 134621,
+        "files": [
+          "index.html",
+          "js/main.js",
+          "js/math.js",
+          "js/origami.js",
+          "js/renderer.js",
+          "package.json",
+          "styles.css"
+        ]
+      },
+      "highlights": [
+        "Four live kinematic modes: closed-form rigid-fold Miura-Ori Canopy with pointer ripples and radial waves, 132 hinged washi cranes with 3D boid murmuration, Waterbomb Geodesic Bloom with gold stamen and scalloped rim, and concentric pleated Hyperbolic Saddle.",
+        "Two-sided fibrous paper and brushed metallic foil GLSL shaders, PCF shadow mapping, procedural travertine gallery with shoji screen, volumetric sunbeams, floating dust motes, and ribbon crease lines.",
+        "Mountain/valley Crease Blueprint overlay, 0\u2013100% fold phase scrubber, auto-breathe toggle, wind and tempo sliders, three gallery lighting themes, and hideable frosted corner dock."
+      ],
+      "audit": {
+        "browser": "Google Chrome (headless, Apple Metal WebGL2, Playwright)",
+        "viewport": "1280x720",
+        "console_errors": 0,
+        "page_errors": 0,
+        "failed_requests": 0
+      }
     }
   ],
   "comparisons": [
@@ -5702,7 +5778,8 @@
       "origami-metamorphosis",
       "origami-metamorphosis-gemini-helium",
       "origami-metamorphosis-hy4-1-flash",
-      "origami-metamorphosis-mistral-5-nano"
+      "origami-metamorphosis-mistral-5-nano",
+      "origami-metamorphosis-mistral-5-flash"
     ],
     [
       "inside-the-loop",

@@ -1,0 +1,10 @@
+{
+  "name": "origami-metamorphosis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A self-contained WebGL2 gallery of kinetic origami architectures.",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  }
+}
