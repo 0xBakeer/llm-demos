@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-67 demos, 3.16M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,097,041 lines of zero-dependency code.
+68 demos, 3.20M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,098,888 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -83,6 +83,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [The Illuminated Christmas Tree](demos/illuminated-christmas-tree-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 34m | 365.6k out | - | 4,037 LOC | [app](demos/illuminated-christmas-tree-mistral-5-flash/app/index.html), [meta](demos/illuminated-christmas-tree-mistral-5-flash/meta.json), [prompt](demos/illuminated-christmas-tree-mistral-5-flash/prompt.txt) |
 | [The Last Dragon](demos/the-last-dragon-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 11m | 373.7k out | - | 26,285 LOC | [app](demos/the-last-dragon-mistral-5-flash/app/index.html), [meta](demos/the-last-dragon-mistral-5-flash/meta.json), [prompt](demos/the-last-dragon-mistral-5-flash/prompt.txt) |
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 20m | 377.6k out | - | 58,738 LOC | [app](demos/inside-the-loop-mistral-5-flash/app/index.html), [meta](demos/inside-the-loop-mistral-5-flash/meta.json), [prompt](demos/inside-the-loop-mistral-5-flash/prompt.txt) |
+| [Through the Glass — One Ball, Two Worlds](demos/through-the-glass-astra/README.md) | `Astra 6.3` | `Cloud API` | Cloud API | 1 | 24m 21s | 45.1k (37.8k out / 7.3k think) | - | 1,847 LOC | [app](demos/through-the-glass-astra/app/index.html), [meta](demos/through-the-glass-astra/meta.json), [prompt](demos/through-the-glass-astra/prompt.txt) |
 
 <!-- CATALOG:END -->
 

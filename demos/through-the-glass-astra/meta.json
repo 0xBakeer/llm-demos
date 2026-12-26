@@ -1,0 +1,90 @@
+{
+  "slug": "through-the-glass-astra",
+  "title": "Through the Glass \u2014 One Ball, Two Worlds",
+  "subtitle": "Astra 6.3 \u00b7 xhigh",
+  "summary": "A 30-second real-time WebGL2 short film: a glowing pint on a wooden bar reflects an approaching football, then the camera moves through the glass into a packed floodlit stadium where the ball beats the goalkeeper, the net reacts, the score changes and the stands celebrate.",
+  "featured": false,
+  "created_at": "2026-12-26T15:07:32Z",
+  "category": "Cinematic 3D",
+  "tags": [
+    "WebGL2",
+    "Procedural",
+    "Shaders",
+    "Cinematic",
+    "Zero Dependencies",
+    "Sports"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer",
+    "x": "0xBakeer"
+  },
+  "model": {
+    "name": "Astra 6.3",
+    "deployment": "cloud",
+    "provider": "OpenAI",
+    "checkpoint": "gpt-6.3-astra",
+    "quantization": "Cloud API"
+  },
+  "runtime": {
+    "harness": "ChatGPT Codex CLI",
+    "engine_version": "0.180.0-alpha.5.1",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "wall_time_s": 1461,
+    "tokens_output": 37757,
+    "tokens_reasoning": 7338,
+    "tokens_generated": 45095,
+    "tokens_input_uncached": 135586,
+    "tokens_cache_read": 4847515,
+    "tokens_prompt_total": 4983101,
+    "kv_cache_hit_pct": 97.3,
+    "note": "One completed Codex turn from an empty app directory, including autonomous iterative implementation, fixes and browser tests; no follow-up prompts or manual app edits. Reported usage output_tokens=45,095 includes reasoning_output_tokens=7,338; the non-reasoning output is the difference. Wall time includes tool calls and verification; model-only generation time and throughput are not measured. Preview is a captured source frame, not additional generated artwork.",
+    "passes": [
+      {
+        "id": "1",
+        "kind": "Initial build and self-tests",
+        "started_utc": "2026-12-26T14:43:11Z",
+        "wall_time_s": 1461,
+        "tokens_output": 37757,
+        "tokens_reasoning": 7338,
+        "tokens_generated": 45095,
+        "note": "No model follow-up or manual edits."
+      }
+    ]
+  },
+  "code": {
+    "external_dependencies": 0,
+    "files_count": 7,
+    "total_lines": 1847,
+    "total_bytes": 73137,
+    "files": [
+      "actors.js",
+      "bar.js",
+      "engine.js",
+      "film.css",
+      "index.html",
+      "player.js",
+      "stadium.js"
+    ]
+  },
+  "highlights": [
+    "Procedural beer, foam, curved chilled pint, carbonation, condensation, timber bar and warm practical lighting; a live stadium render moves from curved reflection/refraction to a continuous optical transition.",
+    "Patterned football tracked through a moving-player stadium sequence, goalkeeper dive, goal-line crossing, locally reacting net, scoreboard and animated fictional advertising.",
+    "Dense animated spectator stands, flags, wide celebratory reveal, deterministic 30-second timeline with play/pause, restart and backwards scrubbing. Stylized figures and approximated glass optics; silent."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Playwright)",
+    "viewport": "1280x720",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0
+  }
+}
