@@ -1,0 +1,22 @@
+Build a photorealistic 360° diorama called "The Winter Station" and record a sample video.
+
+TECH
+Write a path tracer in Swift + Metal with hardware ray tracing. No downloads, no stock models: every shape and texture is made in code. The scene sits on a round walnut base with brass trim and an engraved brass nameplate.
+
+FRONT, what people see first: a snowy mountain village at pink sunset. Log cabins with snow on the roofs and lit windows, a small chapel with a steeple, a decorated Christmas tree, street lamps, skaters on a frozen pond, snowy pines and craggy peaks. Snow is falling.
+
+BACK, the surprise: the mountain hides a grand old railway station. A huge stone arch opens onto a vaulted hall with green iron ribs, golden brickwork, a big glowing clock, chandeliers, lamp posts, benches, luggage and travelers in coats and top hats. A green and brass steam locomotive with red carriages rolls out of the dark tunnel, with turning wheels and moving rods, just as the camera comes around. A tiny explorer in a red coat waits on the platform holding up a lantern.
+
+Do not reveal the station from the front. The viewer must circle around to find it.
+
+LIGHT
+Tie time of day to the camera angle: pink sunset in front, blue dusk on the sides, night at the back with stars and a green aurora. Warm station light spills onto the snow.
+
+CAMERA AND MOTION
+Seamless 360° orbit, 360 frames, 1920x1080, 24 fps. Lower and closer at the back. The train arrives, waits, then backs into the tunnel before the loop closes. It must never show through the mountain from the front.
+
+QUALITY LOOP
+Render test frames at front, sides, back and close up. Look at each one, list what looks fake, fix it, repeat. Watch for: the train poking through the village, wheels that slide instead of roll, a clock too bright to read, snow falling inside the station.
+
+DELIVER
+An MP4: the full orbit, then a slow push toward the locomotive, with wind, sleigh bells, chuffing steam and a whistle. Watch it before calling it done.
