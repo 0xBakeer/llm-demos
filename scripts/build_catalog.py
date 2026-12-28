@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 from typing import Any
+from seo_pages import generated_files
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMOS_DIR = ROOT / "demos"
@@ -473,6 +474,8 @@ def build(sync_code: bool = False, check_only: bool = False) -> bool:
     if updated_root is not None:
         expected_files.append((ROOT_README, updated_root))
 
+    expected_files.extend(generated_files(demos))
+
     if check_only:
         stale: list[str] = []
         for path, expected in expected_files:
@@ -488,6 +491,7 @@ def build(sync_code: bool = False, check_only: bool = False) -> bool:
         return True
 
     for path, expected in expected_files:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(expected, encoding="utf-8")
 
     print(
