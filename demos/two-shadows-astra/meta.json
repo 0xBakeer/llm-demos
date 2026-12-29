@@ -1,0 +1,96 @@
+{
+  "slug": "two-shadows-astra",
+  "title": "Two Shadows",
+  "subtitle": "Astra 6.3 \u00b7 xhigh",
+  "summary": "Type two words and rotate a single sculpture to see how its shadows spell them on adjacent walls.",
+  "featured": false,
+  "created_at": "2026-12-29T19:19:16Z",
+  "category": "Interactive Labs",
+  "tags": [
+    "Geometry",
+    "Shadows",
+    "Typography",
+    "OBJ",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer",
+    "x": "0xBakeer"
+  },
+  "model": {
+    "name": "Astra 6.3",
+    "deployment": "cloud",
+    "provider": "OpenAI",
+    "checkpoint": "gpt-6.3-astra",
+    "quantization": "Cloud API"
+  },
+  "runtime": {
+    "harness": "ChatGPT Codex CLI",
+    "engine_version": "0.180.0-alpha.5.1",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "passes": [
+      {
+        "id": "1",
+        "kind": "Initial build and browser tests",
+        "started_utc": "2026-12-29T18:58:59Z",
+        "wall_time_s": 1217.5,
+        "tokens_generated": 44469,
+        "tool_calls": 146,
+        "steps": 1,
+        "avg_speed_all_turns_tok_s": 36.52,
+        "tokens_reasoning": 11868,
+        "tokens_output": 32601,
+        "note": "From an empty app folder."
+      }
+    ],
+    "tokens_output": 32601,
+    "tokens_reasoning": 11868,
+    "tokens_generated": 44469,
+    "tool_calls": 146,
+    "steps": 1,
+    "wall_time_s": 1217.5,
+    "tokens_input_uncached": 107720,
+    "tokens_cache_read": 5739294,
+    "tokens_prompt_total": 5847014,
+    "kv_cache_hit_pct": 98.2,
+    "note": "One isolated Linux ARM64 container for this demo. All app code came from Codex. The preview is a browser screenshot. The original prompt is in prompt.txt.",
+    "speed_methodology": "Each step is a completed Codex turn. Tool counts use completed tool calls. The pass rate divides generated tokens, including reasoning, by elapsed time including tools and tests. No model-only throughput was measured."
+  },
+  "code": {
+    "files_count": 8,
+    "total_lines": 1710,
+    "total_bytes": 55414,
+    "files": [
+      "gallery.js",
+      "geometry.js",
+      "index.html",
+      "main.js",
+      "metal.js",
+      "proof.js",
+      "room.js",
+      "style.css"
+    ],
+    "external_dependencies": 0
+  },
+  "highlights": [
+    "The same 3D mesh casts both words. Rotate it, switch each light independently and inspect one horizontal layer at a time.",
+    "The projection check counts missing and extra cells on each wall. The OBJ preserves the aligned pose and may contain disconnected pieces."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Playwright)",
+    "viewport": "1280x720, 390x844, 640x360",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 17
+  }
+}

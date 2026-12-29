@@ -1,0 +1,21 @@
+# Two Shadows
+
+Build an interactive sculpture that casts two different words from the same mass of material. Open on an oblique view into the corner of a warm plaster gallery. There is one intricate, dark metal construction between two perpendicular walls. On the left wall its shadow reads CODE. On the right wall its shadow reads ART. Both words must be legible in the opening frame, including in a 16:9 thumbnail. Let the visitor type their own two words, rotate the sculpture, and bring it back into alignment with a single tap.
+
+## How it works
+
+- Accept one to six uppercase English letters per side. Draw an original chunky bitmap alphabet on a fixed grid. Make every letter occupy at least one cell on every row so every supported word pair is feasible. Show the accepted characters and handle empty input gracefully.
+- Construct actual 3D geometry. For example, on each horizontal layer include a voxel at (x, y, z) when both the left mask at (x, y) and the right mask at (z, y) have ink. Orient the axes so both words read correctly from inside the room. Keep the two directional lights fixed in world space.
+- Both visible shadows must come from projecting that geometry onto the walls. The letter masks are targets only. Never paint text onto the walls or swap models during rotation. At intermediate angles, show the real overlapping shapes, including any gaps.
+- Let visitors drag to rotate around the vertical axis, switch either light off, and snap back to 0 degrees. Add a way to inspect a single horizontal layer to make the construction understandable. Keep the surface calm and let the light and shadows dominate.
+- Offer an OBJ download of the same sculpture in its aligned pose. Explain that it may consist of separate pieces. No printability claim is needed.
+
+## Proof
+
+Independently rasterize the two projections from the final mesh at cell centers and count missing and extra cells against the input targets. Show those counts on request. Test CODE / ART, LIGHT / DARK, and I / W. Require zero mismatches at alignment for each pair. With CODE / ART, verify that a 37-degree turn distorts the words, then reset and verify exact recovery. Parse a downloaded OBJ and confirm both projections still match. Check the lettering visually for mirroring.
+
+## Delivery and verification
+
+Start from an empty app/ directory. Put the complete runnable source in app/ with app/index.html as the entry point. Use readable, unminified HTML, CSS and JavaScript with native browser APIs and relative local files. Keep the app under 4.5 MB and 55 files, with every text line under 10,000 characters. Use no external dependencies, remote assets, network services, analytics, cookies, dynamic code evaluation or parent document access. All computation must run locally on a static HTTP server. Keep user-selected files in memory and provide downloads only on request.
+
+Show a useful example immediately. Make it usable with mouse, touch and keyboard. Inspect the result in a real browser at 1280 by 720, 640 by 360 and a phone width of 390 pixels. Check for clipped controls, console errors and external requests. Run the proof above against the actual app. Report what passed, what failed and anything you could not verify. Keep temporary tests outside app/. Leave repository metadata and other files untouched. Do not commit, push or deploy.

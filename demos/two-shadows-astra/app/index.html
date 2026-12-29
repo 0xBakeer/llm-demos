@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e1d5c3">
+  <title>Two Shadows</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5"/>
+        <path d="M9.3 9a2.8 2.8 0 0 1 5.55.55c0 2.1-2.85 2.18-2.85 4.07M12 17h.01"/>
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/>
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" fill="currentColor"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+      </symbol>
+      <symbol id="turn" viewBox="0 0 24 24">
+        <path d="M3.3 10a8.6 8.6 0 1 1 2.48 8.09M3.3 4v6h6"/>
+      </symbol>
+      <symbol id="stack" viewBox="0 0 24 24">
+        <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m8 0h4a1 1 0 0 0 1-1v-4M7.5 12l3 3 6-6"/>
+      </symbol>
+      <symbol id="x" viewBox="0 0 24 24">
+        <path d="M5 5l14 14M19 5 5 19"/>
+      </symbol>
+      <symbol id="drag" viewBox="0 0 32 18">
+        <path d="M7 3 2 9l5 5M25 3l5 6-5 5M3 9q13 5 26 0"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main>
+    <canvas id="gallery" tabindex="0" role="slider" aria-label="Rotate sculpture"
+      aria-valuemin="-180" aria-valuemax="180" aria-valuenow="0" aria-describedby="canvas-help">
+      An interactive metal sculpture casting two word shadows.
+    </canvas>
+    <p id="canvas-help" class="sr-only">Use the arrow keys to rotate. Press Home to align. Choose Layers to inspect a slice.</p>
+    <header>
+      <h1>
+        <svg class="mark" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+          <path d="m1 9 15.8 8.2V35L1 26.8zM19.2 17.2l7-3.65v17.8l-7 3.65zM28.5 12.35 35 9v17.8l-6.5 3.35zM3 7.45 10 3.8 25.65 12 18 15.55zM12.15 2.75 18 .05l15 7.4-5.8 3.15z"/>
+        </svg>
+        Two Shadows
+      </h1>
+      <nav aria-label="About and export">
+        <button id="about" aria-label="How it works">
+          <svg><use href="#help"/></svg><span>How it works</span>
+        </button>
+        <button id="export" aria-label="Export OBJ">
+          <svg><use href="#download"/></svg><span>Export OBJ</span>
+        </button>
+      </nav>
+    </header>
+
+    <section class="console" aria-label="Sculpture controls">
+      <div class="above">
+        <div class="hint" aria-hidden="true">
+          <svg viewBox="0 0 32 18"><use href="#drag"/></svg>Drag to rotate
+        </div>
+        <div id="slice" hidden>
+          <label for="layer">Layer <output id="layer-number" for="layer">5</output> / 9</label>
+          <input type="range" min="1" max="9" value="5" id="layer" aria-label="Horizontal layer from bottom">
+          <button id="all" aria-label="Show all layers" title="Show all layers"><svg><use href="#x"/></svg></button>
+        </div>
+        <div id="feedback" role="status" hidden></div>
+      </div>
+      <div class="dock">
+        <div class="words">
+          <div class="word">
+            <label for="left">Left word</label>
+            <div class="entry">
+              <input id="left" value="CODE" autocomplete="off" spellcheck="false"
+                autocapitalize="characters" aria-describedby="format" pattern="[A-Z]{1,6}" required>
+              <button id="left-light" aria-label="Left light" title="Toggle left light" aria-pressed="true">
+                <svg><use href="#sun"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="word">
+            <label for="right">Right word</label>
+            <div class="entry">
+              <input id="right" value="ART" autocomplete="off" spellcheck="false"
+                autocapitalize="characters" aria-describedby="format" pattern="[A-Z]{1,6}" required>
+              <button id="right-light" aria-label="Right light" title="Toggle right light" aria-pressed="true">
+                <svg><use href="#sun"/></svg>
+              </button>
+            </div>
+          </div>
+          <span class="sr-only" id="format">Enter one to six letters, A to Z. Changes appear immediately.</span>
+        </div>
+        <div class="rotation">
+          <div class="slider">
+            <label for="angle">Rotation <output for="angle" id="degrees">0°</output></label>
+            <div class="track">
+              <input id="angle" aria-label="Rotation" type="range" min="-180" max="180" value="0">
+            </div>
+          </div>
+          <button id="align" class="dark" title="Align at 0 degrees">
+            <svg><use href="#turn"/></svg>Align
+          </button>
+        </div>
+        <div class="tools">
+          <button id="layers" aria-pressed="false" aria-controls="slice">
+            <svg><use href="#stack"/></svg>Layers
+          </button>
+          <button id="proof">
+            <svg><use href="#check"/></svg>Proof
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <h2 id="guide-title">How it works</h2>
+    <p>Two fixed lights shine through one sculpture from perpendicular directions.</p>
+    <div class="diagram">
+      <canvas id="diagram" width="840" height="300" role="img" aria-label="Top view of the current sculpture layer"></canvas>
+      <span id="diagram-label"></span>
+    </div>
+    <p>Each letter is nine cells tall. In each layer, the dark metal sits only where the two patterns cross. A few pieces can cover a whole row of each shadow, leaving gaps between them.</p>
+    <ul>
+      <li>Type 1–6 letters per side. Tap a sun to switch its light.</li>
+      <li>Drag or use the arrow keys to rotate. Choose <b>Align</b> to return to 0°.</li>
+      <li>Use <b>Layers</b> to isolate a slice, or <b>Proof</b> to test the projections.</li>
+    </ul>
+  </dialog>
+
+  <dialog id="results" aria-labelledby="proof-title">
+    <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <h2 id="proof-title">Projection proof</h2>
+    <p id="verdict"></p>
+    <table>
+      <thead><tr><th>Wall</th><th>Word</th><th>Missing</th><th>Extra</th></tr></thead>
+      <tbody id="counts"></tbody>
+    </table>
+    <p>Each mesh face is split into triangles and projected onto both walls. The check compares covered cell centers with the letters, including any extra cells beyond the words.</p>
+    <p class="note">This tests the full sculpture at the current angle with both lights on, regardless of the display settings.</p>
+    <button id="realign" class="dark"><svg><use href="#turn"/></svg>Align and check again</button>
+  </dialog>
+
+  <dialog id="save" aria-labelledby="save-title">
+    <button class="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    <h2 id="save-title">Export OBJ</h2>
+    <p>Download the entire sculpture aligned at 0°, with all nine layers. The mesh may consist of separate pieces.</p>
+    <p id="filename" class="note"></p>
+    <button id="download-obj" class="dark"><svg><use href="#download"/></svg>Download OBJ</button>
+  </dialog>
+</body>
+</html>
