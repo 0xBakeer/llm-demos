@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f4">
+  <title>One Thread — String Art Studio</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./studio.js" blocking="render"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="./mark.svg" alt="" width="43" height="43">One Thread</div>
+    <nav aria-label="Studio">
+      <button id="help" aria-label="How it works">
+        <svg><use href="./icons.svg#help"/></svg><span>How it works</span>
+      </button>
+      <button class="outline" id="choose">
+        <svg><use href="./icons.svg#upload"/></svg>Choose image
+      </button>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp" hidden>
+    </nav>
+  </header>
+  <main>
+    <section class="workspace" aria-label="Pattern preview">
+      <div id="view" tabindex="0" role="group" aria-label="String art board. Use plus and minus to zoom, arrows to pan and 0 to reset.">
+        <canvas id="threads" role="img" aria-label="Thread portrait"></canvas>
+        <canvas id="source" hidden aria-label="Grayscale original"></canvas>
+        <canvas id="pins" aria-hidden="true"></canvas>
+        <div id="comparison" hidden>
+          <div class="captions"><span>Original</span><span>Thread</span></div>
+          <div id="divider">
+            <svg><use href="./icons.svg#arrows"/></svg>
+            <input id="split" type="range" min="0" max="100" value="50" aria-label="Original image percentage">
+          </div>
+        </div>
+      </div>
+      <div id="busy" role="status" hidden>
+        <span id="status"></span><button id="cancel">Cancel</button>
+      </div>
+      <div class="tools">
+        <button id="compare" class="floating" aria-pressed="false">
+          <svg><use href="./icons.svg#compare"/></svg>Compare
+        </button>
+        <div class="zoom">
+          <div class="floating">
+            <button id="less" aria-label="Zoom out" title="Zoom out"><svg><use href="./icons.svg#minus"/></svg></button>
+            <button id="reset" title="Reset view" aria-label="Reset view">100%</button>
+            <button id="more" aria-label="Zoom in" title="Zoom in"><svg><use href="./icons.svg#plus"/></svg></button>
+          </div>
+          <button id="expand" class="floating" aria-label="Expand board" title="Expand board"><svg><use href="./icons.svg#expand"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sidebar" aria-label="Pattern controls">
+      <div class="panel">
+        <div class="summary">
+          <div class="eyebrow"><span id="kind">Sample pattern</span>
+            <button id="edit" hidden><svg><use href="./icons.svg#edit"/></svg>Edit crop</button>
+          </div>
+          <h1 id="name">Great Horned Owl</h1>
+          <dl class="stats">
+            <div><dt><svg><use href="./icons.svg#pin"/></svg>Pins</dt><dd>160</dd></div>
+            <div><dt><svg><use href="./icons.svg#lines"/></svg>Lines</dt><dd id="total">2,400</dd></div>
+            <div>
+              <dt><svg><use href="./icons.svg#spool"/></svg>Thread
+                <button id="estimate" aria-label="About the thread estimate"><svg><use href="./icons.svg#info"/></svg></button>
+              </dt>
+              <dd id="length">— m</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="preview" class="mode">
+          <label for="progress" class="between">
+            <span>Line progress</span>
+            <span class="counter"><b id="at">2,400</b> / <span id="count">2,400</span></span>
+          </label>
+          <input type="range" id="progress" min="1" max="2400" value="2400">
+          <div class="player">
+            <button id="restart" aria-label="First line" title="First line"><svg><use href="./icons.svg#restart"/></svg></button>
+            <div class="transport">
+              <button id="previous" title="Previous line" aria-label="Previous line"><svg class="flip"><use href="./icons.svg#step"/></svg></button>
+              <button id="play" class="solid" title="Play" aria-label="Play"><svg><use href="./icons.svg#play"/></svg></button>
+              <button id="next" title="Next line" aria-label="Next line"><svg><use href="./icons.svg#step"/></svg></button>
+            </div>
+            <div class="speed">
+              <select id="speed" aria-label="Playback speed">
+                <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+              </select>
+              <svg><use href="./icons.svg#down"/></svg>
+            </div>
+          </div>
+          <button id="wind" class="solid large">
+            <svg><use href="./icons.svg#needle"/></svg><span>Start winding</span>
+          </button>
+        </div>
+
+        <div id="manual" class="mode" hidden>
+          <div class="between">
+            <span>Winding guide</span>
+            <button id="leave"><svg class="flip"><use href="./icons.svg#arrow"/></svg>Back to preview</button>
+          </div>
+          <div class="guide" aria-live="polite">
+            <div>Current pin<strong id="currentPin"></strong></div>
+            <svg><use href="./icons.svg#arrow"/></svg>
+            <div>Next pin<strong id="nextPin"></strong></div>
+          </div>
+          <p id="windingNote"></p>
+          <div class="actions">
+            <button id="back" class="outline"><svg class="flip"><use href="./icons.svg#arrow"/></svg>Back</button>
+            <button id="forward" class="solid"><span>Next step</span><svg><use href="./icons.svg#arrow"/></svg></button>
+          </div>
+          <form id="jump">
+            <label for="step">Jump to step</label>
+            <input type="number" inputmode="numeric" id="step" min="1" value="1" required>
+            <span>of <span id="stepCount">2,400</span></span>
+            <button type="submit" class="outline">Go</button>
+          </form>
+        </div>
+
+        <div class="files">
+          <div class="between">
+            <h2>Pattern files</h2>
+            <button id="printing"><svg><use href="./icons.svg#print"/></svg>Print guide</button>
+          </div>
+          <div class="downloads">
+            <button id="csv" aria-label="Download pin sequence CSV" title="Download pin sequence CSV">
+              <svg><use href="./icons.svg#list"/></svg><span class="filename">Pin sequence</span> <span>CSV</span>
+              <svg><use href="./icons.svg#download"/></svg>
+            </button>
+            <button id="svg" aria-label="Download pin template SVG" title="Download pin template SVG">
+              <svg><use href="./icons.svg#template"/></svg><span class="filename">Pin template</span> <span>SVG</span>
+              <svg><use href="./icons.svg#download"/></svg>
+            </button>
+          </div>
+        </div>
+        <button id="restore" hidden><svg><use href="./icons.svg#restart"/></svg>Restore sample owl</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="details" aria-labelledby="dialogTitle">
+    <form method="dialog"><button class="close" aria-label="Close"><svg><use href="./icons.svg#close"/></svg></button></form>
+    <h2 id="dialogTitle">How it works</h2>
+    <div id="instructions">
+      <h3>One continuous thread</h3>
+      <p>Start with the owl, or choose a picture with a clear subject and strong contrast. Your picture stays in this tab. The pattern uses 160 pins, numbered clockwise from 0 at the top.</p>
+      <p>For each line, the solver scores how much each possible strand would improve the grayscale portrait. It skips short hops and immediate reversals.</p>
+      <h3>Explore the pattern</h3>
+      <p>Drag the slider or press play to see the lines build up. Compare reveals the original on the left. Zoom with the buttons, wheel or a pinch, then drag to pan. Zoom in to see every pin number.</p>
+      <h3>Wind by hand</h3>
+      <p>Print the template, fasten it to a board and place a pin at each center. Tie black thread to pin 0. In the winding guide, wrap the next pin, then advance one step. Tie off after the last line. The CSV lists the start at step 0 and each destination in order.</p>
+    </div>
+    <div id="printGuide">
+      <h3>Print at actual size</h3>
+      <p>Open the SVG template in a print app that preserves millimeters. Choose <b>Actual size</b> or <b>100% scale</b> with “Fit to page” off.</p>
+      <p>Use a sheet that fits 340 × 360 mm, or use poster printing to tile across smaller sheets at 100%. Align the overlapping marks and tape the sheets together.</p>
+      <p>Measure between the end marks of the <b>50 mm scale check</b> before placing pins. The circle through the centers must measure 300 mm across.</p>
+    </div>
+    <div id="measure">
+      <h3>Thread length</h3>
+      <p>The estimate adds the straight distances between pins for the entire pattern on a <b>300 mm diameter</b> circle. Allow extra thread for knots and wraps around the pins.</p>
+    </div>
+    <div id="noLines" hidden><p>There’s too little dark detail inside this crop to form a pattern. Try enlarging your subject, reducing the contrast or choosing a darker picture.</p></div>
+    <div id="fileError" hidden><p>Choose a readable PNG, JPEG, WebP, GIF, AVIF or BMP image supported by your browser.</p></div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="cropTitle">
+    <form method="dialog"><button class="close" aria-label="Close"><svg><use href="./icons.svg#close"/></svg></button></form>
+    <h2 id="cropTitle">Adjust image</h2>
+    <p>Drag or use the arrow keys to position your picture.</p>
+    <canvas id="crop" width="448" height="448" tabindex="0" aria-label="Circular crop. Use arrow keys to reposition."></canvas>
+    <label class="between" for="scale">Scale <output id="scaleLabel"></output></label>
+    <input type="range" id="scale" min="100" max="400" value="100">
+    <label class="between" for="contrast">Contrast <output id="contrastLabel"></output></label>
+    <input type="range" id="contrast" min="0" max="250" value="100">
+    <div class="actions"><button id="replace" class="outline">Choose another</button><button id="apply" class="solid">Create pattern</button></div>
+    <p class="privacy">Your image stays on this device.</p>
+  </dialog>
+</body>
+</html>

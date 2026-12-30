@@ -12,7 +12,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 
 <!-- CATALOG:START -->
 
-69 demos, 3.25M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,100,598 lines of zero-dependency code.
+70 demos, 3.30M tokens generated, 70.0 tok/s weighted average on non-shell turns (62.7 tok/s including tool execution), 1,102,562 lines of zero-dependency code.
 
 | Demo | Model | Quant | Hardware | Passes | Wall time | Generated tokens | Avg speed | Code | Files |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ Live gallery: [demos.0xbakeer.com](https://demos.0xbakeer.com/) · Updates on X:
 | [Inside the Loop — How AI Thinks Twice](demos/inside-the-loop-mistral-5-flash/README.md) | `Mistral 5 Flash (Preview)` | `Cloud API` | Cloud API | 2 | 1h 20m | 377.6k out | - | 58,738 LOC | [app](demos/inside-the-loop-mistral-5-flash/app/index.html), [meta](demos/inside-the-loop-mistral-5-flash/meta.json), [prompt](demos/inside-the-loop-mistral-5-flash/prompt.txt) |
 | [Through the Glass — One Ball, Two Worlds](demos/through-the-glass-astra/README.md) | `Astra 6.3` | `Cloud API` | Cloud API | 1 | 24m 21s | 45.1k (37.8k out / 7.3k think) | - | 1,847 LOC | [app](demos/through-the-glass-astra/app/index.html), [meta](demos/through-the-glass-astra/meta.json), [prompt](demos/through-the-glass-astra/prompt.txt) |
 | [Two Shadows](demos/two-shadows-astra/README.md) | `Astra 6.3` | `Cloud API` | Cloud API | 1 | 20m 18s | 44.5k (32.6k out / 11.9k think) | - | 1,710 LOC | [app](demos/two-shadows-astra/app/index.html), [meta](demos/two-shadows-astra/meta.json), [prompt](demos/two-shadows-astra/prompt.txt) |
+| [One Thread](demos/one-thread-astra/README.md) | `Astra 6.3` | `Cloud API` | Cloud API | 2 | 30m 14s | 58.4k (46.4k out / 12.0k think) | - | 1,964 LOC | [app](demos/one-thread-astra/app/index.html), [meta](demos/one-thread-astra/meta.json), [prompt](demos/one-thread-astra/prompt.txt) |
 
 <!-- CATALOG:END -->
 

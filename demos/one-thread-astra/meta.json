@@ -1,0 +1,114 @@
+{
+  "slug": "one-thread-astra",
+  "title": "One Thread",
+  "subtitle": "Astra 6.3 \u00b7 xhigh",
+  "summary": "Turn the built-in owl or a local photo into one continuous thread path around 160 pins. Download the winding order and a full-size pin template.",
+  "featured": false,
+  "created_at": "2026-12-29T19:30:14Z",
+  "category": "Interactive Labs",
+  "tags": [
+    "String art",
+    "Image processing",
+    "SVG",
+    "CSV",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer",
+    "x": "0xBakeer"
+  },
+  "model": {
+    "name": "Astra 6.3",
+    "deployment": "cloud",
+    "provider": "OpenAI",
+    "checkpoint": "gpt-6.3-astra",
+    "quantization": "Cloud API"
+  },
+  "runtime": {
+    "harness": "ChatGPT Codex CLI",
+    "engine_version": "0.180.0-alpha.5.1",
+    "reasoning_effort": "xhigh"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 2,
+    "passes": [
+      {
+        "id": "1",
+        "kind": "Initial build and browser tests",
+        "started_utc": "2026-12-29T18:58:58Z",
+        "wall_time_s": 1618.0,
+        "tokens_generated": 50618,
+        "tool_calls": 137,
+        "steps": 1,
+        "avg_speed_all_turns_tok_s": 31.28,
+        "tokens_reasoning": 9235,
+        "tokens_output": 41383,
+        "note": "From an empty app folder."
+      },
+      {
+        "id": "2",
+        "kind": "Follow-up verification and fixes",
+        "started_utc": "2026-12-29T19:26:59Z",
+        "wall_time_s": 195.9,
+        "tokens_generated": 7769,
+        "tool_calls": 15,
+        "steps": 1,
+        "avg_speed_all_turns_tok_s": 39.66,
+        "tokens_reasoning": 2737,
+        "tokens_output": 5032,
+        "note": "See followup2.txt."
+      }
+    ],
+    "tokens_output": 46415,
+    "tokens_reasoning": 11972,
+    "tokens_generated": 58387,
+    "tool_calls": 152,
+    "steps": 2,
+    "wall_time_s": 1813.9,
+    "tokens_input_uncached": 169464,
+    "tokens_cache_read": 7298082,
+    "tokens_prompt_total": 7467546,
+    "kv_cache_hit_pct": 97.7,
+    "note": "One isolated Linux ARM64 container for this demo. All app code came from Codex. The preview is a browser screenshot. The original prompt is in prompt.txt. The second prompt, followup2.txt, fixed an intermittent blank first frame by loading the solver\u2019s exact reference path at startup.",
+    "speed_methodology": "Each step is a completed Codex turn. Tool counts use completed tool calls. The pass rate divides generated tokens, including reasoning, by elapsed time including tools and tests. No model-only throughput was measured."
+  },
+  "code": {
+    "files_count": 12,
+    "total_lines": 1964,
+    "total_bytes": 79311,
+    "files": [
+      "board.js",
+      "icons.svg",
+      "index.html",
+      "mark.svg",
+      "owl-path.js",
+      "owl.js",
+      "paper.svg",
+      "pattern.js",
+      "solver.js",
+      "studio.js",
+      "style.css",
+      "worker.js"
+    ],
+    "external_dependencies": 0
+  },
+  "highlights": [
+    "Wind a continuous path around 160 pins. Scrub the reconstruction or follow the guide one pin at a time.",
+    "Save the ordered CSV and a 300 mm pin circle as SVG. The length estimate excludes knots and wraps. Check the printed 50 mm scale before placing the pins."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Playwright)",
+    "viewport": "1280x720, 390x844, 640x360",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 34
+  },
+  "published_at": "2026-12-30T13:39:32Z"
+}

@@ -1,0 +1,20 @@
+# One Thread
+
+Turn a picture into a pattern someone can wind by hand with one unbroken thread. Open on a finished, recognizable owl face in black thread on warm white paper, with two striking eyes and a ring of small numbered brass pins. A scrubber lets the visitor pull the portrait apart down to its first line and wind it back up. Zooming in should reveal real, straight strands.
+
+## How it works
+
+- Create an original, deterministic grayscale owl target in code. Keep the target separate from the string rendering. Offer a local image picker with circular crop, scale and contrast adjustments. Process everything in memory. Users must be able to enjoy the whole demo without uploading anything.
+- Place 160 equally spaced pins on a circle, numbered 0 to 159 clockwise from the top. Start at pin 0. Compute a continuous path of up to 2,400 straight chords by scoring the improvement each candidate would make to the current grayscale reconstruction. Avoid immediate reversals and short hops along the rim. Use stable tie-breaking by pin number. Keep the interface responsive and cancel stale work when the source changes.
+- Draw the reconstruction entirely from the path. Do not leave the target image under the strands. Offer a separate before/after view and a manual winding mode with large current and next pin numbers, step back, step forward, and jump to step. Display the estimated thread length from the chord sum for a 300 mm pin circle, excluding knots and wraps.
+- Download the ordered pin sequence as CSV and a dimensioned SVG template with pin centers, labels, a 300 mm pin circle and a 50 mm scale check. Explain how to print at actual size.
+
+## Proof
+
+Run the built-in owl twice. Verify identical ordered pin lists, legal pin indices, no zero-length steps, and no discontinuities. Confirm that replaying the CSV alone reconstructs the displayed result and that the full owl has lower grayscale error than the blank board. Check that the template places pin 0 at the top and pin 40 at the right. Report the first ten pins, chord count and estimated length for the reference run.
+
+## Delivery and verification
+
+Start from an empty app/ directory. Put the complete runnable source in app/ with app/index.html as the entry point. Use readable, unminified HTML, CSS and JavaScript with native browser APIs and relative local files. Keep the app under 4.5 MB and 55 files, with every text line under 10,000 characters. Use no external dependencies, remote assets, network services, analytics, cookies, dynamic code evaluation or parent document access. All computation must run locally on a static HTTP server. Keep user-selected files in memory and provide downloads only on request.
+
+Show a useful example immediately. Make it usable with mouse, touch and keyboard. Inspect the result in a real browser at 1280 by 720, 640 by 360 and a phone width of 390 pixels. Check for clipped controls, console errors and external requests. Run the proof above against the actual app. Report what passed, what failed and anything you could not verify. Keep temporary tests outside app/. Leave repository metadata and other files untouched. Do not commit, push or deploy.
