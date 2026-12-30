@@ -1,0 +1,71 @@
+{
+  "slug": "two-shadows-hy4-1-flash",
+  "title": "Two Shadows",
+  "subtitle": "HY4.1 Flash \u00b7 High",
+  "summary": "Second build from the same verbatim prompt as two-shadows-astra (Astra 6.3): one dark metal voxel sculpture casts CODE on the left wall and ART on the right, with live word inputs, rotation, light switches, layer inspection, OBJ export, and a ray-cast proof.",
+  "featured": false,
+  "created_at": "2026-12-30T19:13:02Z",
+  "category": "Interactive Labs",
+  "tags": [
+    "Geometry",
+    "Shadows",
+    "Typography",
+    "OBJ",
+    "WebGL2",
+    "Zero Dependencies"
+  ],
+  "entry": "app/index.html",
+  "preview": "preview.webp",
+  "prompt_file": "prompt.txt",
+  "author": {
+    "github": "0xBakeer",
+    "x": "0xBakeer"
+  },
+  "comparison_note": "Second example for the exact same verbatim prompt as two-shadows-astra, which was made earlier by Astra 6.3. HY4.1 Flash (hy4-flash-dev-1215, high reasoning via omp CLI) built this from scratch in an isolated app/ directory with zero manual source edits.",
+  "model": {
+    "name": "HY4.1 Flash",
+    "deployment": "cloud",
+    "provider": "Tencent Hunyuan",
+    "checkpoint": "hy4-flash-dev-1215",
+    "quantization": "Cloud API"
+  },
+  "runtime": {
+    "harness": "omp CLI",
+    "reasoning_effort": "high"
+  },
+  "hardware": {
+    "name": "Cloud API"
+  },
+  "generation": {
+    "passes_count": 1,
+    "note": "One interactive Codex CLI session from an empty app/ directory. Token and wall-time telemetry were not exported, so unmeasured metrics are omitted. All browser verification ran locally on a static HTTP server."
+  },
+  "code": {
+    "files_count": 7,
+    "total_lines": 1904,
+    "total_bytes": 61102,
+    "external_dependencies": 0,
+    "files": [
+      "index.html",
+      "js/alphabet.js",
+      "js/app.js",
+      "js/geometry.js",
+      "js/proof.js",
+      "js/renderer.js",
+      "style.css"
+    ]
+  },
+  "highlights": [
+    "Second example for the exact same prompt as two-shadows-astra (built earlier by Astra 6.3); built independently by HY4.1 Flash.",
+    "Two fixed directional shadow maps project the real rotating voxel mesh onto adjacent plaster walls; no text is painted on the walls.",
+    "Verify panel ray-casts every shadow cell centre through the parsed OBJ mesh, reporting missing and extra counts for CODE/ART, LIGHT/DARK and I/W at 0 degrees, 37 degrees, and after reset."
+  ],
+  "audit": {
+    "browser": "Google Chrome (headless, Playwright)",
+    "viewport": "1280x720, 640x360, 390x844",
+    "console_errors": 0,
+    "page_errors": 0,
+    "failed_requests": 0,
+    "controls_count": 10
+  }
+}

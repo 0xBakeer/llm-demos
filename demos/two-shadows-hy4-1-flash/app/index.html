@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Shadows</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="stage">
+    <canvas id="gallery" aria-label="Interactive sculpture casting CODE on the left wall and ART on the right wall"></canvas>
+    <header class="masthead">
+      <h1>Two Shadows</h1>
+      <p>one mass · two words</p>
+    </header>
+    <div id="angleBadge" class="angle-badge" aria-hidden="true">0°</div>
+
+    <aside id="layerCard" class="layer-card" hidden aria-label="Single layer inspection">
+      <div class="layer-head">
+        <strong id="layerTitle">Layer 1 of 7</strong>
+        <span id="layerCount">0 voxels</span>
+      </div>
+      <canvas id="layerCanvas" width="220" height="220"></canvas>
+      <p class="layer-caption">x = right word · z = left word</p>
+    </aside>
+  </main>
+
+  <section id="dock" aria-label="Controls">
+    <div class="dock-row words-row">
+      <div class="word-field">
+        <label for="leftInput">Left wall <span class="light-dot" id="leftDot"></span></label>
+        <div class="input-line">
+          <input id="leftInput" type="text" value="CODE" maxlength="12" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" aria-describedby="leftAccepted">
+          <output id="leftAccepted" class="accepted">CODE</output>
+        </div>
+      </div>
+      <div class="word-field">
+        <label for="rightInput">Right wall <span class="light-dot" id="rightDot"></span></label>
+        <div class="input-line">
+          <input id="rightInput" type="text" value="ART" maxlength="12" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" aria-describedby="rightAccepted">
+          <output id="rightAccepted" class="accepted">ART</output>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-row controls-row">
+      <div class="group rotate-group">
+        <button id="alignBtn" type="button" class="button primary" title="Snap to 0 degrees (R or 0)">Align 0°</button>
+        <input id="angleSlider" type="range" min="-180" max="180" value="0" step="1" aria-label="Sculpture rotation in degrees">
+        <output id="angleOut" class="readout">0°</output>
+      </div>
+
+      <div class="group light-group" role="group" aria-label="Directional lights">
+        <button id="leftLightBtn" type="button" class="pill on" aria-pressed="true">Left light</button>
+        <button id="rightLightBtn" type="button" class="pill on" aria-pressed="true">Right light</button>
+      </div>
+
+      <div class="group layer-group">
+        <label for="layerSlider">Layer</label>
+        <input id="layerSlider" type="range" min="0" max="7" value="0" step="1" aria-label="Inspect a single horizontal layer">
+        <output id="layerOut" class="readout">All</output>
+      </div>
+
+      <div class="group action-group">
+        <button id="verifyBtn" type="button" class="button">Verify</button>
+        <button id="objBtn" type="button" class="button">Download OBJ</button>
+      </div>
+    </div>
+    <p id="status" class="status" role="status">Drag to rotate · double-click or Align for a single-tap reset · 1–6 uppercase letters per wall</p>
+  </section>
+
+  <div id="verifyPanel" class="verify-panel" hidden role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+    <div class="verify-head">
+      <h2 id="verifyTitle">Projection proof</h2>
+      <button id="closeVerifyBtn" type="button" class="button" aria-label="Close verification">Close</button>
+    </div>
+    <p class="verify-note">
+      Rays are cast from every shadow cell centre through the final OBJ mesh along
+      each fixed light direction. Missing = target ink with no mesh hit; extra =
+      mesh hit where the target is blank.
+    </p>
+    <div id="verifyResult"></div>
+  </div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
