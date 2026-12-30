@@ -2,7 +2,7 @@
 
 Explore interactive browser demos built by local and cloud models. Each folder contains the runnable app, its prompt, a preview and the available generation data. Serve the repository over HTTP to run all demos, including those that use JavaScript modules.
 
-The gallery features [Pelagic](https://demos.0xbakeer.com/#demo=pelagic) and shows nine cards per page. Press `/` to search across the entire catalog, including model names and tags. Previews load as you scroll. Open a card’s details for the prompt and run data.
+The gallery features [Pelagic](https://demos.0xbakeer.com/#demo=pelagic) and shows nine cards per page, newest releases first. Select **Refresh** beside the gallery heading to bypass cached catalog data while keeping your filters and theme. Press `/` to search across the entire catalog, including model names and tags. Previews load as you scroll. Open a card’s details for the prompt and run data.
 
 Use [Compare models](https://demos.0xbakeer.com/#compare) to run two versions of the same prompt independently. You can restart both, copy the shared prompt or open either demo at full size. Copy the comparison URL to share the selected pair. The catalog groups matching prompt files automatically, ignoring line endings and outer whitespace. Check the notes on each run for differences in starting code.
 

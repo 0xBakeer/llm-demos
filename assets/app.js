@@ -1,4 +1,4 @@
-import { initComparisons, compareLink, syncComparison } from "./compare.js?v=star-1";
+import { initComparisons, compareLink, syncComparison } from "./compare.js?v=gallery-2";
 
 const $ = id => document.getElementById(id);
 const els = {
@@ -75,17 +75,19 @@ function fmtKb(bytes) {
   return `${(Number(bytes || 0) / 1024).toFixed(1)} KB`;
 }
 
+// An explicit refresh also requests fresh previews, entry pages and prompts.
+let assetRevision = "";
 function demoEntryUrl(demo) {
-  return `./demos/${encodeURIComponent(demo.slug)}/${demo.entry}`;
+  return `./demos/${encodeURIComponent(demo.slug)}/${demo.entry}${assetRevision}`;
 }
 
 function demoPreviewUrl(demo) {
-  return `./demos/${encodeURIComponent(demo.slug)}/${demo.preview}`;
+  return `./demos/${encodeURIComponent(demo.slug)}/${demo.preview}${assetRevision}`;
 }
 
 function demoPromptUrl(demo) {
   return demo.prompt_file
-    ? `./demos/${encodeURIComponent(demo.slug)}/${demo.prompt_file}`
+    ? `./demos/${encodeURIComponent(demo.slug)}/${demo.prompt_file}${assetRevision}`
     : null;
 }
 
@@ -118,9 +120,10 @@ const facets = {
   hardware: ["hardware", d => d.hardware.name],
   quant: ["quantizations", d => d.model.quantization || "Cloud API"]
 };
+const releaseTime = d => Date.parse(d.published_at || d.created_at) || 0;
 const sorters = {
   title: (a,b) => a.title.localeCompare(b.title),
-  date: (a,b) => b.created_at.localeCompare(a.created_at),
+  date: (a,b) => releaseTime(b) - releaseTime(a),
   lines: (a,b) => b.code.total_lines - a.code.total_lines,
   speed: (a,b) => (speedValue(b) ?? -1) - (speedValue(a) ?? -1),
   time: (a,b) => (a.generation.wall_time_s ?? Infinity) - (b.generation.wall_time_s ?? Infinity),
@@ -131,7 +134,7 @@ const normalize = s => s.toLowerCase().replace(/[-_]/g, " ");
 function results() {
   const terms = normalize(search.value).trim().split(/\s+/);
   const selected = Object.entries(facets).filter(([id]) => $(id).value);
-  const count = selected.length + Number($("sort").value !== "curated");
+  const count = selected.length + Number($("sort").value !== "date");
   const badge = $("filterToggle").querySelector("b");
   badge.hidden = !count;
   badge.textContent = count;
@@ -217,11 +220,7 @@ function render() {
   });
 }
 
-function setupGallery(manifest) {
-  for (const [id, [key]] of Object.entries(facets)) {
-    $(id).add(new Option("All " + key, ""));
-    for (const value of manifest.facets[key]) $(id).add(new Option(value, value));
-  }
+function setupGallery() {
   $("filterToggle").onclick = () => {
     filters.hidden = !filters.hidden;
     $("filterToggle").setAttribute("aria-expanded", String(!filters.hidden));
@@ -252,6 +251,17 @@ function setupGallery(manifest) {
       grid.classList.toggle("rows", list);
     };
   }
+}
+
+function updateGallery(manifest) {
+  for (const [id, [key]] of Object.entries(facets)) {
+    const select = $(id);
+    const previous = select.value;
+    select.replaceChildren(new Option("All " + key, ""));
+    for (const value of manifest.facets[key]) select.add(new Option(value, value));
+    if (manifest.facets[key].includes(previous)) select.value = previous;
+  }
+  page = 1;
   const s = manifest.stats;
   $("stats").textContent = `${s.demo_count} demos from ${s.model_count} models · ${fmtInt(s.total_lines)} lines of code`;
   render();
@@ -615,23 +625,60 @@ function syncFromHash() {
   if (specs && state.activeDrawerSlug !== specs.slug) openDrawer(specs.slug);
 }
 
-async function init() {
-  const response = await fetch("./demos/manifest.json");
-  if (!response.ok) throw new Error("Missing demo index");
-  const manifest = await response.json();
-  const order = [...picks.keys()];
-  const rank = d => picks.has(d.slug) ? order.indexOf(d.slug) : order.length;
-  state.demos = [...manifest.demos].sort((a,b) => rank(a) - rank(b));
-  setupGallery(manifest);
-  initComparisons(manifest, {esc, demoEntryUrl, demoPreviewUrl, demoPromptUrl, fmtInt, fmtDuration, pager, copyPrompt});
-  window.addEventListener("hashchange",syncFromHash);
-  syncFromHash();
+const refreshButton = $("refreshGallery");
+const refreshStatus = $("refreshStatus");
+let hideStatus;
+let initialized = false;
+
+async function loadGallery(manual = false) {
+  if (refreshButton.disabled) return;
+  refreshButton.disabled = true;
+  clearTimeout(hideStatus);
+  refreshStatus.textContent = manual ? "Checking for new demos…" : "";
+  try {
+    // Pages and intermediate caches can keep the old index after a release.
+    // Only the small JSON index needs a unique URL on each visit.
+    const revision = Date.now();
+    const response = await fetch(`./demos/manifest.json?v=${revision}`, {cache: "no-store"});
+    if (!response.ok) throw new Error("Missing demo index");
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.demos) || !manifest.stats ||
+        !Object.values(facets).every(([key]) => Array.isArray(manifest.facets?.[key]))) {
+      throw new Error("Incomplete demo index");
+    }
+    const order = [...picks.keys()];
+    const rank = d => picks.has(d.slug) ? order.indexOf(d.slug) : order.length;
+    state.demos = [...manifest.demos].sort((a,b) => rank(a) - rank(b));
+    state.promptCache.clear();
+    if (manual) assetRevision = `?refresh=${revision}`;
+    if (!initialized) {
+      setupGallery();
+      window.addEventListener("hashchange",syncFromHash);
+    }
+    updateGallery(manifest);
+    initComparisons(manifest, {esc, demoEntryUrl, demoPreviewUrl, demoPromptUrl, fmtInt, fmtDuration, pager, copyPrompt});
+    if (!initialized) {
+      initialized = true;
+      syncFromHash();
+      preparePreview();
+    } else if (!document.querySelector("dialog[open]") && /^#(demo|specs)=/.test(location.hash)) {
+      syncFromHash();
+    }
+    if (manual) refreshStatus.textContent = `Gallery refreshed · ${state.demos.length} demos`;
+  } catch {
+    if (!initialized) grid.textContent = "Could not load the gallery. Use Refresh to try again.";
+    else refreshStatus.textContent = "Refresh failed. Showing the previous gallery.";
+  } finally {
+    refreshButton.disabled = false;
+    hideStatus = setTimeout(() => { refreshStatus.textContent = ""; }, 4500);
+  }
 }
 
-init().then(preparePreview).catch(error => {
-  console.error(error);
-  grid.innerHTML = '<p>Could not load the gallery. <a href="./">Try again</a></p>';
+refreshButton.onclick = () => loadGallery(true);
+window.addEventListener("pageshow", event => {
+  if (event.persisted && !$("catalog").hidden && !document.querySelector("dialog[open]")) loadGallery();
 });
+loadGallery();
 
 // Load the 3D scene separately from the searchable index. The poster stays
 // visible on browsers without WebGL2 and when data saving is enabled.

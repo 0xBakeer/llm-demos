@@ -37,6 +37,8 @@ python3 scripts/validate_submission.py demos/<slug> --check-catalog --browser
 
 6. Open a pull request. GitHub Actions runs the same static, catalog-sync, and headless Chromium checks automatically.
 
+For a demo released after its generation date, include the UTC release timestamp in `published_at` for newest-first sorting. Keep `created_at` as the actual generation finish time.
+
 ## Minimal cloud model meta.json example
 
 Omit any field your cloud provider does not expose instead of inventing a value:

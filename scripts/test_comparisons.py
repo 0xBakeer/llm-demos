@@ -55,6 +55,52 @@ class LiveGallery(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.errors, [])
 
+    def test_newest_release_and_refresh(self):
+        page = self.page
+        manifest = json.loads(build_catalog.MANIFEST_PATH.read_text())
+        old, new = manifest["demos"][:2]
+        old.update(title="Gallery fixture A", created_at="2025-02-01", published_at="2025-02-02")
+        new.update(title="Gallery fixture B", created_at="2025-01-01", published_at="2025-03-01",
+                   category=old["category"])
+        requests = []
+
+        def gallery(route):
+            requests.append(route.request.url)
+            if len(requests) == 2:
+                route.fulfill(status=503)
+                return
+            demos = [old] if len(requests) == 1 else [old, new]
+            route.fulfill(json={**manifest, "demos": demos, "comparisons": [],
+                                "stats": {**manifest["stats"], "demo_count": len(demos)}})
+
+        page.route("**/demos/manifest.json*", gallery)
+        page.goto(self.url + "#catalog")
+        expect(page.locator(".launch")).to_have_text(old["title"])
+        expect(page.locator("#sort")).to_have_value("date")
+        expect(page.locator("#filterToggle b")).to_be_hidden()
+        page.click("#filterToggle")
+        options = page.locator("#category option").count()
+        page.select_option("#category", old["category"])
+        page.fill("#searchInput", "fixture")
+        page.click("#refreshGallery")
+        expect(page.locator("#refreshStatus")).to_contain_text("Refresh failed")
+        expect(page.locator(".launch")).to_have_text(old["title"])
+        page.click("#refreshGallery")
+        expect(page.locator(".launch")).to_have_text([new["title"], old["title"]])
+        expect(page.locator("#searchInput")).to_have_value("fixture")
+        expect(page.locator("#category")).to_have_value(old["category"])
+        expect(page.locator("#category option")).to_have_count(options)
+        self.assertIn("?refresh=", page.locator(".card img").first.get_attribute("data-src"))
+        page.select_option("#sort", "curated")
+        expect(page.locator("#filterToggle b")).to_have_text("2")
+        page.click("#filters .reset")
+        expect(page.locator("#sort")).to_have_value("date")
+        expect(page.locator("#filterToggle b")).to_be_hidden()
+        page.reload()
+        expect(page.locator(".launch").first).to_have_text(new["title"])
+        self.assertEqual(len(set(requests)), 4)
+        self.assertTrue(all("?v=" in url for url in requests))
+
     def test_mobile_gallery(self):
         page = self.page
         page.set_viewport_size({"width": 360, "height": 800})

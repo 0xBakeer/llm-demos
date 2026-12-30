@@ -106,7 +106,27 @@ h1 { margin: 12px 0 20px -.05em; font-weight: 650; font-size: clamp(78px,7.8vw,1
 #catalog,#compare { scroll-margin-top: 24px }
 h2 { font-size: clamp(26px,2.1vw,36px); letter-spacing: -.05em; font-weight: 750; line-height: 1.25 }
 .toolbar { gap: 12px; margin-bottom: 26px }
-.toolbar h2 { display: flex; gap: 13px; align-items: center; margin-right: auto }
+.gallery-heading { display: flex; gap: 16px; align-items: center; margin-right: auto }
+.toolbar h2 { display: flex; gap: 13px; align-items: center }
+#refreshGallery { height: 40px; padding-inline: 12px; color: var(--text-muted); gap: 7px }
+#refreshGallery:hover { color: var(--accent) }
+#refreshGallery svg { width: 17px; height: 17px }
+#refreshStatus:not(:empty) {
+  position: fixed; z-index: 3; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom)); max-width: calc(100% - 32px); width: max-content;
+  padding: 8px 12px; color: var(--text); background: var(--bg-elevated);
+  border: 1px solid var(--border-strong); box-shadow: 0 4px 16px #0002; border-radius: 10px; font-size: 14px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #refreshGallery:disabled svg { animation: refresh-spin 1s linear infinite }
+  @keyframes refresh-spin { to { transform: rotate(360deg) } }
+}
+@media (min-width: 861px) and (max-width: 920px), (max-width: 355px) {
+  #refreshGallery span { display: none }
+  #refreshGallery { padding-inline: 0; width: 40px }
+  .gallery-heading { gap: 10px }
+}
 .count { font-size: 14px; font-weight: 650; letter-spacing: 0; background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-muted); padding: 4px 10px; border-radius: 20px }
 .count:empty { display: none }
 .search,.views,select { border: 1px solid var(--border-strong); border-radius: 11px; height: 44px; background: var(--bg-elevated); color: var(--text-muted) }
@@ -235,7 +255,7 @@ dialog[open] { display: flex; flex-direction: column }
   .intro p { font-size: 16px }
   .credit { font-size: 13px }
   .toolbar { flex-wrap: wrap }
-  .toolbar h2 { width: 100%; margin-bottom: 12px }
+  .gallery-heading { width: 100%; justify-content: space-between; margin-bottom: 8px }
   .search { flex: 1 }
   .ocean { right: -5% }
   #creatures { bottom: 5% }
@@ -267,7 +287,7 @@ dialog[open] { display: flex; flex-direction: column }
   .buttons .btn { padding: 0 10px; flex: 1; max-width: 185px; gap: 7px }
   #collection { padding: 24px 0 36px }
   .toolbar { margin-bottom: 18px }
-  .toolbar h2 { margin: 0 0 7px; gap: 9px }
+  .toolbar h2 { gap: 9px }
   .search { padding-inline: 10px; gap: 7px; min-width: 0 }
   .search input,select { font-size: 16px }
   .search input::placeholder { font-size: 13px }

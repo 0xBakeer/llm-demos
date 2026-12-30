@@ -30,8 +30,12 @@ export function initComparisons(manifest, helpers) {
   const sets = (manifest.comparisons || [])
     .map(slugs => slugs.map(slug => bySlug.get(slug)).filter(Boolean))
     .filter(set => set.length >= 2);
+  groups.clear();
+  document.getElementById("compareNav").hidden = !sets.length;
   if (!sets.length) {
-    document.getElementById("compareNav").hidden = true;
+    showFirstPage = null;
+    document.getElementById("compareList").replaceChildren();
+    document.getElementById("comparePages").replaceChildren();
     return;
   }
   for (const set of sets) {
